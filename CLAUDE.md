@@ -49,3 +49,6 @@ Output: no greetings or filler. Max 3 bullets of explanation. One-line summary b
 - Never Read a file over 300 lines whole. Never regenerate unchanged content. Targeted edits only.
 - Do not use conversation_search or re-read old chats for context: repo-map + handoff are the memory.
 
+## UI quality gate
+- UI quality gate: any new screen, and any request to improve/review/polish an existing project, runs `python3 tools/ui_audit.py` first, installs the motion kit if missing, and passes the gate in `compose-ui-motion` before the work counts as done.
+- Any UI or screen: load skill `design-system` first, then `compose-ui-motion`.
