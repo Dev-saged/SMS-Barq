@@ -4,11 +4,11 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 205 ملفاً · 35189 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 205 ملفاً · 35197 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: InboxScreen.kt 1425 · 7.json 865 · 6.json 809 · strings.xml 809 · GroupsScreens.kt 765 · ThreadScreen.kt 717 · PROJECT_CONTEXT.md 707 · ComposeScreen.kt 680
 
 ### ./
-- CLAUDE.md (52)
+- CLAUDE.md (55)
 - NOTICE.md (35)
 - README.md (132)
 - build.gradle.kts (8)
@@ -273,6 +273,6 @@
 ### tools/
 - check-updates.py (30): key
 - readme-assets.py (282): font_face, Svg, icon, list_icons, feature, chip, hero +6
-- repomap.py (146): files, symbols, build, main
+- repomap.py (151): files, symbols, build, main
 - ui_audit.py (107): kt_files, audit, top, render, main
 <!-- repomap:auto:end -->
