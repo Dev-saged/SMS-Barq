@@ -656,4 +656,9 @@
     <string name="state_muted">Notificações silenciadas</string>
     <string name="state_pinned">Fixada</string>
     <string name="state_attachment">Imagem anexada</string>
+    <string name="empty_list_text">Adicione o primeiro com o botão abaixo.</string>
+    <string name="group_empty_text">Adicione números dos contatos ou cole vários de uma vez.</string>
+    <string name="archive_empty_text">Deslize uma conversa da caixa de entrada para arquivá-la; ela fica aqui.</string>
+    <string name="bin_empty_text">Itens excluídos ficam aqui 30 dias antes de serem apagados.</string>
+    <string name="starred_empty_title">Guarde aqui o que importa</string>
 </resources>

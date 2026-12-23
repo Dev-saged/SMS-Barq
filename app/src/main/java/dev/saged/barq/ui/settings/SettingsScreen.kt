@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.motion.rememberHaptics
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -175,6 +176,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
     var taps by remember { mutableIntStateOf(0) }
     var lastTap by remember { mutableLongStateOf(0L) }
     fun toast(msg: String) = Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    val haptics = rememberHaptics()
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(dev.saged.barq.data.backup.BackupManager.MIME)) { uri ->
         if (uri != null) vm.export(uri) { n -> toast(if (n != null) String.format(exportedMsg, n) else failedMsg) }
@@ -377,7 +379,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 RowDivider()
                 val last = if (s.lastBackupAt > 0) TimeFormat.full(s.lastBackupAt, s) else stringResource(R.string.never)
                 ClickRow(BIcons.Sparkle, stringResource(R.string.backup_now), stringResource(R.string.last_backup, last)) {
-                    vm.backupNow { ok -> toast(if (ok) backupDoneMsg else failedMsg) }
+                    vm.backupNow { ok -> if (ok) haptics.confirm(); toast(if (ok) backupDoneMsg else failedMsg) }
                 }
             }
         }

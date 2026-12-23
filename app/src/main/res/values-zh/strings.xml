@@ -656,4 +656,9 @@
     <string name="state_muted">通知已静音</string>
     <string name="state_pinned">已置顶</string>
     <string name="state_attachment">附加的图片</string>
+    <string name="empty_list_text">用下方按钮添加第一项。</string>
+    <string name="group_empty_text">从联系人添加号码，或一次粘贴多个。</string>
+    <string name="archive_empty_text">在收件箱中滑动会话即可归档，它会安静地待在这里。</string>
+    <string name="bin_empty_text">删除的内容会在此保留 30 天后彻底清除。</string>
+    <string name="starred_empty_title">把重要的短信留在这里</string>
 </resources>

@@ -1,5 +1,13 @@
 package dev.saged.barq.ui.contact
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.LocalEntrance
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.LocalIndication
 import dev.saged.barq.ui.theme.BarqBrand
 import androidx.compose.foundation.layout.heightIn
 import android.content.ClipData
@@ -117,6 +125,7 @@ fun ContactScreen(
     ) { padding ->
         val ui = state ?: return@Scaffold
         val canCall = PhoneUtils.isPhoneNumber(ui.address)
+        CompositionLocalProvider(LocalEntrance provides rememberEntrance()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -128,6 +137,7 @@ fun ContactScreen(
             Spacer(Modifier.height(8.dp))
             Box(
                 modifier = Modifier
+                    .entrance()
                     .size(148.dp)
                     .clip(CircleShape)
                     .background(Brush.linearGradient(listOf(scheme.primary, scheme.tertiary)))
@@ -146,6 +156,7 @@ fun ContactScreen(
             Spacer(Modifier.height(20.dp))
             Text(
                 ui.name,
+                modifier = Modifier.entrance(),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -155,6 +166,7 @@ fun ContactScreen(
             // Tap the number to copy it — no extra button.
             Row(
                 modifier = Modifier
+                    .entrance()
                     .clip(RoundedCornerShape(16.dp))
                     .clickable {
                         val cm = context.getSystemService(ClipboardManager::class.java)
@@ -194,7 +206,7 @@ fun ContactScreen(
                 Spacer(Modifier.height(16.dp))
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.entrance().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
                     onClick = { openThread(ui.conversation.threadId) },
                     shape = RoundedCornerShape(18.dp),
@@ -230,6 +242,7 @@ fun ContactScreen(
             }
             Spacer(Modifier.height(32.dp))
         }
+        }
     }
 }
 
@@ -238,14 +251,17 @@ fun ContactScreen(
 private fun CallButton(onClick: () -> Unit) {
     val green = BarqBrand.Call
     val greenDark = BarqBrand.CallDeep
+    val press = rememberPress()
     Row(
         modifier = Modifier
+            .entrance()
+            .pressScale(press)
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = green, spotColor = green)
             .clip(RoundedCornerShape(32.dp))
             .background(Brush.horizontalGradient(listOf(green, greenDark)))
-            .clickable(onClick = onClick),
+            .clickable(press, LocalIndication.current, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

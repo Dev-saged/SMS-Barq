@@ -815,4 +815,9 @@
     <string name="state_muted">الإشعارات مكتومة</string>
     <string name="state_pinned">مثبّتة</string>
     <string name="state_attachment">صورة مرفقة</string>
+    <string name="empty_list_text">أضف أول عنصر من الزر في الأسفل.</string>
+    <string name="group_empty_text">أضف أرقاماً من جهات الاتصال أو الصقها دفعة واحدة.</string>
+    <string name="archive_empty_text">اسحب أي محادثة في الوارد لتؤرشفها، وتبقى هنا بعيداً عن الزحمة.</string>
+    <string name="bin_empty_text">المحذوف يبقى هنا 30 يوماً قبل أن يُمسح نهائياً.</string>
+    <string name="starred_empty_title">احفظ هنا ما يهمّك</string>
 </resources>

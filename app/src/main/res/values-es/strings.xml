@@ -656,4 +656,9 @@
     <string name="state_muted">Notificaciones silenciadas</string>
     <string name="state_pinned">Fijada</string>
     <string name="state_attachment">Imagen adjunta</string>
+    <string name="empty_list_text">Añade el primero con el botón de abajo.</string>
+    <string name="group_empty_text">Añade números de tus contactos o pega varios a la vez.</string>
+    <string name="archive_empty_text">Desliza una conversación de la bandeja para archivarla; espera aquí, sin estorbar.</string>
+    <string name="bin_empty_text">Lo eliminado se queda aquí 30 días antes de borrarse.</string>
+    <string name="starred_empty_title">Guarda aquí lo importante</string>
 </resources>

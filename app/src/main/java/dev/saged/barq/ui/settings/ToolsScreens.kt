@@ -1,5 +1,14 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.components.EmptyScene
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -130,13 +139,16 @@ class ToolsViewModel @Inject constructor(
 
 @Composable
 internal fun ListCard(title: String, subtitle: String? = null, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit) {
+    val press = rememberPress()
     Row(
         modifier = Modifier
+            .entrance()
             .fillMaxWidth()
             .padding(vertical = 4.dp)
+            .then(if (onClick != null) Modifier.pressScale(press) else Modifier)
             .clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(press, LocalIndication.current, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -157,13 +169,8 @@ internal fun RemoveButton(onClick: () -> Unit) {
 }
 
 @Composable
-internal fun EmptyHint(text: String) {
-    Text(
-        text,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = 8.dp),
-    )
+internal fun EmptyHint(text: String, icon: ImageVector = BIcons.Folder, hint: String = stringResource(R.string.empty_list_text)) {
+    EmptyScene(icon, text, hint)
 }
 
 @Composable
@@ -379,13 +386,19 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
         onBack = onBack,
     ) {
         item {
+            val switchPress = rememberPress()
+            val switchBg by animateColorAsState(
+                if (s.autoReplyEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                label = "autoReply",
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
+                    .pressScale(switchPress)
                     .clip(RoundedCornerShape(28.dp))
-                    .background(if (s.autoReplyEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
-                    .clickable { vm.update { setAutoReplyEnabled(!s.autoReplyEnabled) } }
+                    .background(switchBg)
+                    .toggleable(s.autoReplyEnabled, switchPress, LocalIndication.current, role = Role.Switch) { v -> vm.update { setAutoReplyEnabled(v) } }
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -395,7 +408,7 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                     Text(stringResource(R.string.auto_reply_switch), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.auto_reply_switch_sub), style = MaterialTheme.typography.bodySmall)
                 }
-                Switch(checked = s.autoReplyEnabled, onCheckedChange = { v -> vm.update { setAutoReplyEnabled(v) } })
+                Switch(checked = s.autoReplyEnabled, onCheckedChange = null)
             }
         }
         item {

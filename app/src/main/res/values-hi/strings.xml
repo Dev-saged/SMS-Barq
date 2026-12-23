@@ -656,4 +656,9 @@
     <string name="state_muted">सूचनाएँ म्यूट हैं</string>
     <string name="state_pinned">पिन किया गया</string>
     <string name="state_attachment">संलग्न चित्र</string>
+    <string name="empty_list_text">नीचे दिए बटन से पहला जोड़ें।</string>
+    <string name="group_empty_text">संपर्कों से नंबर जोड़ें या एक साथ कई चिपकाएँ।</string>
+    <string name="archive_empty_text">इनबॉक्स में किसी बातचीत को स्वाइप करके संग्रहित करें, वह यहाँ रहेगी।</string>
+    <string name="bin_empty_text">हटाई गई चीज़ें मिटने से पहले 30 दिन यहाँ रहती हैं।</string>
+    <string name="starred_empty_title">ज़रूरी संदेश यहाँ रखें</string>
 </resources>

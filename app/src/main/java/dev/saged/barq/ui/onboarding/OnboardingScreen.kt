@@ -1,5 +1,11 @@
 package dev.saged.barq.ui.onboarding
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.LocalEntrance
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.heightIn
 import android.Manifest
 import android.app.role.RoleManager
@@ -85,6 +91,7 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
         runCatching { roleLauncher.launch(intent) }.onFailure { permissionLauncher.launch(permissions) }
     }
 
+    CompositionLocalProvider(LocalEntrance provides rememberEntrance()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -99,10 +106,10 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
         Image(
             painter = painterResource(R.drawable.logo_mark),
             contentDescription = null,
-            modifier = Modifier.size(112.dp).clip(RoundedCornerShape(30.dp)),
+            modifier = Modifier.entrance().size(112.dp).clip(RoundedCornerShape(30.dp)),
         )
         Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
+        Text(stringResource(R.string.app_name), modifier = Modifier.entrance(), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.onboarding_tagline),
@@ -115,9 +122,11 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
         Feature(BIcons.ShieldCheck, R.string.onboarding_f2_title, R.string.onboarding_f2_body)
         Feature(BIcons.Category, R.string.onboarding_f3_title, R.string.onboarding_f3_body)
         Spacer(Modifier.height(40.dp))
+        val press = rememberPress()
         Button(
             onClick = { if (step == 0) requestDefault() else permissionLauncher.launch(permissions) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            interactionSource = press,
+            modifier = Modifier.entrance().pressScale(press).fillMaxWidth().heightIn(min = 56.dp),
             shape = RoundedCornerShape(28.dp),
         ) {
             Text(stringResource(if (step == 0) R.string.onboarding_make_default else R.string.onboarding_grant))
@@ -131,12 +140,13 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    }
 }
 
 @Composable
 private fun Feature(icon: ImageVector, title: Int, body: Int) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+        modifier = Modifier.entrance().fillMaxWidth().padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

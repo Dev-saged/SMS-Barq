@@ -110,5 +110,16 @@ class ScreenStatesSnapshotTest {
     @Test fun loading() = shoot("loading") { ListSkeleton(4); ThreadSkeleton() }
     @Test fun failedEmptyLarge() = shoot("failed-empty-200", 2f) { EmptyScene(BIcons.CheckCircle, stringResource(R.string.failed_empty), stringResource(R.string.failed_empty_text)) }
     @Test fun settings() = shoot("settings") { SettingsPart(); EmptyScene(BIcons.Search, stringResource(R.string.empty_filtered), stringResource(R.string.settings_empty_text)) }
+    @Test fun lists() = shoot("lists") {
+        Column(Modifier.padding(16.dp)) {
+            dev.saged.barq.ui.settings.ListCard("0599123456", "بنوك", onClick = {}) {}
+            dev.saged.barq.ui.settings.ListCard("بنك فلسطين") {}
+        }
+        dev.saged.barq.ui.settings.EmptyHint(stringResource(R.string.group_empty), BIcons.People, stringResource(R.string.group_empty_text))
+    }
+    @Test fun foldersLarge() = shoot("folders-200", 2f) {
+        EmptyScene(BIcons.Trash, stringResource(R.string.bin_empty), stringResource(R.string.bin_empty_text))
+        EmptyScene(BIcons.Star, stringResource(R.string.starred_empty_title), stringResource(R.string.starred_empty))
+    }
     @Test fun settingsLarge() = shoot("settings-200", 2f) { SettingsPart() }
 }
