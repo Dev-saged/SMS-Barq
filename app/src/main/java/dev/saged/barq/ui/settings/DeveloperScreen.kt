@@ -17,21 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.DeveloperMode
-import androidx.compose.material.icons.outlined.FilterAlt
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Numbers
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +55,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 @HiltViewModel
 class DeveloperViewModel @Inject constructor(
@@ -152,7 +138,7 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
                 Box(
                     Modifier.size(40.dp).clip(CircleShape).background(scheme.tertiaryContainer),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.DeveloperMode, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(20.dp)) }
+                ) { Icon(BIcons.Code, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(20.dp)) }
                 Text(
                     stringResource(R.string.dev_intro),
                     style = MaterialTheme.typography.bodyMedium,
@@ -166,7 +152,7 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
         item {
             SettingsGroup(stringResource(R.string.gateway_title)) {
                 SwitchRow(
-                    Icons.Outlined.Wifi, stringResource(R.string.gateway_enable), stringResource(R.string.gateway_enable_sub),
+                    BIcons.Wifi, stringResource(R.string.gateway_enable), stringResource(R.string.gateway_enable_sub),
                     s.gatewayEnabled,
                 ) { on -> vm.setGateway(on) { Toast.makeText(context, failedMsg, Toast.LENGTH_LONG).show() } }
                 AnimatedVisibility(s.gatewayEnabled) {
@@ -174,7 +160,7 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
                         RowDivider()
                         GatewayStatus(st, panel, onCopy = { copy(panel) }, onOpen = { openPanel() })
                         RowDivider()
-                        ClickRow(Icons.Outlined.Share, stringResource(R.string.gateway_share), stringResource(R.string.gateway_share_sub)) {
+                        ClickRow(BIcons.Share, stringResource(R.string.gateway_share), stringResource(R.string.gateway_share_sub)) {
                             runCatching {
                                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareLink)
                                 context.startActivity(Intent.createChooser(send, shareTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -183,18 +169,18 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
                     }
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Key, stringResource(R.string.gateway_key), s.gatewayKey.ifBlank { stringResource(R.string.gateway_key_none) }) {
+                ClickRow(BIcons.Key, stringResource(R.string.gateway_key), s.gatewayKey.ifBlank { stringResource(R.string.gateway_key_none) }) {
                     if (s.gatewayKey.isNotBlank()) copy(s.gatewayKey)
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Refresh, stringResource(R.string.gateway_new_key), stringResource(R.string.gateway_new_key_sub)) {
+                ClickRow(BIcons.Refresh, stringResource(R.string.gateway_new_key), stringResource(R.string.gateway_new_key_sub)) {
                     dialog = DevDialog.NEW_KEY
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Numbers, stringResource(R.string.gateway_port), s.gatewayPort.toString()) { dialog = DevDialog.PORT }
+                ClickRow(BIcons.Hash, stringResource(R.string.gateway_port), s.gatewayPort.toString()) { dialog = DevDialog.PORT }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.FilterAlt, stringResource(R.string.gateway_dedupe), stringResource(R.string.gateway_dedupe_sub),
+                    BIcons.Filter, stringResource(R.string.gateway_dedupe), stringResource(R.string.gateway_dedupe_sub),
                     s.gatewayDedupe,
                 ) { v -> vm.update { setGatewayDedupe(v) } }
             }
@@ -217,16 +203,16 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
         // ---- Sending
         item {
             SettingsGroup(stringResource(R.string.dev_sending)) {
-                ClickRow(Icons.Outlined.Speed, stringResource(R.string.bulk_speed), speedLabels.firstOrNull { it.first == s.sendDelayMs }?.second) {
+                ClickRow(BIcons.Gauge, stringResource(R.string.bulk_speed), speedLabels.firstOrNull { it.first == s.sendDelayMs }?.second) {
                     dialog = DevDialog.SPEED
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Tune, stringResource(R.string.send_limit_title), stringResource(R.string.send_limit_sub)) {
+                ClickRow(BIcons.Tune, stringResource(R.string.send_limit_title), stringResource(R.string.send_limit_sub)) {
                     open(Routes.SEND_LIMIT)
                 }
                 RowDivider()
                 ClickRow(
-                    Icons.Outlined.SmartToy, stringResource(R.string.auto_reply_title),
+                    BIcons.Robot, stringResource(R.string.auto_reply_title),
                     stringResource(if (s.autoReplyEnabled) R.string.on else R.string.off),
                 ) { open(Routes.AUTO_REPLY) }
             }
@@ -235,11 +221,11 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
         // ---- Diagnostics
         item {
             SettingsGroup(stringResource(R.string.dev_diagnostics)) {
-                ClickRow(Icons.Outlined.BugReport, stringResource(R.string.crash_log_title), stringResource(R.string.crash_log_sub)) {
+                ClickRow(BIcons.Bug, stringResource(R.string.crash_log_title), stringResource(R.string.crash_log_sub)) {
                     open(Routes.CRASHES)
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.VisibilityOff, stringResource(R.string.dev_hide), stringResource(R.string.dev_hide_sub)) {
+                ClickRow(BIcons.EyeOff, stringResource(R.string.dev_hide), stringResource(R.string.dev_hide_sub)) {
                     vm.update { setDevMode(false) }
                     onBack()
                 }
@@ -296,8 +282,8 @@ private fun GatewayStatus(st: GatewayServer.Status, url: String, onCopy: () -> U
                 style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onCopy) { Icon(Icons.Outlined.ContentCopy, stringResource(R.string.copy), tint = scheme.primary) }
-            IconButton(onClick = onOpen) { Icon(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.gateway_open), tint = scheme.primary) }
+            IconButton(onClick = onCopy) { Icon(BIcons.Copy, stringResource(R.string.copy), tint = scheme.primary) }
+            IconButton(onClick = onOpen) { Icon(BIcons.External, stringResource(R.string.gateway_open), tint = scheme.primary) }
         }
         Text(stringResource(R.string.gateway_panel_hint), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         Text(

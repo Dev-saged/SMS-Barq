@@ -20,13 +20,6 @@ import dev.saged.barq.ui.theme.islandColor
 import dev.saged.barq.ui.theme.islandShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -70,6 +63,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 enum class BatchFilter { ALL, SENT, DELIVERED, FAILED, PENDING }
 
@@ -124,7 +118,7 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(stringResource(if (vm.external) R.string.external_title else R.string.batch_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
@@ -134,7 +128,7 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
             if (failed > 0) {
                 Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
                     FilledTonalButton(onClick = vm::resendFailed, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Outlined.Refresh, null, Modifier.size(18.dp))
+                        Icon(BIcons.Refresh, null, Modifier.size(18.dp))
                         Text(stringResource(R.string.batch_resend_failed, failed), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
@@ -214,7 +208,7 @@ private fun BatchRowItem(row: BatchRow, settings: AppSettings, onClick: () -> Un
             Text(label, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 2)
         }
         if (row.box == Box.FAILED) {
-            IconButton(onClick = onResend) { Icon(Icons.Outlined.Refresh, stringResource(R.string.resend), tint = scheme.primary) }
+            IconButton(onClick = onResend) { Icon(BIcons.Refresh, stringResource(R.string.resend), tint = scheme.primary) }
         }
     }
 }
@@ -224,19 +218,19 @@ private fun status(row: BatchRow, settings: AppSettings): Triple<ImageVector, Co
     val scheme = MaterialTheme.colorScheme
     return when {
         row.box == Box.SENT && row.deliveryStatus == DeliveryStatus.DELIVERED ->
-            Triple(Icons.Filled.DoneAll, scheme.primary, stringResource(R.string.status_delivered))
+            Triple(BIcons.CheckDouble, scheme.primary, stringResource(R.string.status_delivered))
         row.box == Box.SENT && row.deliveryStatus == DeliveryStatus.FAILED ->
-            Triple(Icons.Filled.Check, scheme.tertiary, stringResource(R.string.status_not_delivered))
-        row.box == Box.SENT -> Triple(Icons.Filled.Check, scheme.secondary, stringResource(R.string.batch_sent))
+            Triple(BIcons.Check, scheme.tertiary, stringResource(R.string.status_not_delivered))
+        row.box == Box.SENT -> Triple(BIcons.Check, scheme.secondary, stringResource(R.string.batch_sent))
         row.box == Box.FAILED -> Triple(
-            Icons.Filled.Error, scheme.error,
+            BIcons.AlertFilled, scheme.error,
             stringResource(R.string.batch_failed) + " · " + stringResource(SendErrors.reason(row.errorCode)),
         )
         row.box == Box.QUEUED && row.retryAt > 0 -> Triple(
-            Icons.Outlined.Schedule, scheme.tertiary,
+            BIcons.Clock, scheme.tertiary,
             stringResource(R.string.status_retrying, TimeFormat.clock(row.retryAt, settings), stringResource(SendErrors.reason(row.errorCode))),
         )
-        row.box == Box.OUTBOX -> Triple(Icons.Outlined.Schedule, scheme.onSurfaceVariant, stringResource(R.string.status_sending))
-        else -> Triple(Icons.Outlined.Schedule, scheme.onSurfaceVariant, stringResource(R.string.status_queued))
+        row.box == Box.OUTBOX -> Triple(BIcons.Clock, scheme.onSurfaceVariant, stringResource(R.string.status_sending))
+        else -> Triple(BIcons.Clock, scheme.onSurfaceVariant, stringResource(R.string.status_queued))
     }
 }

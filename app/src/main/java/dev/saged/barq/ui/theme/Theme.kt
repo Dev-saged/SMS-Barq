@@ -132,6 +132,18 @@ data class BarqExtraColors(val dark: Boolean) {
 
 val LocalBarqColors = staticCompositionLocalOf { BarqExtraColors(false) }
 
+/** Fixed brand colours: the same on every phone, in light and dark, whatever the wallpaper theme is. */
+object BarqBrand {
+    val Night = listOf(Color(0xFF4F63E6), Color(0xFF2F3BA8), Color(0xFF121747))
+    val Glow = Color(0x669AA8FF)
+    val OnNightSoft = Color(0xFFC9D0FF)
+    val Ink = Color(0xFF1B2470)
+    val Badge = listOf(Color(0xFF6F82FF), Color(0xFF3243B8))
+    val Call = Color(0xFF1FA35B)
+    val CallDeep = Color(0xFF0E7A40)
+    val Heart = Color(0xFFE5486D)
+}
+
 /** Corner radii shared by every grouped container ("island") in the One UI style. */
 object BarqShape {
     val Island = 28.dp

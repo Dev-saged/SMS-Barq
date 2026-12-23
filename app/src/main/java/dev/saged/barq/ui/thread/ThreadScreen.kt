@@ -1,5 +1,18 @@
 package dev.saged.barq.ui.thread
 
+import dev.saged.barq.ui.motion.rememberSkeletonVisible
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberHaptics
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.LocalEntrance
+import dev.saged.barq.ui.components.sharedName
+import dev.saged.barq.ui.components.ThreadSkeleton
+import dev.saged.barq.ui.components.EmptyScene
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.LocalIndication
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -28,33 +41,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SimCard
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
@@ -155,6 +141,8 @@ fun ThreadScreen(
     val conv = conversation
     val addresses = conv?.addresses.orEmpty()
     val haptic = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
+    val entrance = rememberEntrance()
     val canReply = PhoneUtils.splitAddresses(addresses).all { PhoneUtils.isPhoneNumber(it) }
     val today = stringResource(R.string.today)
     val yesterday = stringResource(R.string.yesterday)
@@ -209,7 +197,7 @@ fun ThreadScreen(
                 )
             } else TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = {
                     Row(
@@ -240,6 +228,7 @@ fun ThreadScreen(
                                 conv?.displayName.orEmpty(),
                                 style = MaterialTheme.typography.titleMedium,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = if (conv != null) Modifier.sharedName(conv.threadId) else Modifier,
                             )
                             if (conv != null && conv.displayName != conv.addresses && conv.displayName.any { it.isLetter() }) {
                                 Text(
@@ -269,52 +258,52 @@ fun ThreadScreen(
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(addresses))))
                             }
-                        }) { Icon(Icons.Outlined.Call, stringResource(R.string.call), tint = MaterialTheme.colorScheme.primary) }
+                        }) { Icon(BIcons.Phone, stringResource(R.string.call), tint = MaterialTheme.colorScheme.primary) }
                     }
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more)) }
+                        IconButton(onClick = { menu = true }) { Icon(BIcons.More, stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.search_in_conversation)) },
-                                leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                                leadingIcon = { Icon(BIcons.Search, null) },
                                 onClick = { menu = false; vm.openSearch() },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(if (conv?.pinned == true) R.string.unpin else R.string.pin)) },
-                                leadingIcon = { Icon(Icons.Outlined.PushPin, null) },
+                                leadingIcon = { Icon(BIcons.Pin, null) },
                                 onClick = { menu = false; vm.togglePin() },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(if (conv?.muted == true) R.string.unmute else R.string.mute)) },
                                 leadingIcon = {
-                                    Icon(if (conv?.muted == true) Icons.Outlined.Notifications else Icons.Outlined.NotificationsOff, null)
+                                    Icon(if (conv?.muted == true) BIcons.Bell else BIcons.BellOff, null)
                                 },
                                 onClick = { menu = false; vm.toggleMute() },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.conversation_notifications)) },
-                                leadingIcon = { Icon(Icons.Outlined.NotificationsActive, null) },
+                                leadingIcon = { Icon(BIcons.BellRing, null) },
                                 onClick = { menu = false; vm.openNotificationSettings() },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.set_category)) },
-                                leadingIcon = { Icon(Icons.Outlined.Category, null) },
+                                leadingIcon = { Icon(BIcons.Category, null) },
                                 onClick = { menu = false; showCategory = true },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.archive)) },
-                                leadingIcon = { Icon(Icons.Outlined.Archive, null) },
+                                leadingIcon = { Icon(BIcons.Archive, null) },
                                 onClick = { menu = false; vm.archive(onBack) },
                             )
                             HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.block)) },
-                                leadingIcon = { Icon(Icons.Outlined.Block, null) },
+                                leadingIcon = { Icon(BIcons.Block, null) },
                                 onClick = { menu = false; confirmBlock = true },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.delete_conversation)) },
-                                leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                                leadingIcon = { Icon(BIcons.Trash, null) },
                                 onClick = { menu = false; confirmDelete = true },
                             )
                         }
@@ -339,7 +328,7 @@ fun ThreadScreen(
                     onTemplate = vm::insertTemplate,
                     onPickSim = vm::pickSim,
                     onSchedule = { showSchedule = true },
-                    onSend = { vm.send() },
+                    onSend = { haptics.confirm(); vm.send() },
                 )
             } else {
                 Row(
@@ -353,13 +342,26 @@ fun ThreadScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Outlined.Lock, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(BIcons.Lock, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.size(8.dp))
                     Text(stringResource(R.string.cannot_reply), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
     ) { padding ->
+        val reading = pagingItems.itemCount == 0 && !pagingItems.loadState.append.endOfPaginationReached
+        val skeleton = rememberSkeletonVisible(reading)
+        if (skeleton) {
+            ThreadSkeleton(Modifier.padding(padding))
+        } else if (pagingItems.itemCount == 0 && !reading) {
+            Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+                EmptyScene(
+                    BIcons.Messages, stringResource(R.string.thread_empty),
+                    if (canReply) stringResource(R.string.thread_empty_text) else stringResource(R.string.empty_inbox_text),
+                )
+            }
+        }
+        CompositionLocalProvider(LocalEntrance provides entrance) {
         LazyColumn(
             state = listState,
             reverseLayout = true,
@@ -367,14 +369,14 @@ fun ThreadScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             items(
-                count = pagingItems.itemCount,
+                count = if (skeleton) 0 else pagingItems.itemCount,
                 key = pagingItems.itemKey { it.id },
                 contentType = pagingItems.itemContentType { "message" },
             ) { index ->
                 val m = pagingItems[index] ?: return@items
                 val older = if (index + 1 < pagingItems.itemCount) pagingItems.peek(index + 1) else null
                 val newer = if (index > 0) pagingItems.peek(index - 1) else null
-                Column {
+                Column(Modifier.entrance()) {
                     if (older == null || !TimeFormat.isSameDay(older.date, m.date)) {
                         DayHeader(TimeFormat.dayHeader(m.date, settings, today, yesterday))
                     }
@@ -408,12 +410,13 @@ fun ThreadScreen(
                 }
             }
         }
+        }
     }
 
     if (showSchedule) {
         ScheduleDialog(
             onDismiss = { showSchedule = false },
-            onPick = { at -> showSchedule = false; vm.send(at) },
+            onPick = { at -> showSchedule = false; haptics.confirm(); vm.send(at) },
         )
     }
     if (showCategory && conv != null) {
@@ -476,43 +479,43 @@ private fun MessageMenu(
         }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.copy_text)) },
-            leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) },
+            leadingIcon = { Icon(BIcons.Copy, null) },
             onClick = { onDismiss(); onCopy() },
         )
         message.otp?.let { code ->
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.copy_code_value, code)) },
-                leadingIcon = { Icon(Icons.Outlined.VerifiedUser, null) },
+                leadingIcon = { Icon(BIcons.ShieldCheck, null) },
                 onClick = { onDismiss(); onCopyCode(code) },
             )
         }
         if (message.box == MsgBox.INBOX && PhoneUtils.isPhoneNumber(message.address)) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.copy_number)) },
-                leadingIcon = { Icon(Icons.Outlined.Call, null) },
+                leadingIcon = { Icon(BIcons.Phone, null) },
                 onClick = { onDismiss(); onCopyNumber() },
             )
         }
         DropdownMenuItem(
             text = { Text(stringResource(if (message.starred) R.string.unstar else R.string.star)) },
-            leadingIcon = { Icon(if (message.starred) Icons.Outlined.StarOutline else Icons.Outlined.Star, null) },
+            leadingIcon = { Icon(if (message.starred) BIcons.Star else BIcons.StarFilled, null) },
             onClick = { onDismiss(); onStar() },
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.forward)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.ArrowForward, null) },
+            leadingIcon = { Icon(BIcons.Forward, null) },
             onClick = { onDismiss(); onForward() },
         )
         if (message.box == MsgBox.FAILED) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.resend)) },
-                leadingIcon = { Icon(Icons.Outlined.Refresh, null) },
+                leadingIcon = { Icon(BIcons.Refresh, null) },
                 onClick = { onDismiss(); onResend() },
             )
         }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
-            leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            leadingIcon = { Icon(BIcons.Trash, null, tint = MaterialTheme.colorScheme.error) },
             onClick = { onDismiss(); onDelete() },
         )
     }
@@ -534,7 +537,7 @@ private fun ThreadSearchBar(
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     TopAppBar(
         navigationIcon = {
-            IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, stringResource(R.string.close_search)) }
+            IconButton(onClick = onClose) { Icon(BIcons.Close, stringResource(R.string.close_search)) }
         },
         title = {
             Box(Modifier.fillMaxWidth()) {
@@ -560,8 +563,8 @@ private fun ThreadSearchBar(
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
-            IconButton(onClick = onOlder, enabled = total > 0) { Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.search_older)) }
-            IconButton(onClick = onNewer, enabled = total > 0) { Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.search_newer)) }
+            IconButton(onClick = onOlder, enabled = total > 0) { Icon(BIcons.ChevronUp, stringResource(R.string.search_older)) }
+            IconButton(onClick = onNewer, enabled = total > 0) { Icon(BIcons.ChevronDown, stringResource(R.string.search_newer)) }
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.surfaceContainer),
     )
@@ -624,7 +627,7 @@ fun Composer(
                         onClick = { onTemplate(t) },
                         label = { Text(t, maxLines = 1) },
                         leadingIcon = if (i == 0) {
-                            { Icon(Icons.Outlined.Bolt, null, Modifier.size(16.dp), tint = scheme.primary) }
+                            { Icon(BIcons.Bolt, null, Modifier.size(16.dp), tint = scheme.primary) }
                         } else null,
                         shape = RoundedCornerShape(10.dp),
                         colors = AssistChipDefaults.assistChipColors(containerColor = islandColor()),
@@ -665,17 +668,19 @@ fun Composer(
                     )
                 }
                 IconButton(onClick = onSchedule, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Outlined.Schedule, stringResource(R.string.schedule_send), tint = scheme.primary)
+                    Icon(BIcons.Clock, stringResource(R.string.schedule_send), tint = scheme.primary)
                 }
             }
+            val press = rememberPress()
             FilledIconButton(
                 onClick = onSend,
                 enabled = text.isNotBlank(),
-                modifier = Modifier.size(52.dp),
+                interactionSource = press,
+                modifier = Modifier.pressScale(press, 0.9f).size(52.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = scheme.primary),
             ) {
-                Icon(Icons.AutoMirrored.Outlined.Send, stringResource(R.string.send))
+                Icon(BIcons.Send, stringResource(R.string.send))
             }
         }
     }
@@ -688,10 +693,14 @@ private fun SuggestionChip(text: String, first: Boolean, onClick: () -> Unit, on
     val haptic = LocalHapticFeedback.current
     var menu by remember { mutableStateOf(false) }
     val blockLabel = stringResource(R.string.reply_block)
+    val press = rememberPress()
     Box(
         modifier = Modifier
+            .pressScale(press)
             .minimumInteractiveComponentSize()
             .combinedClickable(
+                interactionSource = press,
+                indication = LocalIndication.current,
                 onClick = onClick,
                 onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
             )

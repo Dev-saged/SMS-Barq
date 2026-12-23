@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -19,8 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.saged.barq.R
 import dev.saged.barq.data.sim.SimInfo
+import dev.saged.barq.ui.icons.BIcons
 
 /**
  * Two-SIM switch: "SIM 1 | SIM 2" with a pill that slides to the chosen side (and a light tick).
@@ -55,7 +55,7 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(44.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
             .clip(RoundedCornerShape(22.dp))
             .background(scheme.surfaceContainer)
             .padding(4.dp),
@@ -94,7 +94,7 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    Icon(Icons.Outlined.SimCard, null, tint = color, modifier = Modifier.size(18.dp))
+                    Icon(BIcons.Sim, null, tint = color, modifier = Modifier.size(18.dp))
                     Text(
                         stringResource(R.string.sim_n, sim.slot + 1) + (sim.label.takeIf { it.isNotBlank() && !it.startsWith("SIM ") }?.let { " · $it" } ?: ""),
                         color = color,

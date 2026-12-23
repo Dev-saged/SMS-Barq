@@ -10,7 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -63,7 +63,7 @@ fun PillNav(items: List<PillNavItem>, modifier: Modifier = Modifier) {
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp)
             .fillMaxWidth()
-            .height(64.dp),
+            .heightIn(min = 64.dp),
         shape = CircleShape,
         color = islandColor(),
         tonalElevation = 0.dp,
@@ -89,7 +89,7 @@ private fun PillNavButton(item: PillNavItem) {
     val tint = if (item.selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     Row(
         modifier = Modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(container)
             .selectable(selected = item.selected, role = Role.Tab) {

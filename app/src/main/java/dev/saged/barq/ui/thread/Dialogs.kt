@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Nightlight
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -42,6 +37,7 @@ import dev.saged.barq.ui.components.icon
 import dev.saged.barq.ui.components.label
 import java.util.Calendar
 import java.util.TimeZone
+import dev.saged.barq.ui.icons.BIcons
 
 private fun at(dayOffset: Int, hour: Int, minute: Int = 0): Long =
     Calendar.getInstance().apply {
@@ -64,12 +60,12 @@ fun ScheduleDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
             text = {
                 Column {
                     val tonight = at(0, 21).let { if (it <= System.currentTimeMillis()) at(1, 21) else it }
-                    QuickOption(Icons.Outlined.Schedule, stringResource(R.string.in_one_hour)) {
+                    QuickOption(BIcons.Clock, stringResource(R.string.in_one_hour)) {
                         onPick(System.currentTimeMillis() + 60 * 60 * 1000L)
                     }
-                    QuickOption(Icons.Outlined.Nightlight, stringResource(R.string.tonight_9)) { onPick(tonight) }
-                    QuickOption(Icons.Outlined.WbSunny, stringResource(R.string.tomorrow_9)) { onPick(at(1, 9)) }
-                    QuickOption(Icons.Outlined.CalendarMonth, stringResource(R.string.pick_date_time)) { stage = 1 }
+                    QuickOption(BIcons.Moon, stringResource(R.string.tonight_9)) { onPick(tonight) }
+                    QuickOption(BIcons.Sun, stringResource(R.string.tomorrow_9)) { onPick(at(1, 9)) }
+                    QuickOption(BIcons.Calendar, stringResource(R.string.pick_date_time)) { stage = 1 }
                 }
             },
             confirmButton = {},

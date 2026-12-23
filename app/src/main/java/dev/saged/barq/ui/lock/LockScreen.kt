@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.lock
 
+import dev.saged.barq.ui.theme.BarqBrand
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -21,9 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.saged.barq.R
 import dev.saged.barq.data.settings.LockMethod
+import dev.saged.barq.ui.icons.BIcons
 
 /**
  * Covers Barq while it is locked: brand colours (the same on every phone), the logo with a slow
@@ -64,7 +64,7 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(Color(0xFF4F63E6), Color(0xFF2F3BA8), Color(0xFF121747)), Offset.Zero, Offset.Infinite))
+            .background(Brush.linearGradient(BarqBrand.Night, Offset.Zero, Offset.Infinite))
             // Swallow every touch so nothing under the lock can be pressed.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center,
@@ -76,7 +76,7 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
                         .size(170.dp)
                         .scale(glow)
                         .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(Color(0x669AA8FF), Color.Transparent))),
+                        .background(Brush.radialGradient(listOf(BarqBrand.Glow, Color.Transparent))),
                 )
                 Image(
                     painterResource(R.drawable.logo_mark),
@@ -88,17 +88,17 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
             Text(stringResource(R.string.lock_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(
                 stringResource(if (method == LockMethod.DEVICE) R.string.lock_hint_pin else R.string.lock_hint),
-                color = Color(0xFFC9D0FF),
+                color = BarqBrand.OnNightSoft,
                 fontSize = 15.sp,
             )
         }
         Button(
             onClick = onUnlock,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 48.dp).height(56.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 48.dp).heightIn(min = 56.dp),
             shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1B2470)),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = BarqBrand.Ink),
         ) {
-            Icon(if (method == LockMethod.DEVICE) Icons.Outlined.Lock else Icons.Outlined.Fingerprint, null)
+            Icon(if (method == LockMethod.DEVICE) BIcons.Lock else BIcons.Fingerprint, null)
             Spacer(Modifier.size(10.dp))
             Text(stringResource(R.string.lock_open), fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
@@ -110,5 +110,5 @@ private fun Row2Lock() {
     Box(
         Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center,
-    ) { Icon(Icons.Outlined.Lock, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+    ) { Icon(BIcons.Lock, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
 }

@@ -1,5 +1,24 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.SkeletonTiming
+import dev.saged.barq.ui.motion.LocalEntrance
+import kotlinx.coroutines.delay
+import dev.saged.barq.ui.components.EmptyScene
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.LocalIndication
 import dev.saged.barq.ui.theme.islandColor
 import dev.saged.barq.ui.theme.BarqShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -20,8 +39,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,6 +60,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.saged.barq.R
 import dev.saged.barq.ui.components.LocalBottomBarInset
+import dev.saged.barq.ui.icons.BIcons
 
 @Composable
 fun SettingsScaffold(
@@ -61,7 +79,7 @@ fun SettingsScaffold(
         topBar = {
             LargeTopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(title) },
                 colors = TopAppBarDefaults.largeTopAppBarColors(
@@ -72,16 +90,44 @@ fun SettingsScaffold(
             )
         },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + LocalBottomBarInset.current),
-            content = content,
-        )
+        CompositionLocalProvider(LocalEntrance provides rememberEntrance()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + LocalBottomBarInset.current),
+                content = content,
+            )
+        }
     }
 }
 
 /** Text typed in the settings search: rows that do not mention it hide themselves. */
 val LocalSettingsQuery = androidx.compose.runtime.compositionLocalOf { "" }
+
+/** How many rows on screen match the search. */
+val LocalSettingsMatches = androidx.compose.runtime.compositionLocalOf<MutableIntState?> { null }
+
+@Composable
+private fun CountMatch() {
+    val matches = LocalSettingsMatches.current ?: return
+    DisposableEffect(matches) {
+        matches.intValue++
+        onDispose { matches.intValue-- }
+    }
+}
+
+/** Shown when no setting mentions [query]; the short wait lets the rows report first. */
+@Composable
+fun SettingsNoMatch(query: String, matches: Int) {
+    var none by remember { mutableStateOf(false) }
+    LaunchedEffect(query, matches) {
+        if (query.isBlank() || matches > 0) none = false
+        else {
+            delay(SkeletonTiming.SHOW_AFTER_MS)
+            none = true
+        }
+    }
+    if (none) EmptyScene(BIcons.Search, stringResource(R.string.empty_filtered), stringResource(R.string.settings_empty_text))
+}
 
 @Composable
 private fun searching(): Boolean = LocalSettingsQuery.current.isNotBlank()
@@ -102,7 +148,7 @@ fun SettingsSearchField(query: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         singleLine = true,
         placeholder = { Text(stringResource(R.string.search_settings)) },
-        leadingIcon = { Icon(dev.saged.barq.ui.icons.BIcons.Search, null) },
+        leadingIcon = { Icon(BIcons.Search, null) },
         shape = CircleShape,
         colors = androidx.compose.material3.TextFieldDefaults.colors(
             focusedContainerColor = container,
@@ -117,7 +163,7 @@ fun SettingsSearchField(query: String, onChange: (String) -> Unit) {
 @Composable
 fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     val searching = searching()
-    Column(Modifier.padding(top = if (searching) 6.dp else 18.dp)) {
+    Column(Modifier.entrance().padding(top = if (searching) 6.dp else 18.dp)) {
         if (!searching) Text(
             title,
             style = MaterialTheme.typography.labelLarge,
@@ -147,10 +193,13 @@ private fun RowIcon(icon: ImageVector) {
 @Composable
 fun SwitchRow(icon: ImageVector, title: String, subtitle: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
     if (!matchesSearch(title, subtitle)) return
+    CountMatch()
+    val press = rememberPress()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onChange(!checked) }
+            .toggleable(checked, press, LocalIndication.current, role = Role.Switch, onValueChange = onChange)
+            .pressScale(press)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -162,17 +211,20 @@ fun SwitchRow(icon: ImageVector, title: String, subtitle: String? = null, checke
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
 @Composable
 fun ClickRow(icon: ImageVector, title: String, value: String? = null, onClick: () -> Unit) {
     if (!matchesSearch(title, value)) return
+    CountMatch()
+    val press = rememberPress()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(press, LocalIndication.current, onClick = onClick)
+            .pressScale(press)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),

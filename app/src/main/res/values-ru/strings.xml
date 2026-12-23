@@ -646,4 +646,14 @@
     <plurals name="bulk_time_limit_text">
         <item quantity="other">Android allows background sending for 6 hours a day, so Barq paused it before the time ran out. %1$d messages are waiting. Tap “Finish sending”, or continue from the sending card in Barq.</item>
     </plurals>
+    <string name="empty_inbox_text">Здесь появятся все входящие сообщения. Можно начать и новое.</string>
+    <string name="empty_filtered_text">Попробуйте другое слово или снимите фильтр.</string>
+    <string name="failed_empty_text">Если сообщение не отправится, оно будет здесь: повтор в одно касание.</string>
+    <string name="thread_empty">В этой беседе нет сообщений</string>
+    <string name="thread_empty_text">Напишите первое внизу.</string>
+    <string name="settings_empty_text">Попробуйте другое слово, например «блокировка» или «копия».</string>
+    <string name="loading_messages">Загрузка сообщений</string>
+    <string name="state_muted">Уведомления отключены</string>
+    <string name="state_pinned">Закреплено</string>
+    <string name="state_attachment">Вложенное изображение</string>
 </resources>

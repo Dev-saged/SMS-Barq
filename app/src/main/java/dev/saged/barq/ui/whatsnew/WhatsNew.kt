@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.whatsnew
 
+import dev.saged.barq.ui.theme.BarqBrand
+import androidx.compose.foundation.layout.heightIn
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -19,14 +21,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AppShortcut
-import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.MarkChatUnread
-import androidx.compose.material.icons.outlined.MarkEmailUnread
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -55,18 +49,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.saged.barq.BuildConfig
 import dev.saged.barq.R
 import dev.saged.barq.ui.MainViewModel
+import dev.saged.barq.ui.icons.BIcons
 
 private data class Item(val icon: ImageVector, @StringRes val title: Int, @StringRes val text: Int)
 
 /** What this version brings (shown once after updating, and from Settings → What's new). */
 private val ITEMS = listOf(
-    Item(Icons.Outlined.MarkChatUnread, R.string.wn_unread_t, R.string.wn_unread_d),
-    Item(Icons.Outlined.AppShortcut, R.string.wn_shortcut_t, R.string.wn_shortcut_d),
-    Item(Icons.Outlined.MarkEmailUnread, R.string.wn_markunread_t, R.string.wn_markunread_d),
-    Item(Icons.Outlined.SettingsBackupRestore, R.string.wn_move_t, R.string.wn_move_d),
-    Item(Icons.Outlined.Compress, R.string.wn_light_t, R.string.wn_light_d),
-    Item(Icons.Outlined.SystemUpdate, R.string.wn_update_t, R.string.wn_update_d),
-    Item(Icons.Outlined.EmojiEmotions, R.string.wn_emoji_t, R.string.wn_emoji_d),
+    Item(BIcons.ChatUnread, R.string.wn_unread_t, R.string.wn_unread_d),
+    Item(BIcons.PhoneApp, R.string.wn_shortcut_t, R.string.wn_shortcut_d),
+    Item(BIcons.MailUnread, R.string.wn_markunread_t, R.string.wn_markunread_d),
+    Item(BIcons.Restore, R.string.wn_move_t, R.string.wn_move_d),
+    Item(BIcons.Compress, R.string.wn_light_t, R.string.wn_light_d),
+    Item(BIcons.PhoneDown, R.string.wn_update_t, R.string.wn_update_d),
+    Item(BIcons.Smile, R.string.wn_emoji_t, R.string.wn_emoji_d),
 )
 
 /**
@@ -99,7 +94,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF4F63E6), Color(0xFF2F3BA8), Color(0xFF121747)), Offset.Zero, Offset.Infinite))
+                    .background(Brush.linearGradient(BarqBrand.Night, Offset.Zero, Offset.Infinite))
                     .statusBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 26.dp),
             ) {
@@ -117,7 +112,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                         Text(stringResource(R.string.wn_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Text(
                             stringResource(R.string.version_value, BuildConfig.VERSION_NAME),
-                            color = Color(0xFF1B2470),
+                            color = BarqBrand.Ink,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
@@ -138,7 +133,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
             }
             Button(
                 onClick = onClose,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(56.dp),
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 56.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary),
             ) { Text(stringResource(R.string.wn_go), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
@@ -163,7 +158,7 @@ private fun Card(item: Item, delayMs: Int) {
     ) {
         Box(
             Modifier.size(46.dp).clip(RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF6F82FF), Color(0xFF3243B8)))),
+                .background(Brush.linearGradient(BarqBrand.Badge)),
             contentAlignment = Alignment.Center,
         ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
         Column(Modifier.weight(1f)) {

@@ -15,13 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.RestoreFromTrash
-import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +58,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 @HiltViewModel
 class FolderViewModel @Inject constructor(
@@ -146,7 +140,7 @@ fun FolderScreen(
                     IconButton(onClick = {
                         if (picked == 0) onBack() else vm.clearSelection()
                     }) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back))
+                        Icon(BIcons.Back, stringResource(R.string.back))
                     }
                 },
                 title = {
@@ -158,16 +152,16 @@ fun FolderScreen(
                 actions = {
                     if (picked > 0) {
                         if (bin) {
-                            IconButton(onClick = vm::restore) { Icon(Icons.Outlined.RestoreFromTrash, stringResource(R.string.restore)) }
+                            IconButton(onClick = vm::restore) { Icon(BIcons.TrashRestore, stringResource(R.string.restore)) }
                             IconButton(onClick = { confirmDelete = true }) {
-                                Icon(Icons.Outlined.DeleteForever, stringResource(R.string.delete_forever))
+                                Icon(BIcons.TrashX, stringResource(R.string.delete_forever))
                             }
                         } else {
-                            IconButton(onClick = vm::unarchive) { Icon(Icons.Outlined.Unarchive, stringResource(R.string.unarchive)) }
+                            IconButton(onClick = vm::unarchive) { Icon(BIcons.Unarchive, stringResource(R.string.unarchive)) }
                         }
                     } else if (bin && (pagingItems.itemCount > 0 || binMessages.isNotEmpty())) {
                         IconButton(onClick = { confirmEmpty = true }) {
-                            Icon(Icons.Outlined.DeleteSweep, stringResource(R.string.empty_bin))
+                            Icon(BIcons.TrashSweep, stringResource(R.string.empty_bin))
                         }
                     }
                 },
@@ -235,7 +229,7 @@ fun FolderScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.Inventory2, null,
+                            BIcons.Archive, null,
                             tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(56.dp),
                         )
                         Text(

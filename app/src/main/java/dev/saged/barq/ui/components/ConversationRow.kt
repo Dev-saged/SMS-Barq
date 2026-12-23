@@ -1,5 +1,10 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.pressScale
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -16,12 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +43,7 @@ import dev.saged.barq.data.db.ConversationEntity
 import dev.saged.barq.data.db.sortTime
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.ui.theme.LocalBarqColors
+import dev.saged.barq.ui.icons.BIcons
 
 private val AvatarSize = 52.dp
 private val RowPadding = 16.dp
@@ -79,14 +79,17 @@ fun ConversationRow(
     val pending = conversation.lastBox == MsgBox.QUEUED || conversation.lastBox == MsgBox.OUTBOX
     val snippet = rememberWithNames(conversation.snippet)
 
+    val press = rememberPress()
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(bg)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(press, LocalIndication.current, onClick = onClick, onLongClick = onLongClick)
+            .semantics { this.selected = selected },
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = RowPadding, vertical = 14.dp),
+            modifier = Modifier.pressScale(press).fillMaxWidth().padding(horizontal = RowPadding, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box {
@@ -101,7 +104,7 @@ fun ConversationRow(
                 )
                 if (selected) {
                     Icon(
-                        Icons.Filled.CheckCircle, contentDescription = null, tint = scheme.primary,
+                        BIcons.CheckCircleFilled, contentDescription = null, tint = scheme.primary,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .size(20.dp)
@@ -125,11 +128,11 @@ fun ConversationRow(
                             fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
+                            modifier = Modifier.weight(1f, fill = false).sharedName(conversation.threadId),
                         )
                         if (conversation.category != Category.PERSONAL) CategoryTag(conversation.category)
                         if (conversation.muted) {
-                            Icon(Icons.Outlined.NotificationsOff, null, Modifier.size(15.dp), tint = scheme.onSurfaceVariant)
+                            Icon(BIcons.BellOff, stringResource(R.string.state_muted), Modifier.size(15.dp), tint = scheme.onSurfaceVariant)
                         }
                     }
                     Text(
@@ -147,12 +150,12 @@ fun ConversationRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (failed && draft == null) {
                         Icon(
-                            Icons.Outlined.ErrorOutline, null, Modifier.padding(end = 6.dp).size(16.dp),
+                            BIcons.Alert, null, Modifier.padding(end = 6.dp).size(16.dp),
                             tint = scheme.error,
                         )
                     } else if (pending && draft == null) {
                         Icon(
-                            Icons.Outlined.Schedule, null, Modifier.padding(end = 6.dp).size(15.dp),
+                            BIcons.Clock, stringResource(R.string.status_sending), Modifier.padding(end = 6.dp).size(15.dp),
                             tint = scheme.primary,
                         )
                     }
@@ -181,7 +184,7 @@ fun ConversationRow(
                         when {
                             unread -> UnreadBadge(conversation.unreadCount)
                             conversation.pinned -> Icon(
-                                Icons.Filled.PushPin, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant,
+                                BIcons.PinFilled, stringResource(R.string.state_pinned), Modifier.size(16.dp), tint = scheme.onSurfaceVariant,
                             )
                         }
                     }

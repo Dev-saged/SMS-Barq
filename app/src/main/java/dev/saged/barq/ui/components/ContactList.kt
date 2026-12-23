@@ -16,9 +16,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.saged.barq.data.contacts.ContactEntry
 import dev.saged.barq.data.db.Category
 import kotlinx.coroutines.launch
+import dev.saged.barq.ui.icons.BIcons
 
 /**
  * The phone's contacts, however many: letter sections that stay pinned at the top while
@@ -160,7 +158,7 @@ fun ContactRow(entry: ContactEntry, selected: Boolean?, onClick: (ContactEntry) 
         }
         if (selected != null) {
             Icon(
-                if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                if (selected) BIcons.CheckCircleFilled else BIcons.Circle,
                 contentDescription = null,
                 tint = if (selected) scheme.primary else scheme.outline,
                 modifier = Modifier.size(22.dp),

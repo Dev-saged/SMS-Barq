@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.contact
 
+import dev.saged.barq.ui.theme.BarqBrand
+import androidx.compose.foundation.layout.heightIn
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -23,13 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.PersonAdd
-import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +69,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 data class ContactUi(val conversation: ConversationEntity, val contact: ContactInfo?) {
     val address: String get() = PhoneUtils.splitAddresses(conversation.addresses).firstOrNull().orEmpty()
@@ -112,7 +108,7 @@ fun ContactScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = {},
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
@@ -178,7 +174,7 @@ fun ContactScreen(
                     letterSpacing = 1.sp,
                     color = scheme.onSurface,
                 )
-                Icon(Icons.Outlined.ContentCopy, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
+                Icon(BIcons.Copy, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
             }
             Text(
                 stringResource(R.string.tap_number_to_copy),
@@ -202,9 +198,9 @@ fun ContactScreen(
                 OutlinedButton(
                     onClick = { openThread(ui.conversation.threadId) },
                     shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                 ) {
-                    Icon(Icons.Outlined.Sms, null, Modifier.size(18.dp))
+                    Icon(BIcons.Sms, null, Modifier.size(18.dp))
                     Spacer(Modifier.size(8.dp))
                     Text(stringResource(R.string.messages_button))
                 }
@@ -224,9 +220,9 @@ fun ContactScreen(
                             }
                         },
                         shape = RoundedCornerShape(18.dp),
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     ) {
-                        Icon(if (contact != null) Icons.Outlined.PersonOutline else Icons.Outlined.PersonAdd, null, Modifier.size(18.dp))
+                        Icon(if (contact != null) BIcons.Person else BIcons.PersonAdd, null, Modifier.size(18.dp))
                         Spacer(Modifier.size(8.dp))
                         Text(stringResource(if (contact != null) R.string.open_contact else R.string.add_contact))
                     }
@@ -240,12 +236,12 @@ fun ContactScreen(
 /** The signature call button: a wide glowing gradient pill. */
 @Composable
 private fun CallButton(onClick: () -> Unit) {
-    val green = Color(0xFF1FA35B)
-    val greenDark = Color(0xFF0E7A40)
+    val green = BarqBrand.Call
+    val greenDark = BarqBrand.CallDeep
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .heightIn(min = 64.dp)
             .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = green, spotColor = green)
             .clip(RoundedCornerShape(32.dp))
             .background(Brush.horizontalGradient(listOf(green, greenDark)))
@@ -257,7 +253,7 @@ private fun CallButton(onClick: () -> Unit) {
             modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.Call, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(BIcons.PhoneFilled, null, tint = Color.White, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.size(12.dp))
         Text(

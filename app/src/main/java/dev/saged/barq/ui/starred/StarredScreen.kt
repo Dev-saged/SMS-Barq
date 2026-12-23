@@ -17,10 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +48,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 @HiltViewModel
 class StarredViewModel @Inject constructor(
@@ -76,7 +73,7 @@ fun StarredScreen(onBack: () -> Unit, openAt: (Long, Long) -> Unit, vm: StarredV
         containerColor = scheme.background,
         topBar = {
             LargeTopAppBar(
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) } },
                 title = { Text(stringResource(R.string.starred_title)) },
                 colors = TopAppBarDefaults.largeTopAppBarColors(containerColor = scheme.background, scrolledContainerColor = scheme.background),
                 scrollBehavior = scroll,
@@ -93,7 +90,7 @@ fun StarredScreen(onBack: () -> Unit, openAt: (Long, Long) -> Unit, vm: StarredV
                 Box(
                     Modifier.size(84.dp).clip(RoundedCornerShape(28.dp)).background(scheme.primaryContainer),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.StarOutline, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(40.dp)) }
+                ) { Icon(BIcons.Star, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(40.dp)) }
                 Text(
                     stringResource(R.string.starred_empty),
                     style = MaterialTheme.typography.bodyLarge,
@@ -127,7 +124,7 @@ private fun StarredRow(s: StarredMessage, settings: AppSettings, onOpen: () -> U
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Filled.Star, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
+            Icon(BIcons.StarFilled, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
             Text(
                 s.displayName ?: m.address,
                 style = MaterialTheme.typography.titleSmall,

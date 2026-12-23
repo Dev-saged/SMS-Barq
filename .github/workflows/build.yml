@@ -1,6 +1,7 @@
 # Builds the Barq APK on GitHub — no computer needed.
-# - Every push builds an APK (Actions tab → run → Artifacts) and refreshes the "latest-build" release
-#   (the in-app update check reads it).
+# - Every push builds and tests an APK (Actions tab → run → Artifacts). Only a push to main refreshes
+#   the "latest-build" release (the in-app update check reads it) and publishes a version, so a
+#   feature branch never reaches users before it is merged.
 # - Every version (VERSION_NAME in gradle.properties) gets its own release "v1.5.0" with
 #   Barq-v1.5.0.apk and Arabic notes from docs/releases/v1.5.0.md. Building the same version again
 #   replaces its APK. Older versions stay listed, so anyone can go back.
@@ -119,7 +120,7 @@ jobs:
           if-no-files-found: error
 
       - name: Update "latest-build" release
-        if: steps.check.outputs.ready == 'true' && github.ref_type == 'branch'
+        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-build
@@ -129,7 +130,7 @@ jobs:
           files: dist/Barq-latest.apk
 
       - name: Publish this version as its own release
-        if: steps.check.outputs.ready == 'true' && github.ref_type == 'branch'
+        if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
