@@ -16,8 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +47,7 @@ import dev.saged.barq.BuildConfig
 import dev.saged.barq.R
 import dev.saged.barq.data.update.UpdateManager
 import dev.saged.barq.data.update.UpdateManager.State
+import dev.saged.barq.ui.icons.BIcons
 
 private const val LRI = "\u2066"
 private const val PDI = "\u2069"
@@ -97,7 +96,7 @@ private fun UpdatePill(state: State, modifier: Modifier, onClick: () -> Unit) {
         ) {
             when (state) {
                 is State.Downloading -> Ring(state.percent, 26)
-                is State.Ready -> Icon(Icons.Outlined.CheckCircle, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+                is State.Ready -> Icon(BIcons.CheckCircle, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
                 else -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
             }
             Text(label, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"))

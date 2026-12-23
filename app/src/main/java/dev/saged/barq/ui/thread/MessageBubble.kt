@@ -19,17 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.AttachFile
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,6 +70,7 @@ import dev.saged.barq.sms.SendErrors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import dev.saged.barq.ui.icons.BIcons
 
 private val urlRegex = Regex("(?i)\\b((https?://|www\\.)[^\\s]+)")
 
@@ -183,7 +173,7 @@ fun MessageBubble(
         // Failed: a clear red mark beside the bubble (towards the middle of the screen).
         if (failed) {
             Icon(
-                Icons.Filled.Error,
+                BIcons.AlertFilled,
                 contentDescription = stringResource(R.string.send_failed_short),
                 tint = scheme.error,
                 modifier = Modifier.size(22.dp),
@@ -216,10 +206,10 @@ fun MessageBubble(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (message.starred) {
-                    Icon(Icons.Filled.Star, null, Modifier.size(12.dp), tint = if (incoming) scheme.primary else content)
+                    Icon(BIcons.StarFilled, null, Modifier.size(12.dp), tint = if (incoming) scheme.primary else content)
                 }
                 if (message.autoReply) {
-                    Icon(Icons.Outlined.SmartToy, null, Modifier.size(12.dp), tint = content.copy(alpha = 0.75f))
+                    Icon(BIcons.Robot, null, Modifier.size(12.dp), tint = content.copy(alpha = 0.75f))
                 }
                 Text(
                     text = TimeFormat.clock(if (scheduled) message.scheduledAt else message.date, settings),
@@ -262,10 +252,10 @@ private fun Reactions(message: MessageEntity, incoming: Boolean) {
 @Composable
 private fun StatusIcon(message: MessageEntity, tint: androidx.compose.ui.graphics.Color) {
     val icon = when {
-        message.box == MsgBox.FAILED -> Icons.Outlined.ErrorOutline
-        message.box == MsgBox.QUEUED || message.box == MsgBox.OUTBOX -> Icons.Outlined.Schedule
-        message.deliveryStatus == DeliveryStatus.DELIVERED -> Icons.Filled.DoneAll
-        else -> Icons.Filled.Check
+        message.box == MsgBox.FAILED -> BIcons.Alert
+        message.box == MsgBox.QUEUED || message.box == MsgBox.OUTBOX -> BIcons.Clock
+        message.deliveryStatus == DeliveryStatus.DELIVERED -> BIcons.CheckDouble
+        else -> BIcons.Check
     }
     Icon(icon, null, Modifier.size(13.dp), tint = tint)
 }
@@ -352,7 +342,7 @@ private fun OtpStrip(code: String) {
             style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Ltr),
         )
         Icon(
-            if (copied) Icons.Filled.Check else Icons.Outlined.ContentCopy,
+            if (copied) BIcons.Check else BIcons.Copy,
             contentDescription = stringResource(R.string.copy_code),
             tint = scheme.onPrimaryContainer,
             modifier = Modifier.size(18.dp),
@@ -407,7 +397,7 @@ private fun AttachmentView(attachment: Attachment) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Outlined.AttachFile, null, Modifier.size(18.dp))
+            Icon(BIcons.Clip, null, Modifier.size(18.dp))
             Text(attachment.name ?: attachment.mime, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
@@ -460,7 +450,7 @@ private fun FailedFooter(message: MessageEntity, onResend: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Icon(Icons.Outlined.Refresh, null, tint = scheme.onErrorContainer, modifier = Modifier.size(15.dp))
+            Icon(BIcons.Refresh, null, tint = scheme.onErrorContainer, modifier = Modifier.size(15.dp))
             Text(
                 stringResource(R.string.resend),
                 style = MaterialTheme.typography.labelMedium,

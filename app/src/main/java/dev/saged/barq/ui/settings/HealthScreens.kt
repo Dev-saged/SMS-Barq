@@ -27,11 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +68,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 @HiltViewModel
 class HealthViewModel @Inject constructor(
@@ -193,7 +189,7 @@ fun HealthScreen(onBack: () -> Unit, open: (String) -> Unit, vm: HealthViewModel
         }
         item {
             SettingsGroup(stringResource(R.string.health_info)) {
-                InfoRow(Icons.Outlined.Info, stringResource(R.string.health_sims, sims))
+                InfoRow(BIcons.Info, stringResource(R.string.health_sims, sims))
             }
         }
     }
@@ -222,7 +218,7 @@ private fun Summary(ok: Boolean, text: String) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
-            if (ok) Icons.Filled.CheckCircle else Icons.Filled.Error, null,
+            if (ok) BIcons.CheckCircleFilled else BIcons.AlertFilled, null,
             tint = if (ok) scheme.onPrimaryContainer else scheme.onErrorContainer,
             modifier = Modifier.size(26.dp),
         )
@@ -247,7 +243,7 @@ private fun CheckRow(c: Check) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(if (c.ok) Icons.Filled.CheckCircle else Icons.Filled.Error, null, tint = color, modifier = Modifier.size(22.dp))
+        Icon(if (c.ok) BIcons.CheckCircleFilled else BIcons.AlertFilled, null, tint = color, modifier = Modifier.size(22.dp))
         Text(stringResource(c.title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         if (!c.ok) {
             Text(
@@ -354,12 +350,12 @@ fun SendLimitScreen(onBack: () -> Unit, vm: HealthViewModel = hiltViewModel()) {
         item {
             SettingsGroup(stringResource(R.string.limit_behaviour)) {
                 SwitchRow(
-                    Icons.Outlined.Info, stringResource(R.string.respect_limit), stringResource(R.string.respect_limit_sub),
+                    BIcons.Info, stringResource(R.string.respect_limit), stringResource(R.string.respect_limit_sub),
                     s.respectLimit,
                 ) { v -> vm.update { setRespectLimit(v) } }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.Info, stringResource(R.string.auto_retry), stringResource(R.string.auto_retry_sub),
+                    BIcons.Info, stringResource(R.string.auto_retry), stringResource(R.string.auto_retry_sub),
                     s.autoRetry,
                 ) { v -> vm.update { setAutoRetry(v) } }
             }
@@ -406,6 +402,6 @@ internal fun CommandBox(command: String, onCopy: (String) -> Unit) {
             style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
             modifier = Modifier.weight(1f),
         )
-        Icon(Icons.Outlined.ContentCopy, stringResource(R.string.copy), tint = scheme.primary, modifier = Modifier.size(18.dp))
+        Icon(BIcons.Copy, stringResource(R.string.copy), tint = scheme.primary, modifier = Modifier.size(18.dp))
     }
 }

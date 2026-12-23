@@ -21,9 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -46,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.saged.barq.R
 import dev.saged.barq.data.settings.LockMethod
+import dev.saged.barq.ui.icons.BIcons
 
 /**
  * Covers Barq while it is locked: brand colours (the same on every phone), the logo with a slow
@@ -98,7 +96,7 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1B2470)),
         ) {
-            Icon(if (method == LockMethod.DEVICE) Icons.Outlined.Lock else Icons.Outlined.Fingerprint, null)
+            Icon(if (method == LockMethod.DEVICE) BIcons.Lock else BIcons.Fingerprint, null)
             Spacer(Modifier.size(10.dp))
             Text(stringResource(R.string.lock_open), fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
@@ -110,5 +108,5 @@ private fun Row2Lock() {
     Box(
         Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center,
-    ) { Icon(Icons.Outlined.Lock, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+    ) { Icon(BIcons.Lock, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
 }

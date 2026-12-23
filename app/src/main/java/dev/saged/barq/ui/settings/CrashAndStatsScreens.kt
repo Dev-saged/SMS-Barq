@@ -20,10 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,6 +66,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 // ================================================================================== crash log
 
@@ -97,7 +94,7 @@ fun CrashLogScreen(onBack: () -> Unit) {
                         cm.setPrimaryClip(ClipData.newPlainText("Barq crash log", CrashLog.exportText()))
                         Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
                     }) {
-                        Icon(Icons.Outlined.ContentCopy, null, Modifier.size(18.dp))
+                        Icon(BIcons.Copy, null, Modifier.size(18.dp))
                         Text(stringResource(R.string.copy), modifier = Modifier.padding(start = 6.dp))
                     }
                     FilledTonalButton(onClick = {
@@ -107,14 +104,14 @@ fun CrashLogScreen(onBack: () -> Unit) {
                             context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
                     }) {
-                        Icon(Icons.Outlined.Share, null, Modifier.size(18.dp))
+                        Icon(BIcons.Share, null, Modifier.size(18.dp))
                         Text(stringResource(R.string.share), modifier = Modifier.padding(start = 6.dp))
                     }
                     TextButton(onClick = {
                         CrashLog.clear()
                         entries = emptyList()
                     }) {
-                        Icon(Icons.Outlined.DeleteSweep, null, Modifier.size(18.dp), tint = scheme.error)
+                        Icon(BIcons.TrashSweep, null, Modifier.size(18.dp), tint = scheme.error)
                         Text(stringResource(R.string.clear), color = scheme.error, modifier = Modifier.padding(start = 6.dp))
                     }
                 }

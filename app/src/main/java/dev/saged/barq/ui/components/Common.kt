@@ -10,12 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.LocalOffer
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,13 +44,14 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import dev.saged.barq.ui.icons.BIcons
 
 fun Category.icon(): ImageVector = when (this) {
-    Category.OTP -> Icons.Outlined.VerifiedUser
-    Category.BANK -> Icons.Outlined.AccountBalance
-    Category.OFFERS -> Icons.Outlined.LocalOffer
-    Category.SPAM -> Icons.Outlined.Block
-    Category.PERSONAL -> Icons.Outlined.Person
+    Category.OTP -> BIcons.ShieldCheck
+    Category.BANK -> BIcons.Bank
+    Category.OFFERS -> BIcons.Tag
+    Category.SPAM -> BIcons.Block
+    Category.PERSONAL -> BIcons.Person
 }
 
 @Composable
@@ -167,7 +162,7 @@ fun Avatar(
                 modifier = Modifier.fillMaxSize(),
             )
             isService || letter == null -> Icon(
-                imageVector = if (isService) category.icon() else Icons.Outlined.Person,
+                imageVector = if (isService) category.icon() else BIcons.Person,
                 contentDescription = null,
                 tint = colors.content,
                 modifier = Modifier.size(size * 0.46f),

@@ -25,10 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.saged.barq.R
 import dev.saged.barq.ui.MainViewModel
+import dev.saged.barq.ui.icons.BIcons
 
 @Composable
 fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
@@ -113,9 +110,9 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(36.dp))
-        Feature(Icons.Outlined.Bolt, R.string.onboarding_f1_title, R.string.onboarding_f1_body)
-        Feature(Icons.Outlined.VerifiedUser, R.string.onboarding_f2_title, R.string.onboarding_f2_body)
-        Feature(Icons.Outlined.Category, R.string.onboarding_f3_title, R.string.onboarding_f3_body)
+        Feature(BIcons.Bolt, R.string.onboarding_f1_title, R.string.onboarding_f1_body)
+        Feature(BIcons.ShieldCheck, R.string.onboarding_f2_title, R.string.onboarding_f2_body)
+        Feature(BIcons.Category, R.string.onboarding_f3_title, R.string.onboarding_f3_body)
         Spacer(Modifier.height(40.dp))
         Button(
             onClick = { if (step == 0) requestDefault() else permissionLauncher.launch(permissions) },

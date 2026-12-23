@@ -19,14 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -96,6 +88,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 data class Recipient(val address: String, val name: String?)
 
@@ -365,7 +358,7 @@ fun ComposeScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(stringResource(R.string.new_message)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -406,7 +399,7 @@ fun ComposeScreen(
                                 selected = false,
                                 onClick = { vm.remove(r) },
                                 label = { Text(r.name ?: r.address) },
-                                trailingIcon = { Icon(Icons.Outlined.Close, null, Modifier.padding(2.dp)) },
+                                trailingIcon = { Icon(BIcons.Close, null, Modifier.padding(2.dp)) },
                                 shape = RoundedCornerShape(10.dp),
                                 colors = InputChipDefaults.inputChipColors(
                                     containerColor = scheme.secondaryContainer,
@@ -429,7 +422,7 @@ fun ComposeScreen(
                             AssistChip(
                                 onClick = { vm.clearRecipients(); showAllRecipients = false },
                                 label = { Text(stringResource(R.string.recipients_clear)) },
-                                leadingIcon = { Icon(Icons.Outlined.Close, null, Modifier.size(16.dp)) },
+                                leadingIcon = { Icon(BIcons.Close, null, Modifier.size(16.dp)) },
                                 shape = RoundedCornerShape(10.dp),
                             )
                         }
@@ -463,7 +456,7 @@ fun ComposeScreen(
                         )
                     }
                     if (PhoneUtils.isPhoneNumber(query)) {
-                        IconButton(onClick = vm::addTyped) { Icon(Icons.Outlined.PersonAdd, stringResource(R.string.add), tint = scheme.primary) }
+                        IconButton(onClick = vm::addTyped) { Icon(BIcons.PersonAdd, stringResource(R.string.add), tint = scheme.primary) }
                     }
                 }
             }
@@ -587,7 +580,7 @@ private fun NameTokenRow(text: String, recipients: List<Recipient>, onInsert: ()
             AssistChip(
                 onClick = onInsert,
                 label = { Text(stringResource(R.string.name_insert)) },
-                leadingIcon = { Icon(Icons.Outlined.Badge, null, Modifier.size(16.dp), tint = scheme.primary) },
+                leadingIcon = { Icon(BIcons.IdCard, null, Modifier.size(16.dp), tint = scheme.primary) },
                 shape = RoundedCornerShape(12.dp),
             )
         } else {
@@ -645,7 +638,7 @@ private fun GroupChips(
                         onClick = onPickAll,
                         enabled = !adding,
                         label = { Text(stringResource(R.string.groups_all)) },
-                        leadingIcon = { Icon(Icons.Outlined.SelectAll, null, Modifier.size(18.dp)) },
+                        leadingIcon = { Icon(BIcons.SelectAll, null, Modifier.size(18.dp)) },
                         shape = RoundedCornerShape(12.dp),
                         colors = AssistChipDefaults.assistChipColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -659,7 +652,7 @@ private fun GroupChips(
                 AssistChip(
                     onClick = { onPick(g.id) },
                     label = { Text(stringResource(R.string.group_chip, g.name, g.members)) },
-                    leadingIcon = { Icon(Icons.Outlined.Groups, null, Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(BIcons.People, null, Modifier.size(18.dp)) },
                     shape = RoundedCornerShape(12.dp),
                     colors = AssistChipDefaults.assistChipColors(leadingIconContentColor = MaterialTheme.colorScheme.primary),
                 )
@@ -669,7 +662,7 @@ private fun GroupChips(
                     onClick = { onPickPhone(g) },
                     enabled = !adding,
                     label = { Text(stringResource(R.string.group_chip, g.title, g.members)) },
-                    leadingIcon = { Icon(Icons.Outlined.Contacts, null, Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(BIcons.Contacts, null, Modifier.size(18.dp)) },
                     shape = RoundedCornerShape(12.dp),
                     colors = AssistChipDefaults.assistChipColors(leadingIconContentColor = MaterialTheme.colorScheme.tertiary),
                 )

@@ -6,9 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.outlined.CleaningServices
-import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.Checkbox
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
@@ -22,14 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentPaste
-import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
@@ -87,6 +76,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 // ---------------------------------------------------------------------------------- view model
 
@@ -369,12 +359,12 @@ fun GroupsScreen(onBack: () -> Unit, openGroup: (Long) -> Unit, vm: GroupsViewMo
                     },
                     enabled = !working,
                 ) {
-                    Icon(Icons.Outlined.UploadFile, null)
+                    Icon(BIcons.FileUp, null)
                     Text(stringResource(R.string.import_excel), modifier = Modifier.padding(start = 6.dp))
                 }
                 if (groups.size + deviceGroups.size >= 2) {
                     FilledTonalButton(onClick = { merging = true }, enabled = !working) {
-                        Icon(Icons.Outlined.SelectAll, null)
+                        Icon(BIcons.SelectAll, null)
                         Text(
                             stringResource(if (working) R.string.groups_adding else R.string.group_merge),
                             modifier = Modifier.padding(start = 6.dp),
@@ -386,7 +376,7 @@ fun GroupsScreen(onBack: () -> Unit, openGroup: (Long) -> Unit, vm: GroupsViewMo
         if (groups.isEmpty()) item { EmptyHint(stringResource(R.string.nothing_here)) }
         items(groups, key = { it.id }) { g ->
             ListCard(g.name, pluralText(R.plurals.group_members_count, g.members, g.members), onClick = { openGroup(g.id) }) {
-                Icon(Icons.Outlined.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(BIcons.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -452,11 +442,11 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilledTonalButton(onClick = { pasting = true }) {
-                    Icon(Icons.Outlined.ContentPaste, null)
+                    Icon(BIcons.Paste, null)
                     Text(stringResource(R.string.group_paste), modifier = Modifier.padding(start = 6.dp))
                 }
                 FilledTonalButton(onClick = { renaming = true }) {
-                    Icon(Icons.Outlined.Edit, null)
+                    Icon(BIcons.Edit, null)
                     Text(stringResource(R.string.group_rename), modifier = Modifier.padding(start = 6.dp))
                 }
                 if (members.size > 1) {
@@ -466,7 +456,7 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
                             vm.cleanUp { removed -> Toast.makeText(context, String.format(cleanedMsg, removed), Toast.LENGTH_SHORT).show() }
                         },
                     ) {
-                        Icon(Icons.Outlined.CleaningServices, null)
+                        Icon(BIcons.Broom, null)
                         Text(stringResource(R.string.group_clean), modifier = Modifier.padding(start = 6.dp))
                     }
                 }
@@ -476,7 +466,7 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
                     value = memberQuery,
                     onValueChange = { vm.memberQuery.value = it },
                     singleLine = true,
-                    leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                    leadingIcon = { Icon(BIcons.Search, null) },
                     placeholder = { Text(stringResource(R.string.group_filter)) },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
@@ -495,7 +485,7 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
         }
         item {
             TextButton(onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 16.dp)) {
-                Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error)
+                Icon(BIcons.Trash, null, tint = MaterialTheme.colorScheme.error)
                 Text(stringResource(R.string.group_delete), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 6.dp))
             }
         }
@@ -558,7 +548,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(stringResource(R.string.group_picked, picked.size)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
@@ -567,7 +557,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.savePicked(onBack) },
-                icon = { Icon(Icons.Outlined.Check, null) },
+                icon = { Icon(BIcons.Check, null) },
                 text = { Text(stringResource(R.string.save)) },
                 shape = RoundedCornerShape(18.dp),
                 containerColor = scheme.primary,
@@ -587,7 +577,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(Icons.Outlined.Search, null, tint = scheme.onSurfaceVariant)
+                Icon(BIcons.Search, null, tint = scheme.onSurfaceVariant)
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Text(stringResource(R.string.contacts_search_hint), color = scheme.onSurfaceVariant)
                     BasicTextField(
@@ -599,7 +589,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                Icon(Icons.Outlined.Contacts, null, tint = scheme.onSurfaceVariant)
+                Icon(BIcons.Contacts, null, tint = scheme.onSurfaceVariant)
             }
             ContactList(
                 entries = entries,
@@ -649,7 +639,7 @@ private fun MergeDialog(
                         value = filter,
                         onValueChange = { filter = it },
                         singleLine = true,
-                        leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                        leadingIcon = { Icon(BIcons.Search, null) },
                         placeholder = { Text(stringResource(R.string.group_filter)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -710,7 +700,7 @@ private fun ImportDialog(fileName: String, result: SheetImport.Result, onDismiss
     val scheme = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Outlined.UploadFile, null, tint = scheme.primary) },
+        icon = { Icon(BIcons.FileUp, null, tint = scheme.primary) },
         title = { Text(pluralText(R.plurals.import_found, result.people.size, result.people.size)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

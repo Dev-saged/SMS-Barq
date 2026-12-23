@@ -16,12 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +38,7 @@ import dev.saged.barq.data.db.ConversationEntity
 import dev.saged.barq.data.db.sortTime
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.ui.theme.LocalBarqColors
+import dev.saged.barq.ui.icons.BIcons
 
 private val AvatarSize = 52.dp
 private val RowPadding = 16.dp
@@ -101,7 +96,7 @@ fun ConversationRow(
                 )
                 if (selected) {
                     Icon(
-                        Icons.Filled.CheckCircle, contentDescription = null, tint = scheme.primary,
+                        BIcons.CheckCircleFilled, contentDescription = null, tint = scheme.primary,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .size(20.dp)
@@ -129,7 +124,7 @@ fun ConversationRow(
                         )
                         if (conversation.category != Category.PERSONAL) CategoryTag(conversation.category)
                         if (conversation.muted) {
-                            Icon(Icons.Outlined.NotificationsOff, null, Modifier.size(15.dp), tint = scheme.onSurfaceVariant)
+                            Icon(BIcons.BellOff, null, Modifier.size(15.dp), tint = scheme.onSurfaceVariant)
                         }
                     }
                     Text(
@@ -147,12 +142,12 @@ fun ConversationRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (failed && draft == null) {
                         Icon(
-                            Icons.Outlined.ErrorOutline, null, Modifier.padding(end = 6.dp).size(16.dp),
+                            BIcons.Alert, null, Modifier.padding(end = 6.dp).size(16.dp),
                             tint = scheme.error,
                         )
                     } else if (pending && draft == null) {
                         Icon(
-                            Icons.Outlined.Schedule, null, Modifier.padding(end = 6.dp).size(15.dp),
+                            BIcons.Clock, null, Modifier.padding(end = 6.dp).size(15.dp),
                             tint = scheme.primary,
                         )
                     }
@@ -181,7 +176,7 @@ fun ConversationRow(
                         when {
                             unread -> UnreadBadge(conversation.unreadCount)
                             conversation.pinned -> Icon(
-                                Icons.Filled.PushPin, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant,
+                                BIcons.PinFilled, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant,
                             )
                         }
                     }

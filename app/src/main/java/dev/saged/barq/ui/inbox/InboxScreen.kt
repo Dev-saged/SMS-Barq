@@ -26,34 +26,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material.icons.outlined.Wifi
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.MarkChatUnread
-import androidx.compose.material.icons.outlined.MarkEmailRead
-import androidx.compose.material.icons.outlined.MarkEmailUnread
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Sms
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -96,10 +68,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.outlined.Call
 import androidx.core.content.ContextCompat
 import dev.saged.barq.domain.PhoneUtils
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.saveable.rememberSaveable
 import dev.saged.barq.domain.SearchDirection
 import dev.saged.barq.domain.SearchFilters
@@ -341,7 +311,7 @@ fun InboxScreen(
             if (!isDefault) {
                 item(key = "default", contentType = "card") {
                     InfoCard(
-                        icon = Icons.Outlined.Sms,
+                        icon = BIcons.Sms,
                         text = stringResource(R.string.not_default_banner),
                         action = stringResource(R.string.make_default),
                         onAction = requestDefault,
@@ -352,7 +322,7 @@ fun InboxScreen(
             if (crashPending && settings.devMode) {
                 item(key = "crash", contentType = "card") {
                     InfoCard(
-                        icon = Icons.Outlined.BugReport,
+                        icon = BIcons.Bug,
                         text = stringResource(R.string.crash_banner),
                         action = stringResource(R.string.show),
                         onAction = {
@@ -507,7 +477,7 @@ fun InboxScreen(
             if (filter == null && spamCount > 0 && !searching && !unreadOnly) {
                 item(key = "spam", contentType = "card") {
                     InfoCard(
-                        icon = Icons.Outlined.Shield,
+                        icon = BIcons.Shield,
                         text = pluralText(R.plurals.spam_banner, spamCount, spamCount),
                         action = stringResource(R.string.show),
                         onAction = { vm.filter.value = Category.SPAM },
@@ -520,7 +490,7 @@ fun InboxScreen(
     if (confirmReadAll) {
         AlertDialog(
             onDismissRequest = { confirmReadAll = false },
-            icon = { Icon(Icons.Outlined.DoneAll, null) },
+            icon = { Icon(BIcons.CheckDouble, null) },
             title = { Text(stringResource(R.string.unread_all_title)) },
             text = { Text(stringResource(R.string.unread_all_text, unread.messages, unread.conversations)) },
             confirmButton = {
@@ -560,7 +530,7 @@ private fun UnreadHeader(summary: dev.saged.barq.data.db.UnreadSummary, onMarkAl
                 .background(scheme.primary),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.MarkChatUnread, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
+            Icon(BIcons.ChatUnread, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(
@@ -578,7 +548,7 @@ private fun UnreadHeader(summary: dev.saged.barq.data.db.UnreadSummary, onMarkAl
         }
         if (summary.conversations > 0) {
             TextButton(onClick = onMarkAll) {
-                Icon(Icons.Outlined.DoneAll, null, modifier = Modifier.size(18.dp))
+                Icon(BIcons.CheckDouble, null, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.unread_all_action), modifier = Modifier.padding(start = 6.dp))
             }
         }
@@ -601,7 +571,7 @@ private fun UnreadEmptyState() {
                 .background(scheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.DoneAll, null, tint = scheme.primary, modifier = Modifier.size(42.dp))
+            Icon(BIcons.CheckDouble, null, tint = scheme.primary, modifier = Modifier.size(42.dp))
         }
         Text(
             stringResource(R.string.unread_empty_title),
@@ -632,27 +602,27 @@ private fun InboxTopBar(
         actions = {
             Box {
                 IconButton(onClick = { menu = true }) {
-                    Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.more))
+                    Icon(BIcons.More, contentDescription = stringResource(R.string.more))
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.starred_title)) },
-                        leadingIcon = { Icon(Icons.Outlined.StarOutline, null) },
+                        leadingIcon = { Icon(BIcons.Star, null) },
                         onClick = { menu = false; openStarred() },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.archive)) },
-                        leadingIcon = { Icon(Icons.Outlined.Archive, null) },
+                        leadingIcon = { Icon(BIcons.Archive, null) },
                         onClick = { menu = false; openArchive() },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.recycle_bin)) },
-                        leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                        leadingIcon = { Icon(BIcons.Trash, null) },
                         onClick = { menu = false; openBin() },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.settings)) },
-                        leadingIcon = { Icon(Icons.Outlined.Settings, null) },
+                        leadingIcon = { Icon(BIcons.Settings, null) },
                         onClick = { menu = false; openSettings() },
                     )
                 }
@@ -684,47 +654,47 @@ private fun SelectionTopBar(
     var menu by remember { mutableStateOf(false) }
     TopAppBar(
         navigationIcon = {
-            IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, stringResource(R.string.cancel)) }
+            IconButton(onClick = onClose) { Icon(BIcons.Close, stringResource(R.string.cancel)) }
         },
         title = { Text(count.toString()) },
         actions = {
             IconButton(onClick = onPin) {
-                Icon(Icons.Outlined.PushPin, stringResource(if (allPinned) R.string.unpin else R.string.pin))
+                Icon(BIcons.Pin, stringResource(if (allPinned) R.string.unpin else R.string.pin))
             }
-            IconButton(onClick = onArchive) { Icon(Icons.Outlined.Archive, stringResource(R.string.archive)) }
-            IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete)) }
+            IconButton(onClick = onArchive) { Icon(BIcons.Archive, stringResource(R.string.archive)) }
+            IconButton(onClick = onDelete) { Icon(BIcons.Trash, stringResource(R.string.delete)) }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more)) }
+                IconButton(onClick = { menu = true }) { Icon(BIcons.More, stringResource(R.string.more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (allPinned) R.string.unpin else R.string.pin)) },
-                        leadingIcon = { Icon(Icons.Outlined.PushPin, null) },
+                        leadingIcon = { Icon(BIcons.Pin, null) },
                         onClick = { menu = false; onPin() },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(if (allRead) R.string.mark_unread else R.string.mark_read)) },
                         leadingIcon = {
-                            Icon(if (allRead) Icons.Outlined.MarkEmailUnread else Icons.Outlined.DoneAll, null)
+                            Icon(if (allRead) BIcons.MailUnread else BIcons.CheckDouble, null)
                         },
                         onClick = { menu = false; onRead() },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(if (allMuted) R.string.unmute else R.string.mute)) },
                         leadingIcon = {
-                            Icon(if (allMuted) Icons.Outlined.Notifications else Icons.Outlined.NotificationsOff, null)
+                            Icon(if (allMuted) BIcons.Bell else BIcons.BellOff, null)
                         },
                         onClick = { menu = false; onMute() },
                     )
                     onCopyNumber?.let { copy ->
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.copy_number)) },
-                            leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) },
+                            leadingIcon = { Icon(BIcons.Copy, null) },
                             onClick = { menu = false; copy() },
                         )
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.block)) },
-                        leadingIcon = { Icon(Icons.Outlined.Block, null) },
+                        leadingIcon = { Icon(BIcons.Block, null) },
                         onClick = { menu = false; onBlock() },
                     )
                 }
@@ -753,7 +723,7 @@ private fun SearchField(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(Icons.Outlined.Search, contentDescription = null, tint = scheme.onSurfaceVariant)
+        Icon(BIcons.Search, contentDescription = null, tint = scheme.onSurfaceVariant)
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) {
                 Text(stringResource(R.string.search_hint), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
@@ -769,7 +739,7 @@ private fun SearchField(
         }
         if (value.isNotEmpty()) {
             Icon(
-                Icons.Outlined.Close, contentDescription = stringResource(R.string.clear),
+                BIcons.Close, contentDescription = stringResource(R.string.clear),
                 tint = scheme.onSurfaceVariant,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onChange("") },
             )
@@ -783,7 +753,7 @@ private fun SearchField(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Outlined.Tune,
+                BIcons.Tune,
                 contentDescription = stringResource(R.string.sf_filters),
                 tint = if (filtersActive) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
             )
@@ -870,7 +840,7 @@ private fun FilterChips(
             onClick = onUnread,
             label = { Text(stringResource(R.string.unread_filter)) },
             leadingIcon = {
-                Icon(Icons.Outlined.MarkChatUnread, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(BIcons.ChatUnread, contentDescription = null, modifier = Modifier.size(16.dp))
             },
             trailingIcon = if (unreadCount > 0) {
                 {
@@ -904,7 +874,7 @@ private fun FilterChips(
                 onClick = onFailed,
                 label = { Text(stringResource(R.string.failed_filter) + " · " + failedCount) },
                 leadingIcon = {
-                    Icon(Icons.Filled.Error, contentDescription = null, modifier = Modifier.size(16.dp), tint = scheme.error)
+                    Icon(BIcons.AlertFilled, contentDescription = null, modifier = Modifier.size(16.dp), tint = scheme.error)
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = FilterChipDefaults.filterChipColors(
@@ -926,7 +896,7 @@ private fun FilterChips(
                 onClick = { onSelect(cat) },
                 label = { Text(cat?.label() ?: stringResource(R.string.all)) },
                 leadingIcon = if (isSelected) {
-                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    { Icon(BIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                 } else null,
                 shape = RoundedCornerShape(12.dp),
                 colors = FilterChipDefaults.filterChipColors(
@@ -954,7 +924,7 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.VerifiedUser, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
+            Icon(BIcons.ShieldCheck, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
             Text(
                 stringResource(R.string.new_code_from, sender),
                 style = MaterialTheme.typography.labelLarge,
@@ -964,7 +934,7 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                Icons.Outlined.Close, stringResource(R.string.dismiss), tint = scheme.onPrimaryContainer,
+                BIcons.Close, stringResource(R.string.dismiss), tint = scheme.onPrimaryContainer,
                 modifier = Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onDismiss),
             )
         }
@@ -988,13 +958,13 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
                 colors = ButtonDefaults.buttonColors(containerColor = buttonColor),
                 modifier = Modifier.height(44.dp),
             ) {
-                Icon(if (copied) Icons.Filled.Check else Icons.Outlined.ContentCopy, null, Modifier.size(18.dp))
+                Icon(if (copied) BIcons.Check else BIcons.Copy, null, Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(if (copied) R.string.copied else R.string.copy))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Outlined.Schedule, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(15.dp))
+            Icon(BIcons.Clock, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(15.dp))
             Text(
                 stringResource(R.string.code_card_hint),
                 style = MaterialTheme.typography.labelMedium,
@@ -1041,7 +1011,7 @@ private fun BulkCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    if (gateway) Icons.Outlined.Wifi else Icons.AutoMirrored.Outlined.Send, null,
+                    if (gateway) BIcons.Wifi else BIcons.Send, null,
                     tint = scheme.onPrimaryContainer, modifier = Modifier.size(18.dp),
                 )
             }
@@ -1055,7 +1025,7 @@ private fun BulkCard(
             }
             if (finished) {
                 Icon(
-                    Icons.Outlined.Close, stringResource(R.string.dismiss), tint = scheme.onSurfaceVariant,
+                    BIcons.Close, stringResource(R.string.dismiss), tint = scheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClose),
                 )
             }
@@ -1115,7 +1085,7 @@ private fun LimitHint(stalled: Boolean, onLimit: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Icons.Outlined.Speed, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(18.dp))
+        Icon(BIcons.Gauge, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(18.dp))
         Text(
             stringResource(if (stalled) R.string.bulk_stalled else R.string.bulk_waiting_limit),
             style = MaterialTheme.typography.labelMedium,
@@ -1152,7 +1122,7 @@ private fun ExternalCard(
                 Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(scheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.Forum, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                Icon(BIcons.Chats, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.external_title), style = MaterialTheme.typography.titleSmall)
@@ -1164,7 +1134,7 @@ private fun ExternalCard(
             }
             if (!sending) {
                 Icon(
-                    Icons.Outlined.Close, stringResource(R.string.dismiss), tint = scheme.onSurfaceVariant,
+                    BIcons.Close, stringResource(R.string.dismiss), tint = scheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClose),
                 )
             }
@@ -1286,7 +1256,7 @@ private fun EmptyState(filtered: Boolean) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
-            Icons.Outlined.Sms, null,
+            BIcons.Sms, null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(56.dp),
         )
@@ -1390,13 +1360,13 @@ private fun SwipeBackground(action: SwipeAction, alignStart: Boolean, unread: Bo
         else -> scheme.primaryContainer to scheme.onPrimaryContainer
     }
     val icon = when (action) {
-        SwipeAction.DELETE -> Icons.Outlined.Delete
-        SwipeAction.ARCHIVE -> Icons.Outlined.Archive
-        SwipeAction.READ -> if (unread) Icons.Outlined.MarkEmailRead else Icons.Outlined.MarkEmailUnread
-        SwipeAction.PIN -> Icons.Outlined.PushPin
-        SwipeAction.MUTE -> Icons.Outlined.NotificationsOff
-        SwipeAction.CALL -> Icons.Outlined.Call
-        SwipeAction.NONE -> Icons.Outlined.Close
+        SwipeAction.DELETE -> BIcons.Trash
+        SwipeAction.ARCHIVE -> BIcons.Archive
+        SwipeAction.READ -> if (unread) BIcons.MailRead else BIcons.MailUnread
+        SwipeAction.PIN -> BIcons.Pin
+        SwipeAction.MUTE -> BIcons.BellOff
+        SwipeAction.CALL -> BIcons.Phone
+        SwipeAction.NONE -> BIcons.Close
     }
     val label = when (action) {
         SwipeAction.DELETE -> stringResource(R.string.delete)

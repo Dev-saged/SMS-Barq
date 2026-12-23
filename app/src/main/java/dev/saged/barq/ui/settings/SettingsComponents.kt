@@ -20,8 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.saged.barq.R
 import dev.saged.barq.ui.components.LocalBottomBarInset
+import dev.saged.barq.ui.icons.BIcons
 
 @Composable
 fun SettingsScaffold(
@@ -61,7 +60,7 @@ fun SettingsScaffold(
         topBar = {
             LargeTopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(title) },
                 colors = TopAppBarDefaults.largeTopAppBarColors(
@@ -102,7 +101,7 @@ fun SettingsSearchField(query: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         singleLine = true,
         placeholder = { Text(stringResource(R.string.search_settings)) },
-        leadingIcon = { Icon(dev.saged.barq.ui.icons.BIcons.Search, null) },
+        leadingIcon = { Icon(BIcons.Search, null) },
         shape = CircleShape,
         colors = androidx.compose.material3.TextFieldDefaults.colors(
             focusedContainerColor = container,

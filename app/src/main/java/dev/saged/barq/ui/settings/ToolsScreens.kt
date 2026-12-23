@@ -10,14 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -161,7 +153,7 @@ internal fun ListCard(title: String, subtitle: String? = null, onClick: (() -> U
 
 @Composable
 internal fun RemoveButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) { Icon(Icons.Outlined.Close, stringResource(R.string.remove)) }
+    IconButton(onClick = onClick) { Icon(BIcons.Close, stringResource(R.string.remove)) }
 }
 
 @Composable
@@ -178,7 +170,7 @@ internal fun EmptyHint(text: String) {
 internal fun AddFab(label: String, onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        icon = { Icon(Icons.Outlined.Add, null) },
+        icon = { Icon(BIcons.Plus, null) },
         text = { Text(label) },
         shape = RoundedCornerShape(18.dp),
         containerColor = MaterialTheme.colorScheme.primary,
@@ -398,7 +390,7 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Icon(Icons.Outlined.SmartToy, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                Icon(BIcons.Robot, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.auto_reply_switch), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.auto_reply_switch_sub), style = MaterialTheme.typography.bodySmall)
@@ -454,7 +446,7 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                     }
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Edit, stringResource(R.string.fixed_reply_text), s.autoReplyText) { editingText = true }
+                ClickRow(BIcons.Edit, stringResource(R.string.fixed_reply_text), s.autoReplyText) { editingText = true }
             }
         }
         item {
@@ -483,16 +475,16 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
         item {
             SettingsGroup(stringResource(R.string.auto_reply_conditions)) {
                 SwitchRow(
-                    Icons.Outlined.Contacts, stringResource(R.string.contacts_only), stringResource(R.string.contacts_only_sub),
+                    BIcons.Contacts, stringResource(R.string.contacts_only), stringResource(R.string.contacts_only_sub),
                     s.autoReplyContactsOnly,
                 ) { v -> vm.update { setAutoReplyContactsOnly(v) } }
                 RowDivider()
-                ClickRow(Icons.Outlined.Timer, stringResource(R.string.cooldown), cooldownLabel(s.autoReplyCooldownMin)) {
+                ClickRow(BIcons.Timer, stringResource(R.string.cooldown), cooldownLabel(s.autoReplyCooldownMin)) {
                     cooldownDialog = true
                 }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.Bedtime, stringResource(R.string.time_window),
+                    BIcons.MoonSleep, stringResource(R.string.time_window),
                     stringResource(R.string.time_window_value, hm(s.autoReplyFromMin), hm(s.autoReplyToMin)),
                     s.autoReplyWindow,
                 ) { v -> vm.update { setAutoReplyWindow(v) } }

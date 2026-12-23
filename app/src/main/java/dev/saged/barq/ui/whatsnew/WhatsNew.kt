@@ -19,14 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AppShortcut
-import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.MarkChatUnread
-import androidx.compose.material.icons.outlined.MarkEmailUnread
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -55,18 +47,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.saged.barq.BuildConfig
 import dev.saged.barq.R
 import dev.saged.barq.ui.MainViewModel
+import dev.saged.barq.ui.icons.BIcons
 
 private data class Item(val icon: ImageVector, @StringRes val title: Int, @StringRes val text: Int)
 
 /** What this version brings (shown once after updating, and from Settings → What's new). */
 private val ITEMS = listOf(
-    Item(Icons.Outlined.MarkChatUnread, R.string.wn_unread_t, R.string.wn_unread_d),
-    Item(Icons.Outlined.AppShortcut, R.string.wn_shortcut_t, R.string.wn_shortcut_d),
-    Item(Icons.Outlined.MarkEmailUnread, R.string.wn_markunread_t, R.string.wn_markunread_d),
-    Item(Icons.Outlined.SettingsBackupRestore, R.string.wn_move_t, R.string.wn_move_d),
-    Item(Icons.Outlined.Compress, R.string.wn_light_t, R.string.wn_light_d),
-    Item(Icons.Outlined.SystemUpdate, R.string.wn_update_t, R.string.wn_update_d),
-    Item(Icons.Outlined.EmojiEmotions, R.string.wn_emoji_t, R.string.wn_emoji_d),
+    Item(BIcons.ChatUnread, R.string.wn_unread_t, R.string.wn_unread_d),
+    Item(BIcons.PhoneApp, R.string.wn_shortcut_t, R.string.wn_shortcut_d),
+    Item(BIcons.MailUnread, R.string.wn_markunread_t, R.string.wn_markunread_d),
+    Item(BIcons.Restore, R.string.wn_move_t, R.string.wn_move_d),
+    Item(BIcons.Compress, R.string.wn_light_t, R.string.wn_light_d),
+    Item(BIcons.PhoneDown, R.string.wn_update_t, R.string.wn_update_d),
+    Item(BIcons.Smile, R.string.wn_emoji_t, R.string.wn_emoji_d),
 )
 
 /**

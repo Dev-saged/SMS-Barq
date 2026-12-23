@@ -14,40 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.AlarmOn
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.DeveloperMode
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Numbers
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.SimCard
-import androidx.compose.material.icons.outlined.SwipeLeft
-import androidx.compose.material.icons.outlined.SwipeRight
-import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
@@ -91,6 +57,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -260,61 +227,61 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
             SettingsGroup(stringResource(R.string.group_appearance)) {
                 val chosenLang = dev.saged.barq.util.LocaleHelper.chosen(context)
                 ClickRow(
-                    dev.saged.barq.ui.icons.BIcons.Language, stringResource(R.string.language),
+                    BIcons.Language, stringResource(R.string.language),
                     dev.saged.barq.util.LocaleHelper.languages.firstOrNull { it.tag == chosenLang }?.nativeName
                         ?: stringResource(R.string.language_system),
                 ) { dialog = Dialog.LANGUAGE }
                 RowDivider()
                 SwitchRow(
-                    dev.saged.barq.ui.icons.BIcons.NavBar, stringResource(R.string.pill_nav), stringResource(R.string.pill_nav_sub),
+                    BIcons.NavBar, stringResource(R.string.pill_nav), stringResource(R.string.pill_nav_sub),
                     s.pillNav,
                 ) { v -> vm.update { setPillNav(v) } }
                 RowDivider()
-                ClickRow(Icons.Outlined.DarkMode, stringResource(R.string.theme), label(themeLabels, s.themeMode)) { dialog = Dialog.THEME }
+                ClickRow(BIcons.Moon, stringResource(R.string.theme), label(themeLabels, s.themeMode)) { dialog = Dialog.THEME }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     RowDivider()
                     SwitchRow(
-                        Icons.Outlined.Palette, stringResource(R.string.material_you), stringResource(R.string.material_you_sub),
+                        BIcons.Palette, stringResource(R.string.material_you), stringResource(R.string.material_you_sub),
                         s.dynamicColor,
                     ) { v -> vm.update { setDynamicColor(v) } }
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.FormatSize, stringResource(R.string.font_size), label(fontLabels, s.fontScale)) { dialog = Dialog.FONT }
+                ClickRow(BIcons.TextSize, stringResource(R.string.font_size), label(fontLabels, s.fontScale)) { dialog = Dialog.FONT }
                 RowDivider()
-                ClickRow(Icons.Outlined.CalendarMonth, stringResource(R.string.date_format), label(datePatterns, s.datePattern)) { dialog = Dialog.DATE }
+                ClickRow(BIcons.Calendar, stringResource(R.string.date_format), label(datePatterns, s.datePattern)) { dialog = Dialog.DATE }
                 RowDivider()
-                SwitchRow(Icons.Outlined.AccessTime, stringResource(R.string.use_24h), null, s.use24h) { v -> vm.update { setUse24h(v) } }
+                SwitchRow(BIcons.Clock, stringResource(R.string.use_24h), null, s.use24h) { v -> vm.update { setUse24h(v) } }
             }
         }
         item {
             SettingsGroup(stringResource(R.string.group_messages)) {
                 SwitchRow(
-                    Icons.Outlined.DoneAll, stringResource(R.string.delivery_reports), stringResource(R.string.delivery_reports_sub),
+                    BIcons.CheckDouble, stringResource(R.string.delivery_reports), stringResource(R.string.delivery_reports_sub),
                     s.deliveryReports,
                 ) { v -> vm.update { setDeliveryReports(v) } }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.Numbers, stringResource(R.string.char_counter), stringResource(R.string.char_counter_sub),
+                    BIcons.Hash, stringResource(R.string.char_counter), stringResource(R.string.char_counter_sub),
                     s.showCounter,
                 ) { v -> vm.update { setShowCounter(v) } }
                 if (vm.sims.size > 1) {
                     RowDivider()
                     val simName = vm.sims.firstOrNull { it.subId == s.defaultSubId }?.label ?: stringResource(R.string.ask_system)
-                    ClickRow(Icons.Outlined.SimCard, stringResource(R.string.default_sim), simName) { dialog = Dialog.SIM }
+                    ClickRow(BIcons.Sim, stringResource(R.string.default_sim), simName) { dialog = Dialog.SIM }
                 }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.EmojiEmotions, stringResource(R.string.reactions_sms), stringResource(R.string.reactions_sms_sub),
+                    BIcons.Smile, stringResource(R.string.reactions_sms), stringResource(R.string.reactions_sms_sub),
                     s.reactionsAsSms,
                 ) { v -> vm.update { setReactionsAsSms(v) } }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.Image, stringResource(R.string.mms_receive), stringResource(R.string.mms_receive_sub),
+                    BIcons.Picture, stringResource(R.string.mms_receive), stringResource(R.string.mms_receive_sub),
                     s.mmsEnabled,
                 ) { v -> vm.update { setMmsEnabled(v) } }
                 if (!vm.canScheduleExact() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     RowDivider()
-                    ClickRow(Icons.Outlined.AlarmOn, stringResource(R.string.exact_alarms), stringResource(R.string.exact_alarms_sub)) {
+                    ClickRow(BIcons.Alarm, stringResource(R.string.exact_alarms), stringResource(R.string.exact_alarms_sub)) {
                         runCatching {
                             context.startActivity(
                                 Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
@@ -328,7 +295,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
             SettingsGroup(stringResource(R.string.group_protection)) {
                 // App lock: the phone's own fingerprint / face / screen lock, confirmed before any change.
                 SwitchRow(
-                    Icons.Outlined.Fingerprint, stringResource(R.string.lock_setting), stringResource(R.string.lock_setting_sub),
+                    BIcons.Fingerprint, stringResource(R.string.lock_setting), stringResource(R.string.lock_setting_sub),
                     s.lockEnabled,
                 ) { on ->
                     val a = activity ?: return@SwitchRow
@@ -345,82 +312,82 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 }
                 if (s.lockEnabled) {
                     RowDivider()
-                    ClickRow(Icons.Outlined.Lock, stringResource(R.string.lock_method), label(lockMethods, s.lockMethod)) { dialog = Dialog.LOCK_METHOD }
+                    ClickRow(BIcons.Lock, stringResource(R.string.lock_method), label(lockMethods, s.lockMethod)) { dialog = Dialog.LOCK_METHOD }
                     RowDivider()
-                    ClickRow(Icons.Outlined.Timer, stringResource(R.string.lock_after), label(lockAfter, s.lockAfterSec)) { dialog = Dialog.LOCK_AFTER }
+                    ClickRow(BIcons.Timer, stringResource(R.string.lock_after), label(lockAfter, s.lockAfterSec)) { dialog = Dialog.LOCK_AFTER }
                 }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.Shield, stringResource(R.string.spam_filter), stringResource(R.string.spam_filter_sub),
+                    BIcons.Shield, stringResource(R.string.spam_filter), stringResource(R.string.spam_filter_sub),
                     s.spamFilter,
                 ) { v -> vm.update { setSpamFilter(v) } }
                 RowDivider()
-                ClickRow(Icons.Outlined.Block, stringResource(R.string.blocked_title), stringResource(R.string.blocked_sub)) { open(Routes.BLOCKED) }
+                ClickRow(BIcons.Block, stringResource(R.string.blocked_title), stringResource(R.string.blocked_sub)) { open(Routes.BLOCKED) }
                 RowDivider()
-                ClickRow(Icons.Outlined.Category, stringResource(R.string.rules_title), stringResource(R.string.rules_sub)) { open(Routes.RULES) }
+                ClickRow(BIcons.Category, stringResource(R.string.rules_title), stringResource(R.string.rules_sub)) { open(Routes.RULES) }
             }
         }
         item {
             SettingsGroup(stringResource(R.string.group_tools)) {
-                ClickRow(Icons.Outlined.Bolt, stringResource(R.string.templates_title), stringResource(R.string.templates_sub)) { open(Routes.TEMPLATES) }
+                ClickRow(BIcons.Bolt, stringResource(R.string.templates_title), stringResource(R.string.templates_sub)) { open(Routes.TEMPLATES) }
                 RowDivider()
-                ClickRow(Icons.Outlined.Groups, stringResource(R.string.groups_title), stringResource(R.string.groups_sub)) {
+                ClickRow(BIcons.People, stringResource(R.string.groups_title), stringResource(R.string.groups_sub)) {
                     open(Routes.GROUPS)
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.BarChart, stringResource(R.string.stats_title), stringResource(R.string.stats_sub)) {
+                ClickRow(BIcons.Chart, stringResource(R.string.stats_title), stringResource(R.string.stats_sub)) {
                     open(Routes.STATS)
                 }
             }
         }
         item {
             SettingsGroup(stringResource(R.string.group_gestures)) {
-                ClickRow(Icons.Outlined.SwipeLeft, stringResource(R.string.swipe_start), label(swipeLabels, s.swipeStart)) { dialog = Dialog.SWIPE_START }
+                ClickRow(BIcons.SwipeLeft, stringResource(R.string.swipe_start), label(swipeLabels, s.swipeStart)) { dialog = Dialog.SWIPE_START }
                 RowDivider()
-                ClickRow(Icons.Outlined.SwipeRight, stringResource(R.string.swipe_end), label(swipeLabels, s.swipeEnd)) { dialog = Dialog.SWIPE_END }
+                ClickRow(BIcons.SwipeRight, stringResource(R.string.swipe_end), label(swipeLabels, s.swipeEnd)) { dialog = Dialog.SWIPE_END }
                 RowDivider()
                 SwitchRow(
-                    Icons.Outlined.Delete, stringResource(R.string.recycle_bin), stringResource(R.string.recycle_bin_sub),
+                    BIcons.Trash, stringResource(R.string.recycle_bin), stringResource(R.string.recycle_bin_sub),
                     s.recycleBin,
                 ) { v -> vm.update { setRecycleBin(v) } }
             }
         }
         item {
             SettingsGroup(stringResource(R.string.group_backup)) {
-                ClickRow(Icons.Outlined.Upload, stringResource(R.string.export_messages), stringResource(R.string.export_sub)) {
+                ClickRow(BIcons.Upload, stringResource(R.string.export_messages), stringResource(R.string.export_sub)) {
                     exportLauncher.launch(vm.backupFileName())
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Upload, stringResource(R.string.export_xml), stringResource(R.string.export_xml_sub)) {
+                ClickRow(BIcons.Upload, stringResource(R.string.export_xml), stringResource(R.string.export_xml_sub)) {
                     xmlExportLauncher.launch(vm.xmlFileName())
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Download, stringResource(R.string.import_messages), stringResource(R.string.import_sub)) {
+                ClickRow(BIcons.Download, stringResource(R.string.import_messages), stringResource(R.string.import_sub)) {
                     importLauncher.launch(arrayOf("application/gzip", "application/x-gzip", "application/json", "text/plain", "*/*"))
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.Backup, stringResource(R.string.auto_backup), label(backupLabels, s.backupFrequency)) {
+                ClickRow(BIcons.CloudUp, stringResource(R.string.auto_backup), label(backupLabels, s.backupFrequency)) {
                     dialog = Dialog.BACKUP
                 }
                 RowDivider()
                 val folder = s.backupTreeUri?.let { Uri.decode(it).substringAfterLast(':').ifBlank { it } }
                     ?: stringResource(R.string.backup_folder_default)
-                ClickRow(Icons.Outlined.FolderOpen, stringResource(R.string.backup_folder), folder) { folderLauncher.launch(null) }
+                ClickRow(BIcons.Folder, stringResource(R.string.backup_folder), folder) { folderLauncher.launch(null) }
                 RowDivider()
                 val last = if (s.lastBackupAt > 0) TimeFormat.full(s.lastBackupAt, s) else stringResource(R.string.never)
-                ClickRow(Icons.Outlined.AutoAwesome, stringResource(R.string.backup_now), stringResource(R.string.last_backup, last)) {
+                ClickRow(BIcons.Sparkle, stringResource(R.string.backup_now), stringResource(R.string.last_backup, last)) {
                     vm.backupNow { ok -> toast(if (ok) backupDoneMsg else failedMsg) }
                 }
             }
         }
         item {
             SettingsGroup(stringResource(R.string.group_about)) {
-                ClickRow(Icons.Outlined.VerifiedUser, stringResource(R.string.health_title), stringResource(R.string.health_sub)) {
+                ClickRow(BIcons.ShieldCheck, stringResource(R.string.health_title), stringResource(R.string.health_sub)) {
                     open(Routes.HEALTH)
                 }
                 RowDivider()
                 // Tapping the version 3 times in a row unlocks developer mode.
-                ClickRow(Icons.Outlined.Info, stringResource(R.string.app_name), stringResource(R.string.version_value, BuildConfig.VERSION_NAME)) {
+                ClickRow(BIcons.Info, stringResource(R.string.app_name), stringResource(R.string.version_value, BuildConfig.VERSION_NAME)) {
                     val now = SystemClock.uptimeMillis()
                     taps = if (now - lastTap < TAP_GAP_MS) taps + 1 else 1
                     lastTap = now
@@ -434,17 +401,17 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                     }
                 }
                 RowDivider()
-                ClickRow(Icons.Outlined.NewReleases, stringResource(R.string.wn_settings), stringResource(R.string.version_value, BuildConfig.VERSION_NAME)) {
+                ClickRow(BIcons.Burst, stringResource(R.string.wn_settings), stringResource(R.string.version_value, BuildConfig.VERSION_NAME)) {
                     showWhatsNew = true
                 }
                 RowDivider()
                 ClickRow(
-                    Icons.Outlined.SystemUpdate, stringResource(R.string.check_updates),
+                    BIcons.PhoneDown, stringResource(R.string.check_updates),
                     stringResource(if (checking) R.string.checking else R.string.check_updates_sub),
                 ) { vm.checkUpdates() }
                 if (s.devMode) {
                     RowDivider()
-                    ClickRow(Icons.Outlined.DeveloperMode, stringResource(R.string.dev_open), stringResource(R.string.dev_open_sub)) {
+                    ClickRow(BIcons.Code, stringResource(R.string.dev_open), stringResource(R.string.dev_open_sub)) {
                         open(Routes.DEVELOPER)
                     }
                 }

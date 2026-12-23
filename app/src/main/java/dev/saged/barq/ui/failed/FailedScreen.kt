@@ -18,13 +18,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import dev.saged.barq.ui.theme.islandColor
 import dev.saged.barq.ui.theme.islandShape
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -71,6 +64,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.saged.barq.ui.icons.BIcons
 
 @HiltViewModel
 class FailedViewModel @Inject constructor(
@@ -129,9 +123,9 @@ fun FailedScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: FailedViewM
             TopAppBar(
                 navigationIcon = {
                     if (selecting) {
-                        IconButton(onClick = vm::clearSelection) { Icon(Icons.Outlined.Close, stringResource(R.string.cancel)) }
+                        IconButton(onClick = vm::clearSelection) { Icon(BIcons.Close, stringResource(R.string.cancel)) }
                     } else {
-                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+                        IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                     }
                 },
                 title = {
@@ -154,14 +148,14 @@ fun FailedScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: FailedViewM
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.error),
                     ) {
-                        Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(18.dp))
+                        Icon(BIcons.Trash, null, Modifier.size(18.dp))
                         Text(
                             stringResource(if (selecting) R.string.failed_delete_n else R.string.failed_delete_all, count),
                             modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                     Button(onClick = vm::resend, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Outlined.Refresh, null, Modifier.size(18.dp))
+                        Icon(BIcons.Refresh, null, Modifier.size(18.dp))
                         Text(
                             stringResource(if (selecting) R.string.failed_resend_n else R.string.failed_resend_all, count),
                             modifier = Modifier.padding(start = 8.dp),
@@ -237,8 +231,8 @@ private fun FailedRowItem(
             Modifier.size(36.dp).clip(CircleShape).background(if (selected) scheme.primary else scheme.error.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
-            if (selected) Icon(Icons.Filled.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(18.dp))
-            else Icon(Icons.Filled.Error, null, tint = scheme.error, modifier = Modifier.size(18.dp))
+            if (selected) Icon(BIcons.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(18.dp))
+            else Icon(BIcons.AlertFilled, null, tint = scheme.error, modifier = Modifier.size(18.dp))
         }
         Column(Modifier.weight(1f)) {
             val name = row.displayName?.takeIf { it.isNotBlank() } ?: row.address
@@ -258,7 +252,7 @@ private fun FailedRowItem(
             )
         }
         if (!selecting) {
-            IconButton(onClick = onResend) { Icon(Icons.Outlined.Refresh, stringResource(R.string.resend), tint = scheme.primary) }
+            IconButton(onClick = onResend) { Icon(BIcons.Refresh, stringResource(R.string.resend), tint = scheme.primary) }
         }
     }
 }
