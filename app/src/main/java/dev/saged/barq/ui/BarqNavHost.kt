@@ -1,5 +1,8 @@
 package dev.saged.barq.ui
 
+import dev.saged.barq.ui.motion.rememberMotionEnabled
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import android.net.Uri
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
@@ -146,16 +149,17 @@ fun BarqNavHost(
 
     // The next screen slides in from the reading side's end: from the left in Arabic, the right in English.
     val sign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    val motion = rememberMotionEnabled()
     NavHost(
         navController = nav,
         startDestination = if (startOnboarding) Routes.ONBOARDING else Routes.INBOX,
         enterTransition = {
-            if (tabSwap()) tabFadeIn() else slideInHorizontally(tween(260)) { sign * it / 4 } + fadeIn(tween(220))
+            if (!motion) EnterTransition.None else if (tabSwap()) tabFadeIn() else slideInHorizontally(tween(260)) { sign * it / 4 } + fadeIn(tween(220))
         },
-        exitTransition = { if (tabSwap()) fadeOut(tween(120)) else fadeOut(tween(180)) },
-        popEnterTransition = { if (tabSwap()) tabFadeIn() else fadeIn(tween(220)) },
+        exitTransition = { if (!motion) ExitTransition.None else if (tabSwap()) fadeOut(tween(120)) else fadeOut(tween(180)) },
+        popEnterTransition = { if (!motion) EnterTransition.None else if (tabSwap()) tabFadeIn() else fadeIn(tween(220)) },
         popExitTransition = {
-            if (tabSwap()) fadeOut(tween(120)) else slideOutHorizontally(tween(240)) { sign * it / 4 } + fadeOut(tween(200))
+            if (!motion) ExitTransition.None else if (tabSwap()) fadeOut(tween(120)) else slideOutHorizontally(tween(240)) { sign * it / 4 } + fadeOut(tween(200))
         },
     ) {
         composable(Routes.ONBOARDING) {

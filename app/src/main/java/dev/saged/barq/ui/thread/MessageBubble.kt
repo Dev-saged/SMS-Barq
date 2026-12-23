@@ -376,7 +376,7 @@ private fun AttachmentView(attachment: Attachment) {
         if (bmp != null) {
             Image(
                 bitmap = bmp,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.state_attachment),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .widthIn(max = 260.dp)

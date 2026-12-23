@@ -220,7 +220,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
     fun <T> label(list: List<Pair<T, String>>, v: T) = list.firstOrNull { it.first == v }?.second.orEmpty()
 
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
-    androidx.compose.runtime.CompositionLocalProvider(LocalSettingsQuery provides query) {
+    val matches = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalSettingsQuery provides query, LocalSettingsMatches provides matches) {
     SettingsScaffold(title = stringResource(R.string.settings), onBack = onBack, bottomPadding = 16.dp) {
         item(key = "search") { SettingsSearchField(query) { query = it } }
         item {
@@ -417,6 +418,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 }
             }
         }
+        if (query.isNotBlank()) item(key = "no_match") { SettingsNoMatch(query, matches.intValue) }
         // The very last thing in Settings, with nothing under it.
         if (query.isBlank()) item { AboutCard() }
     }

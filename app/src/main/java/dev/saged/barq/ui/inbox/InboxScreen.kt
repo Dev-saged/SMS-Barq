@@ -1,5 +1,22 @@
 package dev.saged.barq.ui.inbox
 
+import dev.saged.barq.ui.motion.rememberSkeletonVisible
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberHaptics
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.MotionSpecs
+import dev.saged.barq.ui.motion.LocalEntrance
+import dev.saged.barq.ui.motion.AnimatedNumber
+import dev.saged.barq.ui.components.ListSkeleton
+import dev.saged.barq.ui.components.EmptyScene
+import androidx.paging.LoadState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
@@ -203,6 +220,15 @@ fun InboxScreen(
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     val textSearch = query.isNotBlank()
     val searching = textSearch || searchFilters.active
+    val entrance = rememberEntrance()
+    // Only the first read counts as loading: a later refresh of an empty list keeps its empty state.
+    var firstRead by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { pagingItems.loadState.refresh }.first { it !is LoadState.Loading }
+        firstRead = true
+    }
+    val loading by remember { derivedStateOf { pagingItems.itemCount == 0 && (!firstRead || sync.running) } }
+    val skeleton = rememberSkeletonVisible(loading && !searching)
     val readAllDone = stringResource(R.string.unread_all_done)
 
     // The "Unread" shortcut on the home screen opens the inbox straight on this view.
@@ -289,19 +315,22 @@ fun InboxScreen(
         },
         floatingActionButton = {
             if (selection.isEmpty()) {
+                val press = rememberPress()
                 ExtendedFloatingActionButton(
                     onClick = newMessage,
+                    interactionSource = press,
                     expanded = expandedFab,
                     icon = { Icon(BIcons.Edit, contentDescription = null) },
                     text = { Text(stringResource(R.string.new_message)) },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.padding(bottom = LocalBottomBarInset.current),
+                    modifier = Modifier.padding(bottom = LocalBottomBarInset.current).pressScale(press),
                 )
             }
         },
     ) { padding ->
+        CompositionLocalProvider(LocalEntrance provides entrance) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -429,13 +458,16 @@ fun InboxScreen(
             if (searching && convCount > 0) {
                 item(key = "h_conv", contentType = "header") { ListHeader(stringResource(R.string.search_conversations)) }
             }
+            if (skeleton) {
+                item(key = "skeleton", contentType = "skeleton") { ListSkeleton(SKELETON_ROWS) }
+            }
             items(
-                count = convCount,
+                count = if (skeleton) 0 else convCount,
                 key = pagingItems.itemKey { it.threadId },
                 contentType = pagingItems.itemContentType { "conversation" },
             ) { index ->
                 val c = pagingItems[index] ?: return@items
-                Box(Modifier.padding(horizontal = 12.dp).clip(islandShape(index, pagingItems.itemCount))) {
+                Box(Modifier.entrance().padding(horizontal = 12.dp).clip(islandShape(index, pagingItems.itemCount))) {
                     SwipeableRow(
                         conversation = c,
                         settings = settings,
@@ -469,7 +501,7 @@ fun InboxScreen(
                     SearchHitRow(hit, query, settings) { openThreadAt(hit.threadId, hit.id) }
                 }
             }
-            if (convCount == 0 && !sync.running && (!searching || hits.isEmpty())) {
+            if (convCount == 0 && (searching || (!loading && !skeleton)) && (!searching || hits.isEmpty())) {
                 item(key = "empty", contentType = "empty") {
                     if (unreadOnly && !searching) UnreadEmptyState() else EmptyState(searching || filter != null)
                 }
@@ -484,6 +516,7 @@ fun InboxScreen(
                     )
                 }
             }
+        }
         }
     }
 
@@ -558,34 +591,7 @@ private fun UnreadHeader(summary: dev.saged.barq.data.db.UnreadSummary, onMarkAl
 /** Nothing unread: a calm "all caught up" instead of the usual empty inbox. */
 @Composable
 private fun UnreadEmptyState() {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 64.dp, start = 32.dp, end = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(84.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(scheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(BIcons.CheckDouble, null, tint = scheme.primary, modifier = Modifier.size(42.dp))
-        }
-        Text(
-            stringResource(R.string.unread_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = scheme.onSurface,
-        )
-        Text(
-            stringResource(R.string.unread_empty_text),
-            style = MaterialTheme.typography.bodyMedium,
-            color = scheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
-    }
+    EmptyScene(BIcons.CheckDouble, stringResource(R.string.unread_empty_title), stringResource(R.string.unread_empty_text))
 }
 
 @Composable
@@ -716,7 +722,7 @@ private fun SearchField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(islandColor())
             .padding(horizontal = 18.dp),
@@ -851,8 +857,9 @@ private fun FilterChips(
                             .padding(horizontal = 7.dp, vertical = 1.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            if (unreadCount > 999) "999+" else unreadCount.toString(),
+                        AnimatedNumber(
+                            unreadCount,
+                            text = { if (it > 999) "999+" else it.toString() },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (unreadOnly) scheme.primary else scheme.onPrimary,
                             fontWeight = FontWeight.Bold,
@@ -872,7 +879,12 @@ private fun FilterChips(
             FilterChip(
                 selected = false,
                 onClick = onFailed,
-                label = { Text(stringResource(R.string.failed_filter) + " · " + failedCount) },
+                label = {
+                    Row {
+                        Text(stringResource(R.string.failed_filter) + " · ")
+                        AnimatedNumber(failedCount)
+                    }
+                },
                 leadingIcon = {
                     Icon(BIcons.AlertFilled, contentDescription = null, modifier = Modifier.size(16.dp), tint = scheme.error)
                 },
@@ -948,7 +960,9 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
                 style = MaterialTheme.typography.headlineLarge.copy(textDirection = TextDirection.Ltr),
                 modifier = Modifier.weight(1f),
             )
+            val press = rememberPress()
             Button(
+                interactionSource = press,
                 onClick = {
                     NotificationActionReceiver.copyToClipboard(context, message.otp.orEmpty())
                     copied = true
@@ -956,7 +970,7 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
                 },
                 shape = RoundedCornerShape(22.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = buttonColor),
-                modifier = Modifier.height(44.dp),
+                modifier = Modifier.heightIn(min = 44.dp).pressScale(press),
             ) {
                 Icon(if (copied) BIcons.Check else BIcons.Copy, null, Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
@@ -990,6 +1004,19 @@ private fun BulkCard(
     val scheme = MaterialTheme.colorScheme
     val c = ui.counts
     val finished = c.finished && !ui.preparing
+    val progress by animateFloatAsState(
+        if (c.total == 0) 0f else c.done.toFloat() / c.total, MotionSpecs.soft(), label = "bulk",
+    )
+    // One touch when the user's whole send has gone out; never per message, never for the gateway.
+    val haptics = rememberHaptics()
+    var watched by rememberSaveable(ui.batchId) { mutableStateOf(false) }
+    LaunchedEffect(finished) {
+        if (!finished) watched = true
+        else if (watched) {
+            watched = false
+            if (!gateway && c.sent > 0 && c.failed == 0) haptics.confirm()
+        }
+    }
     val title = when {
         ui.preparing || c.total == 0 -> stringResource(R.string.bulk_preparing)
         finished -> stringResource(R.string.bulk_done_title)
@@ -1023,10 +1050,19 @@ private fun BulkCard(
             } else {
                 Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             }
+            if (!finished && !ui.preparing && c.total > 0) {
+                AnimatedNumber(
+                    c.done * 100 / c.total,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = scheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    text = { "\u2066$it%\u2069" },
+                )
+            }
             if (finished) {
                 Icon(
                     BIcons.Close, stringResource(R.string.dismiss), tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClose),
+                    modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).minimumInteractiveComponentSize().size(20.dp),
                 )
             }
         }
@@ -1034,7 +1070,7 @@ private fun BulkCard(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)))
         } else {
             LinearProgressIndicator(
-                progress = { if (c.total == 0) 0f else c.done.toFloat() / c.total },
+                progress = { progress },
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)),
                 color = if (c.failed > 0 && finished) scheme.error else scheme.primary,
             )
@@ -1135,7 +1171,7 @@ private fun ExternalCard(
             if (!sending) {
                 Icon(
                     BIcons.Close, stringResource(R.string.dismiss), tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClose),
+                    modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).minimumInteractiveComponentSize().size(20.dp),
                 )
             }
         }
@@ -1250,23 +1286,11 @@ fun InfoCard(icon: ImageVector, text: String, action: String, onAction: () -> Un
 
 @Composable
 private fun EmptyState(filtered: Boolean) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 80.dp, start = 32.dp, end = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(
-            BIcons.Sms, null,
-            tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(56.dp),
-        )
-        Text(
-            stringResource(if (filtered) R.string.empty_filtered else R.string.empty_inbox),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    if (filtered) EmptyScene(BIcons.Search, stringResource(R.string.empty_filtered), stringResource(R.string.empty_filtered_text))
+    else EmptyScene(BIcons.Sms, stringResource(R.string.empty_inbox), stringResource(R.string.empty_inbox_text))
 }
+
+private const val SKELETON_ROWS = 7
 
 /** اتصال مباشر إن مُنح الإذن، وإلا يفتح الطالب والرقم جاهز. */
 private fun placeCall(context: android.content.Context, number: String, granted: Boolean) {

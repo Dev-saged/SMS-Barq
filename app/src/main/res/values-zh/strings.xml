@@ -646,4 +646,14 @@
     <plurals name="bulk_time_limit_text">
         <item quantity="other">Android allows background sending for 6 hours a day, so Barq paused it before the time ran out. %1$d messages are waiting. Tap “Finish sending”, or continue from the sending card in Barq.</item>
     </plurals>
+    <string name="empty_inbox_text">收到的短信都会显示在这里，您也可以新建短信。</string>
+    <string name="empty_filtered_text">换个词试试，或清除筛选。</string>
+    <string name="failed_empty_text">如有短信发送失败，会显示在这里，点按即可重发。</string>
+    <string name="thread_empty">此会话中没有短信</string>
+    <string name="thread_empty_text">在下方写第一条短信。</string>
+    <string name="settings_empty_text">换个词试试，例如“锁定”或“备份”。</string>
+    <string name="loading_messages">正在加载短信</string>
+    <string name="state_muted">通知已静音</string>
+    <string name="state_pinned">已置顶</string>
+    <string name="state_attachment">附加的图片</string>
 </resources>

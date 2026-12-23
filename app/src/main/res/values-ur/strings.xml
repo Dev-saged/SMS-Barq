@@ -646,4 +646,14 @@
     <plurals name="bulk_time_limit_text">
         <item quantity="other">Android allows background sending for 6 hours a day, so Barq paused it before the time ran out. %1$d messages are waiting. Tap “Finish sending”, or continue from the sending card in Barq.</item>
     </plurals>
+    <string name="empty_inbox_text">آنے والا ہر پیغام یہاں نظر آئے گا، یا خود نیا پیغام شروع کریں۔</string>
+    <string name="empty_filtered_text">کوئی اور لفظ آزمائیں یا فلٹر ہٹائیں۔</string>
+    <string name="failed_empty_text">کوئی پیغام ناکام ہو تو یہاں ملے گا، ایک ٹیپ سے دوبارہ بھیجیں۔</string>
+    <string name="thread_empty">اس گفتگو میں کوئی پیغام نہیں</string>
+    <string name="thread_empty_text">نیچے پہلا پیغام لکھیں۔</string>
+    <string name="settings_empty_text">کوئی اور لفظ آزمائیں، جیسے «لاک» یا «بیک اپ»۔</string>
+    <string name="loading_messages">پیغامات لوڈ ہو رہے ہیں</string>
+    <string name="state_muted">اطلاعات خاموش ہیں</string>
+    <string name="state_pinned">پن کی گئی</string>
+    <string name="state_attachment">منسلک تصویر</string>
 </resources>

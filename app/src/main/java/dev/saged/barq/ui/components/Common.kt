@@ -1,5 +1,8 @@
 package dev.saged.barq.ui.components
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
@@ -150,7 +153,14 @@ fun Avatar(
             .size(size)
             .clip(CircleShape)
             .background(colors.container)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(
+                if (onClick != null) {
+                    val label = stringResource(R.string.open_contact)
+                    Modifier
+                        .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
+                        .semantics { contentDescription = "$label: $name" }
+                } else Modifier,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         val letter = name.trim().firstOrNull { it.isLetter() }

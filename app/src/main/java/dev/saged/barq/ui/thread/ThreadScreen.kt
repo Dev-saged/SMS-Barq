@@ -1,5 +1,18 @@
 package dev.saged.barq.ui.thread
 
+import dev.saged.barq.ui.motion.rememberSkeletonVisible
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberHaptics
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.LocalEntrance
+import dev.saged.barq.ui.components.sharedName
+import dev.saged.barq.ui.components.ThreadSkeleton
+import dev.saged.barq.ui.components.EmptyScene
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.LocalIndication
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -128,6 +141,8 @@ fun ThreadScreen(
     val conv = conversation
     val addresses = conv?.addresses.orEmpty()
     val haptic = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
+    val entrance = rememberEntrance()
     val canReply = PhoneUtils.splitAddresses(addresses).all { PhoneUtils.isPhoneNumber(it) }
     val today = stringResource(R.string.today)
     val yesterday = stringResource(R.string.yesterday)
@@ -213,6 +228,7 @@ fun ThreadScreen(
                                 conv?.displayName.orEmpty(),
                                 style = MaterialTheme.typography.titleMedium,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = if (conv != null) Modifier.sharedName(conv.threadId) else Modifier,
                             )
                             if (conv != null && conv.displayName != conv.addresses && conv.displayName.any { it.isLetter() }) {
                                 Text(
@@ -312,7 +328,7 @@ fun ThreadScreen(
                     onTemplate = vm::insertTemplate,
                     onPickSim = vm::pickSim,
                     onSchedule = { showSchedule = true },
-                    onSend = { vm.send() },
+                    onSend = { haptics.confirm(); vm.send() },
                 )
             } else {
                 Row(
@@ -333,6 +349,19 @@ fun ThreadScreen(
             }
         },
     ) { padding ->
+        val reading = pagingItems.itemCount == 0 && !pagingItems.loadState.append.endOfPaginationReached
+        val skeleton = rememberSkeletonVisible(reading)
+        if (skeleton) {
+            ThreadSkeleton(Modifier.padding(padding))
+        } else if (pagingItems.itemCount == 0 && !reading) {
+            Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+                EmptyScene(
+                    BIcons.Messages, stringResource(R.string.thread_empty),
+                    if (canReply) stringResource(R.string.thread_empty_text) else stringResource(R.string.empty_inbox_text),
+                )
+            }
+        }
+        CompositionLocalProvider(LocalEntrance provides entrance) {
         LazyColumn(
             state = listState,
             reverseLayout = true,
@@ -340,14 +369,14 @@ fun ThreadScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             items(
-                count = pagingItems.itemCount,
+                count = if (skeleton) 0 else pagingItems.itemCount,
                 key = pagingItems.itemKey { it.id },
                 contentType = pagingItems.itemContentType { "message" },
             ) { index ->
                 val m = pagingItems[index] ?: return@items
                 val older = if (index + 1 < pagingItems.itemCount) pagingItems.peek(index + 1) else null
                 val newer = if (index > 0) pagingItems.peek(index - 1) else null
-                Column {
+                Column(Modifier.entrance()) {
                     if (older == null || !TimeFormat.isSameDay(older.date, m.date)) {
                         DayHeader(TimeFormat.dayHeader(m.date, settings, today, yesterday))
                     }
@@ -381,12 +410,13 @@ fun ThreadScreen(
                 }
             }
         }
+        }
     }
 
     if (showSchedule) {
         ScheduleDialog(
             onDismiss = { showSchedule = false },
-            onPick = { at -> showSchedule = false; vm.send(at) },
+            onPick = { at -> showSchedule = false; haptics.confirm(); vm.send(at) },
         )
     }
     if (showCategory && conv != null) {
@@ -641,10 +671,12 @@ fun Composer(
                     Icon(BIcons.Clock, stringResource(R.string.schedule_send), tint = scheme.primary)
                 }
             }
+            val press = rememberPress()
             FilledIconButton(
                 onClick = onSend,
                 enabled = text.isNotBlank(),
-                modifier = Modifier.size(52.dp),
+                interactionSource = press,
+                modifier = Modifier.pressScale(press, 0.9f).size(52.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = scheme.primary),
             ) {
@@ -661,10 +693,14 @@ private fun SuggestionChip(text: String, first: Boolean, onClick: () -> Unit, on
     val haptic = LocalHapticFeedback.current
     var menu by remember { mutableStateOf(false) }
     val blockLabel = stringResource(R.string.reply_block)
+    val press = rememberPress()
     Box(
         modifier = Modifier
+            .pressScale(press)
             .minimumInteractiveComponentSize()
             .combinedClickable(
+                interactionSource = press,
+                indication = LocalIndication.current,
                 onClick = onClick,
                 onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
             )

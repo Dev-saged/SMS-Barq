@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -54,7 +55,7 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(44.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
             .clip(RoundedCornerShape(22.dp))
             .background(scheme.surfaceContainer)
             .padding(4.dp),

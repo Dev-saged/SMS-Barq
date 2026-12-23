@@ -805,4 +805,14 @@
         <item quantity="many">أندرويد بيسمح للإرسال بالخلفية 6 ساعات باليوم، فوقّفه برق قبل ما يخلص الوقت. في %1$d رسالة بالانتظار. اضغط «إكمال الإرسال»، أو كمّل من بطاقة الإرسال جوّا برق.</item>
         <item quantity="other">أندرويد بيسمح للإرسال بالخلفية 6 ساعات باليوم، فوقّفه برق قبل ما يخلص الوقت. في %1$d رسالة بالانتظار. اضغط «إكمال الإرسال»، أو كمّل من بطاقة الإرسال جوّا برق.</item>
     </plurals>
+    <string name="empty_inbox_text">ستظهر هنا كل رسالة تصلك، أو ابدأ أنت محادثة جديدة.</string>
+    <string name="empty_filtered_text">جرّب كلمة أخرى أو أزل التصفية.</string>
+    <string name="failed_empty_text">إن تعثّرت رسالة فستجدها هنا لتعيد إرسالها بضغطة.</string>
+    <string name="thread_empty">لا رسائل في هذه المحادثة</string>
+    <string name="thread_empty_text">اكتب أول رسالة في الأسفل.</string>
+    <string name="settings_empty_text">جرّب كلمة أخرى مثل «قفل» أو «نسخ».</string>
+    <string name="loading_messages">جارٍ تحميل الرسائل</string>
+    <string name="state_muted">الإشعارات مكتومة</string>
+    <string name="state_pinned">مثبّتة</string>
+    <string name="state_attachment">صورة مرفقة</string>
 </resources>
