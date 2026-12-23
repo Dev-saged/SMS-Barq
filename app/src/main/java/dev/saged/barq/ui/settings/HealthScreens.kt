@@ -1,5 +1,18 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberHaptics
+import dev.saged.barq.ui.motion.pressable
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
 import android.Manifest
 import android.app.ActivityManager
 import android.app.AlarmManager
@@ -207,12 +220,14 @@ private class Check(
 @Composable
 private fun Summary(ok: Boolean, text: String) {
     val scheme = MaterialTheme.colorScheme
+    val bg by animateColorAsState(if (ok) scheme.primaryContainer else scheme.errorContainer, label = "health")
     Row(
         modifier = Modifier
+            .entrance()
             .fillMaxWidth()
             .padding(top = 8.dp, bottom = 4.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(if (ok) scheme.primaryContainer else scheme.errorContainer)
+            .background(bg)
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -245,12 +260,15 @@ private fun CheckRow(c: Check) {
     ) {
         Icon(if (c.ok) BIcons.CheckCircleFilled else BIcons.AlertFilled, null, tint = color, modifier = Modifier.size(22.dp))
         Text(stringResource(c.title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (!c.ok) {
+        AnimatedVisibility(!c.ok, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
             Text(
                 stringResource(c.fixLabel),
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.primary,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = c.fix).padding(6.dp),
+                modifier = Modifier
+                    .pressable(RoundedCornerShape(10.dp), Role.Button, c.fix)
+                    .minimumInteractiveComponentSize()
+                    .padding(6.dp),
             )
         }
     }
@@ -291,6 +309,7 @@ fun SendLimitScreen(onBack: () -> Unit, vm: HealthViewModel = hiltViewModel()) {
         Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
     }
 
+    val haptics = rememberHaptics()
     SettingsScaffold(title = stringResource(R.string.send_limit_title), onBack = onBack) {
         item {
             Column(
@@ -319,10 +338,13 @@ fun SendLimitScreen(onBack: () -> Unit, vm: HealthViewModel = hiltViewModel()) {
         item {
             if (canChange) {
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val press = rememberPress()
                     Button(onClick = {
-                        Toast.makeText(context, if (vm.limit.raise()) doneMsg else failedMsg, Toast.LENGTH_SHORT).show()
+                        val ok = vm.limit.raise()
+                        if (ok) haptics.confirm()
+                        Toast.makeText(context, if (ok) doneMsg else failedMsg, Toast.LENGTH_SHORT).show()
                         tick++
-                    }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.limit_raise)) }
+                    }, interactionSource = press, modifier = Modifier.weight(1f).pressScale(press)) { Text(stringResource(R.string.limit_raise)) }
                     OutlinedButton(onClick = {
                         Toast.makeText(context, if (vm.limit.restore()) doneMsg else failedMsg, Toast.LENGTH_SHORT).show()
                         tick++

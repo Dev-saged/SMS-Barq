@@ -656,4 +656,9 @@
     <string name="state_muted">Notifications désactivées</string>
     <string name="state_pinned">Épinglée</string>
     <string name="state_attachment">Image jointe</string>
+    <string name="empty_list_text">Ajoutez le premier avec le bouton ci-dessous.</string>
+    <string name="group_empty_text">Ajoutez des numéros depuis les contacts ou collez-en plusieurs.</string>
+    <string name="archive_empty_text">Balayez une conversation de la boîte pour l’archiver ; elle attend ici.</string>
+    <string name="bin_empty_text">Les éléments supprimés restent ici 30 jours avant d’être effacés.</string>
+    <string name="starred_empty_title">Gardez ici l’essentiel</string>
 </resources>

@@ -1,5 +1,9 @@
 package dev.saged.barq.ui.compose
 
+import dev.saged.barq.ui.motion.rememberMotionEnabled
+import dev.saged.barq.ui.motion.rememberHaptics
+import dev.saged.barq.ui.motion.MotionSpecs
+import androidx.compose.animation.animateContentSize
 import android.telephony.SmsMessage
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -349,8 +353,9 @@ fun ComposeScreen(
             SendEngine.Outcome.Empty -> Unit
         }
     }
+    val haptics = rememberHaptics()
     fun trySend(at: Long) {
-        if (vm.isBulk()) bulkIntro = at else vm.send(at, afterSend)
+        if (vm.isBulk()) bulkIntro = at else { haptics.confirm(); vm.send(at, afterSend) }
     }
 
     Scaffold(
@@ -386,6 +391,7 @@ fun ComposeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .then(if (rememberMotionEnabled()) Modifier.animateContentSize(MotionSpecs.soft()) else Modifier)
                     .clip(RoundedCornerShape(22.dp))
                     .background(scheme.surfaceContainer)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -557,6 +563,7 @@ fun ComposeScreen(
                 TextButton(onClick = {
                     bulkIntro = null
                     vm.bulkIntroSeen()
+                    haptics.confirm()
                     vm.send(at, afterSend)
                 }) { Text(stringResource(R.string.send)) }
             },

@@ -1,5 +1,11 @@
 package dev.saged.barq.ui.update
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberMotionEnabled
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.MotionSpecs
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,6 +113,8 @@ private fun UpdatePill(state: State, modifier: Modifier, onClick: () -> Unit) {
 /** Circle that fills with the download percentage. */
 @Composable
 private fun Ring(percent: Int, size: Int) {
+    val motion = rememberMotionEnabled()
+    val shown by animateFloatAsState(percent / 100f, if (motion) MotionSpecs.soft() else snap(), label = "ring")
     val track = MaterialTheme.colorScheme.outlineVariant
     val arc = MaterialTheme.colorScheme.primary
     Canvas(Modifier.size(size.dp)) {
@@ -114,7 +122,7 @@ private fun Ring(percent: Int, size: Int) {
         val inset = w / 2
         val box = Size(this.size.width - w, this.size.height - w)
         drawArc(track, 0f, 360f, false, Offset(inset, inset), box, style = Stroke(w))
-        drawArc(arc, -90f, 360f * percent / 100f, false, Offset(inset, inset), box, style = Stroke(w, cap = StrokeCap.Round))
+        drawArc(arc, -90f, 360f * shown, false, Offset(inset, inset), box, style = Stroke(w, cap = StrokeCap.Round))
     }
 }
 
@@ -185,9 +193,11 @@ private fun UpdateSheet(state: State, manager: UpdateManager) {
                 else -> null
             }
             if (primary != null) {
+                val press = rememberPress()
                 Button(
                     onClick = primary.second,
-                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp),
+                    interactionSource = press,
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp).pressScale(press).heightIn(min = 48.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) { Text(stringResource(primary.first)) }
             }

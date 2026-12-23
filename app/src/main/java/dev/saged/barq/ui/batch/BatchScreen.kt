@@ -1,5 +1,14 @@
 package dev.saged.barq.ui.batch
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.rememberHaptics
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressScale
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.LocalEntrance
+import dev.saged.barq.ui.motion.AnimatedNumber
+import dev.saged.barq.ui.components.EmptyScene
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -112,6 +121,8 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
     val scheme = MaterialTheme.colorScheme
     val shown = remember(rows, filter) { rows.filter { it.matches(filter) } }
     val failed = remember(rows) { rows.count { it.box == Box.FAILED } }
+    val haptics = rememberHaptics()
+    val entrance = rememberEntrance()
 
     Scaffold(
         containerColor = scheme.background,
@@ -127,7 +138,12 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
         bottomBar = {
             if (failed > 0) {
                 Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
-                    FilledTonalButton(onClick = vm::resendFailed, modifier = Modifier.fillMaxWidth()) {
+                    val press = rememberPress()
+                    FilledTonalButton(
+                        onClick = { haptics.confirm(); vm.resendFailed() },
+                        interactionSource = press,
+                        modifier = Modifier.fillMaxWidth().pressScale(press),
+                    ) {
                         Icon(BIcons.Refresh, null, Modifier.size(18.dp))
                         Text(stringResource(R.string.batch_resend_failed, failed), modifier = Modifier.padding(start = 8.dp))
                     }
@@ -145,27 +161,30 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
                     FilterChip(
                         selected = filter == f,
                         onClick = { vm.filter.value = f },
-                        label = { Text(stringResource(f.label()) + " · " + (counts[f] ?: 0)) },
+                        label = {
+                            Row {
+                                Text(stringResource(f.label()) + " · ")
+                                AnimatedNumber(counts[f] ?: 0)
+                            }
+                        },
                         shape = RoundedCornerShape(12.dp),
                     )
                 }
             }
-            if (shown.isEmpty()) {
-                Text(
-                    stringResource(R.string.empty_filtered),
-                    color = scheme.onSurfaceVariant,
-                    modifier = Modifier.padding(24.dp),
-                )
+            if (shown.isEmpty() && rows.isNotEmpty()) {
+                EmptyScene(BIcons.Filter, stringResource(R.string.empty_filtered), stringResource(R.string.empty_filtered_text))
             }
+            CompositionLocalProvider(LocalEntrance provides entrance) {
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 itemsIndexed(shown, key = { _, it -> it.id }) { i, row ->
-                    Column(Modifier.padding(horizontal = 12.dp).clip(islandShape(i, shown.size)).background(islandColor())) {
+                    Column(Modifier.animateItem().entrance().padding(horizontal = 12.dp).clip(islandShape(i, shown.size)).background(islandColor())) {
                         BatchRowItem(row, settings, onClick = { openThread(row.threadId) }, onResend = { vm.resendOne(row.id) })
                         if (i < shown.size - 1) {
                             HorizontalDivider(Modifier.padding(start = 64.dp), color = scheme.outlineVariant.copy(alpha = 0.5f))
                         }
                     }
                 }
+            }
             }
         }
     }

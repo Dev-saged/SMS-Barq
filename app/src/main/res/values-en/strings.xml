@@ -680,4 +680,9 @@
     <string name="state_muted">Notifications muted</string>
     <string name="state_pinned">Pinned</string>
     <string name="state_attachment">Attached picture</string>
+    <string name="empty_list_text">Add the first one with the button below.</string>
+    <string name="group_empty_text">Add numbers from contacts or paste many at once.</string>
+    <string name="archive_empty_text">Swipe any inbox conversation to archive it; it waits here, out of the way.</string>
+    <string name="bin_empty_text">Deleted items stay here for 30 days before they are erased.</string>
+    <string name="starred_empty_title">Keep what matters here</string>
 </resources>

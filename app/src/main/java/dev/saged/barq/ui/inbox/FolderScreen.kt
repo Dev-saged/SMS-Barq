@@ -1,5 +1,17 @@
 package dev.saged.barq.ui.inbox
 
+import dev.saged.barq.ui.motion.rememberSkeletonVisible
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.LocalEntrance
+import dev.saged.barq.ui.components.ListSkeleton
+import dev.saged.barq.ui.components.EmptyScene
+import kotlinx.coroutines.flow.first
+import androidx.paging.LoadState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.saged.barq.ui.theme.islandShape
 import dev.saged.barq.ui.theme.islandColor
 import androidx.compose.ui.draw.clip
@@ -129,6 +141,13 @@ fun FolderScreen(
     val picked = selection.size + messageSelection.size
     var confirmEmpty by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var firstRead by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { pagingItems.loadState.refresh }.first { it !is LoadState.Loading }
+        firstRead = true
+    }
+    val skeleton = rememberSkeletonVisible(!firstRead && pagingItems.itemCount == 0)
+    val entrance = rememberEntrance()
 
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -173,6 +192,11 @@ fun FolderScreen(
             )
         },
     ) { padding ->
+        if (skeleton) {
+            ListSkeleton(rows = 6, modifier = Modifier.padding(padding))
+            return@Scaffold
+        }
+        CompositionLocalProvider(LocalEntrance provides entrance) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(bottom = 24.dp + LocalBottomBarInset.current),
@@ -191,7 +215,7 @@ fun FolderScreen(
                 item(key = "messages-title") { BinSectionTitle(stringResource(R.string.bin_messages)) }
                 items(count = binMessages.size, key = { "m" + binMessages[it].message.id }) { i ->
                     val t = binMessages[i]
-                    Box(Modifier.padding(horizontal = 12.dp).clip(islandShape(i, binMessages.size))) {
+                    Box(Modifier.animateItem().entrance().padding(horizontal = 12.dp).clip(islandShape(i, binMessages.size))) {
                         ConversationRow(
                             conversation = t.asRow(),
                             settings = settings,
@@ -209,7 +233,7 @@ fun FolderScreen(
             }
             items(count = pagingItems.itemCount, key = pagingItems.itemKey { it.threadId }) { i ->
                 val c = pagingItems[i] ?: return@items
-                Box(Modifier.padding(horizontal = 12.dp).clip(islandShape(i, pagingItems.itemCount))) {
+                Box(Modifier.entrance().padding(horizontal = 12.dp).clip(islandShape(i, pagingItems.itemCount))) {
                     ConversationRow(
                         conversation = c,
                         settings = settings,
@@ -221,24 +245,13 @@ fun FolderScreen(
                     )
                 }
             }
-            if (pagingItems.itemCount == 0 && binMessages.isEmpty()) {
+            if (firstRead && pagingItems.itemCount == 0 && binMessages.isEmpty()) {
                 item(key = "empty") {
-                    Column(
-                        Modifier.fillMaxWidth().padding(top = 96.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            BIcons.Archive, null,
-                            tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(56.dp),
-                        )
-                        Text(
-                            stringResource(if (bin) R.string.bin_empty else R.string.archive_empty),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    if (bin) EmptyScene(BIcons.Trash, stringResource(R.string.bin_empty), stringResource(R.string.bin_empty_text))
+                    else EmptyScene(BIcons.Archive, stringResource(R.string.archive_empty), stringResource(R.string.archive_empty_text))
                 }
             }
+        }
         }
     }
 

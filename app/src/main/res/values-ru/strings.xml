@@ -656,4 +656,9 @@
     <string name="state_muted">Уведомления отключены</string>
     <string name="state_pinned">Закреплено</string>
     <string name="state_attachment">Вложенное изображение</string>
+    <string name="empty_list_text">Добавьте первый элемент кнопкой внизу.</string>
+    <string name="group_empty_text">Добавьте номера из контактов или вставьте сразу несколько.</string>
+    <string name="archive_empty_text">Смахните беседу во входящих, чтобы архивировать её: она будет здесь.</string>
+    <string name="bin_empty_text">Удалённое хранится здесь 30 дней, затем стирается.</string>
+    <string name="starred_empty_title">Храните здесь важное</string>
 </resources>

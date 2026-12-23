@@ -656,4 +656,9 @@
     <string name="state_muted">اطلاعات خاموش ہیں</string>
     <string name="state_pinned">پن کی گئی</string>
     <string name="state_attachment">منسلک تصویر</string>
+    <string name="empty_list_text">نیچے والے بٹن سے پہلا شامل کریں۔</string>
+    <string name="group_empty_text">رابطوں سے نمبر شامل کریں یا ایک ساتھ کئی چسپاں کریں۔</string>
+    <string name="archive_empty_text">ان باکس میں کسی گفتگو کو سوائپ کرکے محفوظ کریں، وہ یہاں رہے گی۔</string>
+    <string name="bin_empty_text">حذف شدہ چیزیں مٹنے سے پہلے 30 دن یہاں رہتی ہیں۔</string>
+    <string name="starred_empty_title">اہم پیغامات یہاں رکھیں</string>
 </resources>

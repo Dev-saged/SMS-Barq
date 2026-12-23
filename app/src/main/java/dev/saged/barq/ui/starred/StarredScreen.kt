@@ -1,5 +1,15 @@
 package dev.saged.barq.ui.starred
 
+import dev.saged.barq.ui.motion.rememberSkeletonVisible
+import dev.saged.barq.ui.motion.rememberEntrance
+import dev.saged.barq.ui.motion.pressable
+import dev.saged.barq.ui.motion.entrance
+import dev.saged.barq.ui.motion.LocalEntrance
+import dev.saged.barq.ui.components.ListSkeleton
+import dev.saged.barq.ui.components.EmptyScene
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import dev.saged.barq.ui.theme.islandColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.LargeTopAppBar
@@ -81,45 +91,40 @@ fun StarredScreen(onBack: () -> Unit, openAt: (Long, Long) -> Unit, vm: StarredV
         },
     ) { padding ->
         val items = list
+        if (rememberSkeletonVisible(items == null)) {
+            ListSkeleton(rows = 5, modifier = Modifier.padding(padding).padding(top = 8.dp))
+            return@Scaffold
+        }
         if (items != null && items.isEmpty()) {
-            Column(
-                Modifier.fillMaxSize().padding(padding).padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Box(
-                    Modifier.size(84.dp).clip(RoundedCornerShape(28.dp)).background(scheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(BIcons.Star, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(40.dp)) }
-                Text(
-                    stringResource(R.string.starred_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = scheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 18.dp),
-                )
+            Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+                EmptyScene(BIcons.Star, stringResource(R.string.starred_empty_title), stringResource(R.string.starred_empty))
             }
             return@Scaffold
         }
+        CompositionLocalProvider(LocalEntrance provides rememberEntrance()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(items.orEmpty(), key = { it.message.id }) { s -> StarredRow(s, settings) { openAt(s.message.threadId, s.message.id) } }
+            items(items.orEmpty(), key = { it.message.id }) { s ->
+                StarredRow(s, settings, Modifier.animateItem()) { openAt(s.message.threadId, s.message.id) }
+            }
+        }
         }
     }
 }
 
 @Composable
-private fun StarredRow(s: StarredMessage, settings: AppSettings, onOpen: () -> Unit) {
+private fun StarredRow(s: StarredMessage, settings: AppSettings, modifier: Modifier = Modifier, onOpen: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val m = s.message
     Column(
-        modifier = Modifier
+        modifier = modifier
+            .entrance()
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .pressable(RoundedCornerShape(24.dp), onClick = onOpen)
             .background(islandColor())
-            .clickable(onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

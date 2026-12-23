@@ -1,5 +1,8 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.motion.rememberPress
+import dev.saged.barq.ui.motion.pressScale
+import androidx.compose.foundation.layout.RowScope
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -348,7 +351,7 @@ fun GroupsScreen(onBack: () -> Unit, openGroup: (Long) -> Unit, vm: GroupsViewMo
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilledTonalButton(
+                TonalAction(
                     onClick = {
                         fileLauncher.launch(
                             arrayOf(
@@ -363,7 +366,7 @@ fun GroupsScreen(onBack: () -> Unit, openGroup: (Long) -> Unit, vm: GroupsViewMo
                     Text(stringResource(R.string.import_excel), modifier = Modifier.padding(start = 6.dp))
                 }
                 if (groups.size + deviceGroups.size >= 2) {
-                    FilledTonalButton(onClick = { merging = true }, enabled = !working) {
+                    TonalAction(onClick = { merging = true }, enabled = !working) {
                         Icon(BIcons.SelectAll, null)
                         Text(
                             stringResource(if (working) R.string.groups_adding else R.string.group_merge),
@@ -373,7 +376,7 @@ fun GroupsScreen(onBack: () -> Unit, openGroup: (Long) -> Unit, vm: GroupsViewMo
                 }
             }
         }
-        if (groups.isEmpty()) item { EmptyHint(stringResource(R.string.nothing_here)) }
+        if (groups.isEmpty()) item { EmptyHint(stringResource(R.string.nothing_here), BIcons.People) }
         items(groups, key = { it.id }) { g ->
             ListCard(g.name, pluralText(R.plurals.group_members_count, g.members, g.members), onClick = { openGroup(g.id) }) {
                 Icon(BIcons.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -441,16 +444,16 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilledTonalButton(onClick = { pasting = true }) {
+                TonalAction(onClick = { pasting = true }) {
                     Icon(BIcons.Paste, null)
                     Text(stringResource(R.string.group_paste), modifier = Modifier.padding(start = 6.dp))
                 }
-                FilledTonalButton(onClick = { renaming = true }) {
+                TonalAction(onClick = { renaming = true }) {
                     Icon(BIcons.Edit, null)
                     Text(stringResource(R.string.group_rename), modifier = Modifier.padding(start = 6.dp))
                 }
                 if (members.size > 1) {
-                    FilledTonalButton(
+                    TonalAction(
                         enabled = !working,
                         onClick = {
                             vm.cleanUp { removed -> Toast.makeText(context, String.format(cleanedMsg, removed), Toast.LENGTH_SHORT).show() }
@@ -479,7 +482,7 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
             )
         }
-        if (members.isEmpty()) item { EmptyHint(stringResource(R.string.group_empty)) }
+        if (members.isEmpty()) item { EmptyHint(stringResource(R.string.group_empty), BIcons.People, stringResource(R.string.group_empty_text)) }
         items(visible, key = { it.address }) { m ->
             ListCard(m.name ?: m.address, if (m.name != null) m.address else null) { RemoveButton { vm.removeMember(m) } }
         }
@@ -751,4 +754,11 @@ private fun ImportDialog(fileName: String, result: SheetImport.Result, onDismiss
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** A tonal action that gives a little under the finger. */
+@Composable
+private fun TonalAction(onClick: () -> Unit, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    val press = rememberPress()
+    FilledTonalButton(onClick = onClick, enabled = enabled, interactionSource = press, modifier = Modifier.pressScale(press), content = content)
 }

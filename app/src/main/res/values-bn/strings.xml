@@ -656,4 +656,9 @@
     <string name="state_muted">বিজ্ঞপ্তি নিঃশব্দ</string>
     <string name="state_pinned">পিন করা</string>
     <string name="state_attachment">সংযুক্ত ছবি</string>
+    <string name="empty_list_text">নিচের বোতাম দিয়ে প্রথমটি যোগ করুন।</string>
+    <string name="group_empty_text">পরিচিতি থেকে নম্বর যোগ করুন বা একসাথে অনেক পেস্ট করুন।</string>
+    <string name="archive_empty_text">ইনবক্সে কোনো কথোপকথন সোয়াইপ করে আর্কাইভ করুন, এটি এখানে থাকবে।</string>
+    <string name="bin_empty_text">মুছে ফেলা জিনিস স্থায়ীভাবে মোছার আগে 30 দিন এখানে থাকে।</string>
+    <string name="starred_empty_title">জরুরি বার্তা এখানে রাখুন</string>
 </resources>
