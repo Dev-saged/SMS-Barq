@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.lock
 
+import dev.saged.barq.ui.theme.BarqBrand
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -62,7 +64,7 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(Color(0xFF4F63E6), Color(0xFF2F3BA8), Color(0xFF121747)), Offset.Zero, Offset.Infinite))
+            .background(Brush.linearGradient(BarqBrand.Night, Offset.Zero, Offset.Infinite))
             // Swallow every touch so nothing under the lock can be pressed.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
         contentAlignment = Alignment.Center,
@@ -74,7 +76,7 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
                         .size(170.dp)
                         .scale(glow)
                         .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(Color(0x669AA8FF), Color.Transparent))),
+                        .background(Brush.radialGradient(listOf(BarqBrand.Glow, Color.Transparent))),
                 )
                 Image(
                     painterResource(R.drawable.logo_mark),
@@ -86,15 +88,15 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
             Text(stringResource(R.string.lock_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(
                 stringResource(if (method == LockMethod.DEVICE) R.string.lock_hint_pin else R.string.lock_hint),
-                color = Color(0xFFC9D0FF),
+                color = BarqBrand.OnNightSoft,
                 fontSize = 15.sp,
             )
         }
         Button(
             onClick = onUnlock,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 48.dp).height(56.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 48.dp).heightIn(min = 56.dp),
             shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1B2470)),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = BarqBrand.Ink),
         ) {
             Icon(if (method == LockMethod.DEVICE) BIcons.Lock else BIcons.Fingerprint, null)
             Spacer(Modifier.size(10.dp))

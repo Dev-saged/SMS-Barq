@@ -570,7 +570,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp)
-                    .height(50.dp)
+                    .heightIn(min = 50.dp)
                     .clip(RoundedCornerShape(25.dp))
                     .background(scheme.surfaceContainer)
                     .padding(horizontal = 16.dp),

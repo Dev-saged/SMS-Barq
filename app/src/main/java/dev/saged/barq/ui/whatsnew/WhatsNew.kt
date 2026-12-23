@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.whatsnew
 
+import dev.saged.barq.ui.theme.BarqBrand
+import androidx.compose.foundation.layout.heightIn
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -92,7 +94,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF4F63E6), Color(0xFF2F3BA8), Color(0xFF121747)), Offset.Zero, Offset.Infinite))
+                    .background(Brush.linearGradient(BarqBrand.Night, Offset.Zero, Offset.Infinite))
                     .statusBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 26.dp),
             ) {
@@ -110,7 +112,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                         Text(stringResource(R.string.wn_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Text(
                             stringResource(R.string.version_value, BuildConfig.VERSION_NAME),
-                            color = Color(0xFF1B2470),
+                            color = BarqBrand.Ink,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
@@ -131,7 +133,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
             }
             Button(
                 onClick = onClose,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(56.dp),
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 56.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary),
             ) { Text(stringResource(R.string.wn_go), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
@@ -156,7 +158,7 @@ private fun Card(item: Item, delayMs: Int) {
     ) {
         Box(
             Modifier.size(46.dp).clip(RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF6F82FF), Color(0xFF3243B8)))),
+                .background(Brush.linearGradient(BarqBrand.Badge)),
             contentAlignment = Alignment.Center,
         ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
         Column(Modifier.weight(1f)) {

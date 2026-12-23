@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.contact
 
+import dev.saged.barq.ui.theme.BarqBrand
+import androidx.compose.foundation.layout.heightIn
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -196,7 +198,7 @@ fun ContactScreen(
                 OutlinedButton(
                     onClick = { openThread(ui.conversation.threadId) },
                     shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                 ) {
                     Icon(BIcons.Sms, null, Modifier.size(18.dp))
                     Spacer(Modifier.size(8.dp))
@@ -218,7 +220,7 @@ fun ContactScreen(
                             }
                         },
                         shape = RoundedCornerShape(18.dp),
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     ) {
                         Icon(if (contact != null) BIcons.Person else BIcons.PersonAdd, null, Modifier.size(18.dp))
                         Spacer(Modifier.size(8.dp))
@@ -234,12 +236,12 @@ fun ContactScreen(
 /** The signature call button: a wide glowing gradient pill. */
 @Composable
 private fun CallButton(onClick: () -> Unit) {
-    val green = Color(0xFF1FA35B)
-    val greenDark = Color(0xFF0E7A40)
+    val green = BarqBrand.Call
+    val greenDark = BarqBrand.CallDeep
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .heightIn(min = 64.dp)
             .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = green, spotColor = green)
             .clip(RoundedCornerShape(32.dp))
             .background(Brush.horizontalGradient(listOf(green, greenDark)))

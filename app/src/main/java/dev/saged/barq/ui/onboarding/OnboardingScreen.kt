@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.onboarding
 
+import androidx.compose.foundation.layout.heightIn
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
@@ -116,7 +117,7 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
         Spacer(Modifier.height(40.dp))
         Button(
             onClick = { if (step == 0) requestDefault() else permissionLauncher.launch(permissions) },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             shape = RoundedCornerShape(28.dp),
         ) {
             Text(stringResource(if (step == 0) R.string.onboarding_make_default else R.string.onboarding_grant))

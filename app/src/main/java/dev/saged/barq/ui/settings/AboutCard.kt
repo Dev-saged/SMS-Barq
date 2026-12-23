@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqBrand
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
@@ -108,7 +109,7 @@ fun AboutCard(modifier: Modifier = Modifier) {
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
             )
-            Icon(painterResource(R.drawable.ic_heart), null, tint = Color(0xFFE5486D), modifier = Modifier.size(12.dp))
+            Icon(painterResource(R.drawable.ic_heart), null, tint = BarqBrand.Heart, modifier = Modifier.size(12.dp))
         }
         Text(
             stringResource(R.string.about_rights) + "  ·  v" + BuildConfig.VERSION_NAME,
