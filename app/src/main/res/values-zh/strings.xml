@@ -661,4 +661,7 @@
     <string name="archive_empty_text">在收件箱中滑动会话即可归档，它会安静地待在这里。</string>
     <string name="bin_empty_text">删除的内容会在此保留 30 天后彻底清除。</string>
     <string name="starred_empty_title">把重要的短信留在这里</string>
+    <string name="number_not_saved">不在联系人中</string>
+    <string name="save_number">保存</string>
+    <string name="open_link">打开</string>
 </resources>

@@ -661,4 +661,7 @@
     <string name="archive_empty_text">ان باکس میں کسی گفتگو کو سوائپ کرکے محفوظ کریں، وہ یہاں رہے گی۔</string>
     <string name="bin_empty_text">حذف شدہ چیزیں مٹنے سے پہلے 30 دن یہاں رہتی ہیں۔</string>
     <string name="starred_empty_title">اہم پیغامات یہاں رکھیں</string>
+    <string name="number_not_saved">رابطوں میں محفوظ نہیں</string>
+    <string name="save_number">محفوظ کریں</string>
+    <string name="open_link">کھولیں</string>
 </resources>

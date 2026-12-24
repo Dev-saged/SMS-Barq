@@ -73,7 +73,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 object Routes {
     const val ONBOARDING = "onboarding"
     const val INBOX = "inbox"
-    const val THREAD = "thread/{threadId}?focus={focus}"
+    const val THREAD = "thread/{threadId}?focus={focus}&q={q}"
     const val COMPOSE = "compose?to={to}&body={body}"
     const val ARCHIVE = "folder/archive"
     const val BIN = "folder/bin"
@@ -96,7 +96,7 @@ object Routes {
     const val FAILED = "failed"
 
     fun thread(id: Long) = "thread/$id"
-    fun threadAt(id: Long, messageId: Long) = "thread/$id?focus=$messageId"
+    fun threadAt(id: Long, messageId: Long, query: String = "") = "thread/$id?focus=$messageId&q=${android.net.Uri.encode(query)}"
     fun group(id: Long) = "group/$id"
     fun groupPick(id: Long) = "group/$id/pick"
     fun contact(id: Long) = "contact/$id"
@@ -184,7 +184,7 @@ fun BarqNavHost(
                 openFailed = { nav.navigate(Routes.FAILED) },
                 openSettings = { nav.navigate(Routes.SETTINGS) },
                 openContact = { nav.navigate(Routes.contact(it)) },
-                openThreadAt = { thread, message -> nav.navigate(Routes.threadAt(thread, message)) },
+                openThreadAt = { thread, message, q -> nav.navigate(Routes.threadAt(thread, message, q)) },
                 openCrashLog = { nav.navigate(Routes.CRASHES) },
                 openBatch = { nav.navigate(Routes.batch(it)) },
                 openExternal = { nav.navigate(Routes.external(it)) },
@@ -197,6 +197,7 @@ fun BarqNavHost(
             arguments = listOf(
                 navArgument("threadId") { type = NavType.LongType },
                 navArgument("focus") { type = NavType.LongType; defaultValue = -1L },
+                navArgument("q") { type = NavType.StringType; defaultValue = "" },
             ),
         ) {
             CompositionLocalProvider(LocalNavVisibilityScope provides this) {

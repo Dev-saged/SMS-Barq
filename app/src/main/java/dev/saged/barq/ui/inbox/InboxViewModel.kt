@@ -122,6 +122,18 @@ class InboxViewModel @Inject constructor(
 
     val searchFilters = MutableStateFlow(SearchFilters())
 
+    /** Quick filter on one person's conversation among the results, -1 for everyone. */
+    val hitThread = MutableStateFlow(-1L)
+
+    private var warmed = -1L
+
+    /** Starts reading a conversation's first page as soon as the finger touches its row. */
+    fun warm(threadId: Long) {
+        if (threadId == warmed) return
+        warmed = threadId
+        viewModelScope.launch { runCatching { messages.warmThread(threadId) } }
+    }
+
     /** Messages matching the search, from the full-text index (instant even with 100k messages). */
     val messageHits: StateFlow<List<SearchHit>> = combine(debouncedQuery, searchFilters) { q, f -> q to f }
         .mapLatest { (q, f) ->
@@ -134,6 +146,11 @@ class InboxViewModel @Inject constructor(
             if (f.active) found.filter { f.matches(it.body, it.date, it.box) }.take(150) else found
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Results after the person filter; a person no longer in the results shows everyone again. */
+    val shownHits: StateFlow<List<SearchHit>> = combine(messageHits, hitThread) { hits, t ->
+        if (t < 0 || hits.none { it.threadId == t }) hits else hits.filter { it.threadId == t }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val settings: StateFlow<AppSettings> =
         settingsRepository.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())

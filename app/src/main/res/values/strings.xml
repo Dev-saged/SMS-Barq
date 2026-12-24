@@ -820,4 +820,7 @@
     <string name="archive_empty_text">اسحب أي محادثة في الوارد لتؤرشفها، وتبقى هنا بعيداً عن الزحمة.</string>
     <string name="bin_empty_text">المحذوف يبقى هنا 30 يوماً قبل أن يُمسح نهائياً.</string>
     <string name="starred_empty_title">احفظ هنا ما يهمّك</string>
+    <string name="number_not_saved">رقم غير محفوظ</string>
+    <string name="save_number">حفظ الرقم</string>
+    <string name="open_link">فتح</string>
 </resources>

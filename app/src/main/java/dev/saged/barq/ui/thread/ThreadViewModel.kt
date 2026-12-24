@@ -11,6 +11,8 @@ import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.saged.barq.data.ConversationRepository
 import dev.saged.barq.data.ReactionRepository
+import dev.saged.barq.data.SavedPosition
+import dev.saged.barq.data.ThreadPositions
 import dev.saged.barq.data.db.ThreadHit
 import dev.saged.barq.domain.PhoneUtils
 import dev.saged.barq.domain.ReplyEngine
@@ -43,6 +45,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -66,6 +69,7 @@ class ThreadViewModel @Inject constructor(
     private val reactions: ReactionRepository,
     private val replyEngine: ReplyEngine,
     @AppScope private val appScope: CoroutineScope,
+    private val positions: ThreadPositions,
 ) : ViewModel() {
 
     val threadId: Long = savedState.get<Long>("threadId") ?: -1L
@@ -76,6 +80,19 @@ class ThreadViewModel @Inject constructor(
     /** Position of [focusId] in the list (newest first), -1 when there is none. */
     val focusIndex = MutableStateFlow(-1)
 
+    /** Words searched for when this conversation was opened from search; lit inside the found message. */
+    val searchedTerms: List<String> = savedState.get<String>("q").orEmpty().let { if (it.isBlank()) emptyList() else TextNorm.highlightTerms(it) }
+
+    private val saved: SavedPosition? = if (focusId > 0) null else positions.get(threadId)
+
+    /** True when the conversation reopens where the reader stopped (no entrance around it). */
+    val opensBack: Boolean = focusId > 0 || saved != null
+
+    /** Where to put the reader back: index in the list and its offset, or -1 to open at the newest message. */
+    val restoreIndex = MutableStateFlow(-1)
+    var restoreOffset = 0
+        private set
+
     val conversation: StateFlow<ConversationEntity?> =
         conversationDao.observe(threadId).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -85,6 +102,18 @@ class ThreadViewModel @Inject constructor(
      */
     val messages: Flow<PagingData<MessageEntity>> = flow {
         var initialKey: Int? = null
+        val back = saved
+        if (back != null) {
+            // يعود لمكانه فقط إذا لم تصل رسالة جديدة منذ خرج
+            val newest = runCatching { messageDao.observeLatestVisible(threadId).first()?.id }.getOrNull()
+            val target = if (newest == back.newestId) messageDao.get(back.messageId) else null
+            if (target != null && target.threadId == threadId) {
+                val position = messageDao.positionInThread(threadId, target.date, target.id)
+                restoreOffset = back.offset
+                restoreIndex.value = position
+                initialKey = (position - 20).coerceAtLeast(0)
+            } else positions.put(threadId, null)
+        }
         if (focusId > 0) {
             val target = messageDao.get(focusId)
             if (target != null && target.threadId == threadId) {
@@ -100,6 +129,12 @@ class ThreadViewModel @Inject constructor(
         )
         emitAll(Pager(config, initialKey = initialKey) { messageDao.thread(threadId) }.flow)
     }.cachedIn(viewModelScope)
+
+    /** Remembers where the reader is; at the newest message nothing is kept. */
+    fun savePosition(firstIndex: Int, offset: Int, firstId: Long?, newestId: Long?) {
+        if (threadId <= 0) return
+        positions.put(threadId, if (firstIndex <= 0 || firstId == null || newestId == null) null else SavedPosition(firstId, offset, newestId))
+    }
 
     val templates: StateFlow<List<TemplateEntity>> =
         templateDao.observe().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())

@@ -661,4 +661,7 @@
     <string name="archive_empty_text">Balayez une conversation de la boîte pour l’archiver ; elle attend ici.</string>
     <string name="bin_empty_text">Les éléments supprimés restent ici 30 jours avant d’être effacés.</string>
     <string name="starred_empty_title">Gardez ici l’essentiel</string>
+    <string name="number_not_saved">Absent de vos contacts</string>
+    <string name="save_number">Enregistrer</string>
+    <string name="open_link">Ouvrir</string>
 </resources>

@@ -140,6 +140,10 @@ interface MessageDao {
     @Query("SELECT * FROM messages WHERE threadId = :threadId AND reactionTo = 0 ORDER BY date DESC, id DESC")
     fun thread(threadId: Long): PagingSource<Int, MessageEntity>
 
+    /** Reads the first page of a conversation so it is in SQLite's cache before the screen opens. */
+    @Query("SELECT * FROM messages WHERE threadId = :threadId AND reactionTo = 0 ORDER BY date DESC, id DESC LIMIT 100")
+    suspend fun warmThread(threadId: Long): List<MessageEntity>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(message: MessageEntity): Long
 

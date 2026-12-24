@@ -110,6 +110,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -151,7 +152,7 @@ import kotlinx.coroutines.launch
 fun InboxScreen(
     mainViewModel: MainViewModel,
     openThread: (Long) -> Unit,
-    openThreadAt: (threadId: Long, messageId: Long) -> Unit,
+    openThreadAt: (threadId: Long, messageId: Long, query: String) -> Unit,
     newMessage: () -> Unit,
     openArchive: () -> Unit,
     openBin: () -> Unit,
@@ -177,7 +178,9 @@ fun InboxScreen(
     val selection by vm.selection.collectAsStateWithLifecycle()
     val otp by vm.freshOtp.collectAsStateWithLifecycle()
     val spamCount by vm.spamCount.collectAsStateWithLifecycle()
-    val hits by vm.messageHits.collectAsStateWithLifecycle()
+    val allHits by vm.messageHits.collectAsStateWithLifecycle()
+    val hits by vm.shownHits.collectAsStateWithLifecycle()
+    val hitThread by vm.hitThread.collectAsStateWithLifecycle()
     val bulk by vm.bulk.collectAsStateWithLifecycle()
     val external by vm.external.collectAsStateWithLifecycle()
     val gateway by vm.gateway.collectAsStateWithLifecycle()
@@ -485,10 +488,23 @@ fun InboxScreen(
                             },
                             onLongClick = { vm.toggleSelection(c.threadId) },
                             onAvatarClick = if (selection.isEmpty()) ({ openContact(c.threadId) }) else null,
+                            onPressStart = { if (selection.isEmpty()) vm.warm(c.threadId) },
                             container = island,
                             divider = index < pagingItems.itemCount - 1,
                         )
                     }
+                }
+            }
+            if (searching && query.isNotBlank() && (allHits.isNotEmpty() || searchFilters.period != SearchPeriod.ANY)) {
+                item(key = "search_quick", contentType = "chips") {
+                    SearchQuickBar(
+                        hits = allHits,
+                        showPeriod = !(filtersOpen || searchFilters.active),
+                        period = searchFilters.period,
+                        person = hitThread,
+                        onPeriod = { vm.searchFilters.value = searchFilters.copy(period = it) },
+                        onPerson = { vm.hitThread.value = it },
+                    )
                 }
             }
             if (searching && hits.isNotEmpty()) {
@@ -496,7 +512,7 @@ fun InboxScreen(
                     ListHeader(stringResource(R.string.search_messages, hits.size))
                 }
                 items(hits, key = { "hit_${it.id}" }, contentType = { "hit" }) { hit ->
-                    SearchHitRow(hit, query, settings) { openThreadAt(hit.threadId, hit.id) }
+                    SearchHitRow(hit, query, settings) { openThreadAt(hit.threadId, hit.id, query) }
                 }
             }
             if (convCount == 0 && (searching || (!loading && !skeleton)) && (!searching || hits.isEmpty())) {
@@ -761,6 +777,57 @@ private fun SearchField(
                 contentDescription = stringResource(R.string.sf_filters),
                 tint = if (filtersActive) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/** Above the results: when (today, week, month) and who (the people the results came from). */
+@Composable
+internal fun SearchQuickBar(
+    hits: List<SearchHit>,
+    showPeriod: Boolean,
+    period: SearchPeriod,
+    person: Long,
+    onPeriod: (SearchPeriod) -> Unit,
+    onPerson: (Long) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val people = remember(hits) {
+        hits.groupBy { it.threadId }.entries
+            .sortedByDescending { it.value.size }
+            .take(8)
+            .map { Triple(it.key, it.value.first().displayName, it.value.size) }
+    }
+    val haptic = rememberHaptics()
+    @Composable
+    fun chip(selected: Boolean, label: String, onClick: () -> Unit) {
+        FilterChip(
+            selected = selected,
+            onClick = { haptic.tick(); onClick() },
+            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            shape = RoundedCornerShape(12.dp),
+            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = scheme.secondaryContainer),
+            modifier = Modifier.widthIn(max = 200.dp),
+        )
+    }
+    if (!showPeriod && people.size < 2) return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showPeriod) {
+            listOf(SearchPeriod.TODAY to R.string.sf_today, SearchPeriod.WEEK to R.string.sf_week, SearchPeriod.MONTH to R.string.sf_month)
+                .forEach { (p, label) -> chip(period == p, stringResource(label)) { onPeriod(if (period == p) SearchPeriod.ANY else p) } }
+        }
+        if (people.size >= 2) {
+            if (showPeriod) Box(Modifier.padding(horizontal = 2.dp).size(width = 1.dp, height = 22.dp).background(scheme.outlineVariant))
+            people.forEach { (thread, name, n) ->
+                chip(person == thread, "$name \u2066$n\u2069") { onPerson(if (person == thread) -1L else thread) }
+            }
         }
     }
 }
@@ -1256,7 +1323,7 @@ private fun highlightSnippet(body: String, query: String, color: Color): Annotat
         terms.forEach { t ->
             var i = foldedPart.indexOf(t)
             while (i >= 0) {
-                addStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold), offset + i, offset + i + t.length)
+                addStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold, background = color.copy(alpha = 0.14f)), offset + i, offset + i + t.length)
                 i = foldedPart.indexOf(t, i + t.length)
             }
         }

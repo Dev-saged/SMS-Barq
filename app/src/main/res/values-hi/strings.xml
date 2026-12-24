@@ -661,4 +661,7 @@
     <string name="archive_empty_text">इनबॉक्स में किसी बातचीत को स्वाइप करके संग्रहित करें, वह यहाँ रहेगी।</string>
     <string name="bin_empty_text">हटाई गई चीज़ें मिटने से पहले 30 दिन यहाँ रहती हैं।</string>
     <string name="starred_empty_title">ज़रूरी संदेश यहाँ रखें</string>
+    <string name="number_not_saved">संपर्कों में नहीं</string>
+    <string name="save_number">सहेजें</string>
+    <string name="open_link">खोलें</string>
 </resources>
