@@ -4,8 +4,8 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 220 ملفاً · 36876 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: InboxScreen.kt 1418 · 7.json 865 · strings.xml 824 · 6.json 809 · GroupsScreens.kt 765 · ThreadScreen.kt 724 · PROJECT_CONTEXT.md 707 · strings.xml 689
+> 226 ملفاً · 37665 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: InboxScreen.kt 1485 · 7.json 865 · strings.xml 827 · 6.json 809 · ThreadScreen.kt 766 · GroupsScreens.kt 765 · PROJECT_CONTEXT.md 707 · strings.xml 692
 
 ### ./
 - CLAUDE.md (66)
@@ -39,6 +39,7 @@
 - ProviderWatcher.kt (68): ProviderWatcher
 - ReactionRepository.kt (64): ReactionRepository
 - SyncManager.kt (198): SyncManager
+- ThreadPositions.kt (39): SavedPosition, ThreadPositions
 ### app/src/main/java/dev/saged/barq/data/backup/
 - BackupManager.kt (419): BackupMessage, BackupConversation, BackupRule, BackupSettings, BackupGroupMember, BackupGroup, BackupFile +4
 - SettingsSnapshot.kt (74): SettingsSnapshot
@@ -49,7 +50,7 @@
 - PhoneGroups.kt (105): PhoneGroup, PhoneGroups
 ### app/src/main/java/dev/saged/barq/data/db/
 - BarqDatabase.kt (198): Converters, BarqDatabase, Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6 +1
-- Daos.kt (651): ConversationDao, MessageDao, ThreadHit, StatRow, TopThread, TrashDao, GroupDao +5
+- Daos.kt (655): ConversationDao, MessageDao, ThreadHit, StatRow, TopThread, TrashDao, GroupDao +5
 - Entities.kt (297): Category, Box, DeliveryStatus, SendError, Attachment, ConversationEntity, MessageEntity +20
 ### app/src/main/java/dev/saged/barq/data/settings/
 - SettingsRepository.kt (317): ThemeMode, SwipeAction, AutoReplyMode, autoReplyModeOf, BackupFrequency, LockMethod, AppSettings +1
@@ -73,7 +74,7 @@
 - CopyableValues.kt (69): CopySpan, CopyableValues
 - OtpDetector.kt (48): OtpDetector
 - Personalize.kt (25): Personalize
-- PhoneUtils.kt (150): PhoneUtils, NumberText
+- PhoneUtils.kt (171): PhoneUtils, NumberText, PhoneSpan, PhoneSpans
 - ReactionText.kt (125): ReactionText
 - ReplyBrain.kt (341): Memory, Suggestion, ReplyText, Turn, ReplyPairing, ReplyBlocklist, ReplyIndex
 - ReplyEngine.kt (281): ReplyEngine
@@ -109,7 +110,7 @@
 - GatewayServer.kt (636): GatewayServer
 - GatewayService.kt (239): GatewayService
 ### app/src/main/java/dev/saged/barq/ui/
-- BarqNavHost.kt (321): Routes, BarqNavHost
+- BarqNavHost.kt (322): Routes, BarqNavHost
 - MainViewModel.kt (120): MainViewModel
 ### app/src/main/java/dev/saged/barq/ui/batch/
 - BatchScreen.kt (256): BatchFilter, BatchViewModel, BatchScreen
@@ -117,7 +118,7 @@
 - AlphabetBar.kt (190): AlphabetBar
 - Common.kt (227): Category.icon, Category.label, rememberContactPhoto, contactsVersion, rememberWithNames, rememberContactName, Avatar +1
 - ContactList.kt (169): ContactList, ContactRow
-- ConversationRow.kt (238): ConversationRow, CategoryTag, UnreadBadge
+- ConversationRow.kt (248): ConversationRow, CategoryTag, UnreadBadge
 - DefaultSmsRequest.kt (27): rememberDefaultSmsRequest
 - EmptyScene.kt (103): EmptyScene
 - FluentEmoji.kt (4)
@@ -137,8 +138,8 @@
 - BIcons.kt (573): BIcons
 ### app/src/main/java/dev/saged/barq/ui/inbox/
 - FolderScreen.kt (307): FolderViewModel, FolderScreen, ConfirmDialog
-- InboxScreen.kt (1418): InboxScreen, InfoCard, SwipeableRow
-- InboxViewModel.kt (258): BulkUi, ExternalUi, InboxViewModel
+- InboxScreen.kt (1485): InboxScreen, SearchQuickBar, InfoCard, SwipeableRow
+- InboxViewModel.kt (275): BulkUi, ExternalUi, InboxViewModel
 ### app/src/main/java/dev/saged/barq/ui/lock/
 - AppLock.kt (114): AppLock
 - LockScreen.kt (115): LockScreen
@@ -171,9 +172,11 @@
 - Theme.kt (203): CategoryColors, BarqExtraColors, BarqBrand, BarqShape, islandColor, islandShape, BarqTheme
 ### app/src/main/java/dev/saged/barq/ui/thread/
 - Dialogs.kt (164): ScheduleDialog, CategoryDialog
-- MessageBubble.kt (467): MessageBubble, DayHeader, MessageEntity.joins
-- ThreadScreen.kt (724): ThreadScreen, Composer
-- ThreadViewModel.kt (339): SmsCount, ThreadViewModel
+- MessageBubble.kt (526): MessageBubble, DayHeader, MessageEntity.joins
+- PhoneSheet.kt (236): PhoneSheet, PhoneSheetContent, LinkSheet, LinkSheetContent
+- SettleOn.kt (49): LazyListState.settleOn, LazyListState.restoreTo
+- ThreadScreen.kt (766): ThreadScreen, Composer
+- ThreadViewModel.kt (374): SmsCount, ThreadViewModel
 ### app/src/main/java/dev/saged/barq/ui/update/
 - UpdateUi.kt (228): UpdateLayer
 ### app/src/main/java/dev/saged/barq/ui/whatsnew/
@@ -220,37 +223,37 @@
 ### app/src/main/res/values/
 - bools.xml (7)
 - colors.xml (9)
-- strings.xml (824)
+- strings.xml (827)
 - themes.xml (11)
 ### app/src/main/res/values-bn/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/values-en/
 - bools.xml (6)
-- strings.xml (689)
+- strings.xml (692)
 ### app/src/main/res/values-es/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/values-fr/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/values-hi/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/values-night/
 - themes.xml (11)
 ### app/src/main/res/values-pt/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/values-ru/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/values-ur/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/values-zh/
 - bools.xml (6)
-- strings.xml (665)
+- strings.xml (668)
 ### app/src/main/res/xml/
 - backup_rules.xml (6)
 - data_extraction_rules.xml (15)
@@ -259,6 +262,8 @@
 - otp_widget_info.xml (12)
 ### app/src/test/java/dev/saged/barq/
 - LocalizationTest.kt (68): LocalizationTest
+### app/src/test/java/dev/saged/barq/data/
+- ThreadPositionsTest.kt (30): ThreadPositionsTest
 ### app/src/test/java/dev/saged/barq/data/backup/
 - SmsXmlTest.kt (74): SmsXmlTest
 ### app/src/test/java/dev/saged/barq/data/db/
@@ -271,6 +276,7 @@
 - DomainTest.kt (145): OtpDetectorTest, ClassifierTest, PhoneUtilsTest, NumberTextTest, PalestineNumberTest, SheetImportTest, PersonalizeTest
 - OtpPersonTest.kt (38): OtpPersonTest
 - PhoneDisplayTest.kt (34): PhoneDisplayTest
+- PhoneSpansTest.kt (35): PhoneSpansTest
 - ReplyBrainTest.kt (336): ReplyTextTest, ReplyIntentsTest, ReplyPairingTest, ReplyIndexTest
 - SearchFiltersTest.kt (75): SearchFiltersTest
 ### app/src/test/java/dev/saged/barq/mms/
@@ -280,16 +286,17 @@
 ### app/src/test/java/dev/saged/barq/ui/
 - AnimatorScaleTest.kt (60): AnimatorScaleTest
 - MotionLogicTest.kt (32): MotionLogicTest
-- ScreenStatesSnapshotTest.kt (126): ScreenStatesSnapshotTest
+- ScreenStatesSnapshotTest.kt (152): ScreenStatesSnapshotTest
+- SettleOnTest.kt (81): SettleOnTest
 ### docs/
 - PHASE3_PLAN.md (183)
 - PROJECT_CONTEXT.md (707)
 - PUBLISHING.md (91)
 - phase7-backlog.md (20)
-- repo-map.md (88)
+- repo-map.md (92)
 ### tools/
 - check-updates.py (30): key
 - readme-assets.py (282): font_face, Svg, icon, list_icons, feature, chip, hero +6
 - repomap.py (151): files, symbols, build, main
-- ui_audit.py (221): waived, code_files, chunks, call_rx, movers, indeterminate, missing_desc +5
+- ui_audit.py (224): waived, code_files, chunks, call_rx, movers, indeterminate, missing_desc +5
 <!-- repomap:auto:end -->
