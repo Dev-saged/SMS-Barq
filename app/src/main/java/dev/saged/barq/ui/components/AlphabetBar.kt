@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.motion.rememberHaptics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -35,11 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -65,7 +64,7 @@ fun AlphabetBar(
 ) {
     if (letters.size < 2) return
     val scheme = MaterialTheme.colorScheme
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     val density = LocalDensity.current
     val pick by rememberUpdatedState(onLetter)
 
@@ -80,7 +79,7 @@ fun AlphabetBar(
         val index = ((fingerY / barHeight) * count).toInt().coerceIn(0, count - 1)
         if (index != current) {
             current = index
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptic.tick()
             pick(letters[index])
         }
     }

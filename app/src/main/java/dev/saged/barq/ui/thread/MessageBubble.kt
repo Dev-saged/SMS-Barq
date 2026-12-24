@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.thread
 
+import dev.saged.barq.ui.motion.rememberHaptics
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.telephony.SmsMessage
@@ -38,8 +39,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -78,7 +77,7 @@ private val urlRegex = Regex("(?i)\\b((https?://|www\\.)[^\\s]+)")
 private fun linkify(text: String): AnnotatedString {
     val linkColor = MaterialTheme.colorScheme.primary
     val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     return remember(text, linkColor) {
         val urls = urlRegex.findAll(text).map { m ->
             val raw = m.value.trimEnd('.', ',', ')', '،')
@@ -109,7 +108,7 @@ private fun linkify(text: String): AnnotatedString {
                             ),
                         ) {
                             NotificationActionReceiver.copyText(context, copy.value)
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            haptic.confirm()
                         }
                     ) { append(raw) }
                 }

@@ -103,6 +103,7 @@ private fun UpdatePill(state: State, modifier: Modifier, onClick: () -> Unit) {
             when (state) {
                 is State.Downloading -> Ring(state.percent, 26)
                 is State.Ready -> Icon(BIcons.CheckCircle, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+                // ui-audit-ok: تثبيت النظام مدته غير معروفة
                 else -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
             }
             Text(label, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"))
@@ -164,6 +165,7 @@ private fun UpdateSheet(state: State, manager: UpdateManager) {
                 when (state) {
                     is State.Downloading -> Progress(state.percent)
                     is State.Installing -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // ui-audit-ok: تثبيت النظام مدته غير معروفة
                         CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 3.dp)
                         Text(stringResource(R.string.update_pill_installing))
                     }

@@ -74,9 +74,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -140,7 +138,7 @@ fun ThreadScreen(
 
     val conv = conversation
     val addresses = conv?.addresses.orEmpty()
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     val haptics = rememberHaptics()
     val entrance = rememberEntrance()
     val canReply = PhoneUtils.splitAddresses(addresses).all { PhoneUtils.isPhoneNumber(it) }
@@ -209,7 +207,7 @@ fun ThreadScreen(
                                 onLongClick = {
                                     conv?.let {
                                         NotificationActionReceiver.copyText(context, PhoneUtils.localJoined(it.addresses))
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        haptic.confirm()
                                     }
                                 },
                             )
@@ -244,7 +242,7 @@ fun ThreadScreen(
                                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                                         .clickable {
                                             NotificationActionReceiver.copyText(context, PhoneUtils.localJoined(conv.addresses))
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            haptic.confirm()
                                         }
                                         .padding(horizontal = 6.dp, vertical = 2.dp),
                                 )
@@ -690,7 +688,7 @@ fun Composer(
 @Composable
 private fun SuggestionChip(text: String, first: Boolean, onClick: () -> Unit, onBlock: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     var menu by remember { mutableStateOf(false) }
     val blockLabel = stringResource(R.string.reply_block)
     val press = rememberPress()
@@ -702,7 +700,7 @@ private fun SuggestionChip(text: String, first: Boolean, onClick: () -> Unit, on
                 interactionSource = press,
                 indication = LocalIndication.current,
                 onClick = onClick,
-                onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
+                onLongClick = { haptic.confirm(); menu = true },
             )
             .semantics { customActions = listOf(CustomAccessibilityAction(blockLabel) { onBlock(); true }) },
         contentAlignment = Alignment.Center,
