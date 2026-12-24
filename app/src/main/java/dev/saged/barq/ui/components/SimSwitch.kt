@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.motion.rememberHaptics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -30,8 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,7 +50,7 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
     val two = sims.sortedBy { it.slot }.take(2)
     val selected = two.indexOfFirst { it.subId == subId }.coerceAtLeast(0)
     val scheme = MaterialTheme.colorScheme
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
@@ -86,7 +85,7 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
                         .clip(RoundedCornerShape(18.dp))
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                             if (!on) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                haptic.tick()
                                 onPick(sim.subId)
                             }
                         }

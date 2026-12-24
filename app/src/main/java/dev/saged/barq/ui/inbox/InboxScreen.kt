@@ -80,9 +80,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -1067,6 +1065,7 @@ private fun BulkCard(
             }
         }
         if (ui.preparing || c.total == 0) {
+            // ui-audit-ok: تحضير الدفعة قبل معرفة عددها
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)))
         } else {
             LinearProgressIndicator(
@@ -1347,12 +1346,12 @@ fun SwipeableRow(
             positionalThreshold = { it * SWIPE_COMMIT },
         ).also { holder[0] = it }
     }
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     LaunchedEffect(state, widthPx) {
         snapshotFlow { widthPx > 0f && runCatching { abs(state.requireOffset()) >= widthPx * SWIPE_COMMIT }.getOrDefault(false) }
             .distinctUntilChanged()
             .filter { it }
-            .collect { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+            .collect { haptic.confirm() }
     }
     SwipeToDismissBox(
         state = state,

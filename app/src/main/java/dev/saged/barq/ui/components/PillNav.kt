@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.motion.rememberHaptics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
@@ -29,8 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -82,7 +81,7 @@ fun PillNav(items: List<PillNavItem>, modifier: Modifier = Modifier) {
 @Composable
 private fun PillNavButton(item: PillNavItem) {
     val scheme = MaterialTheme.colorScheme
-    val haptic = LocalHapticFeedback.current
+    val haptic = rememberHaptics()
     val container by animateColorAsState(
         if (item.selected) scheme.primaryContainer else Color.Transparent, label = "navBg",
     )
@@ -93,7 +92,7 @@ private fun PillNavButton(item: PillNavItem) {
             .clip(CircleShape)
             .background(container)
             .selectable(selected = item.selected, role = Role.Tab) {
-                if (!item.selected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if (!item.selected) haptic.tick()
                 item.onClick()
             }
             .semantics { contentDescription = item.label }
