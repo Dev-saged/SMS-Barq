@@ -27,6 +27,9 @@ import dev.saged.barq.data.db.Box as MsgBox
 import dev.saged.barq.data.contacts.ContactInfo
 import dev.saged.barq.ui.thread.MessageBubble
 import dev.saged.barq.ui.thread.PhoneSheetContent
+import dev.saged.barq.ui.thread.LinkSheetContent
+import dev.saged.barq.ui.inbox.SearchQuickBar
+import dev.saged.barq.data.db.SearchHit
 import dev.saged.barq.data.db.ConversationEntity
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.ui.components.ConversationRow
@@ -131,6 +134,17 @@ class ScreenStatesSnapshotTest {
         Column(Modifier.padding(16.dp)) { MessageBubble(msg, AppSettings(), false, {}, {}, {}) }
         PhoneSheetContent("0599123456", null) {}
         PhoneSheetContent("+972567000111", ContactInfo(1, null, "أبو محمد — المكتب", null, "+972567000111")) {}
+    }
+    @Test fun linksAndSearch() = shoot("links-search") {
+        val hits = listOf(
+            SearchHit(1, 10, "0599", "الفاتورة جاهزة على الرابط", 1_766_000_000_000, MsgBox.INBOX, "شركة الكهرباء", "0599", Category.PERSONAL),
+            SearchHit(2, 10, "0599", "تذكير الفاتورة", 1_765_000_000_000, MsgBox.INBOX, "شركة الكهرباء", "0599", Category.PERSONAL),
+            SearchHit(3, 11, "0598", "أرسلت لك الفاتورة", 1_764_000_000_000, MsgBox.INBOX, "أبو محمد", "0598", Category.PERSONAL),
+        )
+        SearchQuickBar(hits, true, dev.saged.barq.domain.SearchPeriod.WEEK, 11, {}, {})
+        val msg = MessageEntity(threadId = 1, address = "0599", body = "الفاتورة جاهزة: https://pay.example.ps/bill/48291 والكود 482913", date = 1_766_000_000_000, box = MsgBox.INBOX)
+        Column(Modifier.padding(16.dp)) { MessageBubble(msg, AppSettings(), false, {}, {}, {}, marks = listOf("الفاتوره")) }
+        LinkSheetContent("https://pay.example.ps/bill/48291") {}
     }
     @Test fun phoneLarge() = shoot("phone-200", 2f) { PhoneSheetContent("0599123456", null) {} }
     @Test fun settingsLarge() = shoot("settings-200", 2f) { SettingsPart() }

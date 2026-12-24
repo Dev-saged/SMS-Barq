@@ -49,6 +49,8 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - 1.0 أساس · 1.1 جهات · 1.2 بحث وقوائم · 1.3 محرك إرسال · 1.4 بوابة ومجموعات · 1.5.0 قفل وExcel ومفضلة (DB 4) · 1.5.1 Noto · 1.5.2 حد 6 ساعات · 1.6.0 غير المقروءة (أخضر) · 1.6.1 فاشلة/سحب/اتصال · 1.7.0 تحديث داخلي (أخضر) · 1.8.0 One UI + شعار + 10 لغات (أخضر، لم يُجرَّب على الجوال)
 
 ## Decisions
+- 2.8.0 المكان في المحادثة: data/ThreadPositions.kt (SharedPreferences thread_positions: messageId:offset:newestId، حد 400)؛ ThreadViewModel.restoreIndex يُلغى إن تغيّرت أحدث رسالة؛ ThreadScreen يحفظ عند ON_STOP والخروج. التسخين: ConversationRow.onPressStart ← InboxViewModel.warm ← MessageDao.warmThread.
+- 2.8.0 البحث: InboxViewModel.hitThread/shownHits + SearchQuickBar (مدة + أشخاص)؛ المسار thread/{id}?focus=&q= يحمل الكلمات، MessageBubble(marks) يضيئها بـTextNorm.fold1to1. الروابط LinkSheet (فتح/نسخ/مشاركة) في PhoneSheet.kt.
 - 2.8.0 الأرقام داخل الرسائل: domain/PhoneUtils.kt `PhoneSpans` (9–15 رقماً تبدأ بـ0 أو + أو 00)، MessageBubble.linkify يقدّمها على الروابط والقيم القابلة للنسخ ويعرض اسم المحفوظ (lookupCached)، ui/thread/PhoneSheet.kt لوحة نسخ/اتصال/رسائل/حفظ أو فتح جهة الاتصال.
 - التحديث الداخلي (1.7.0): data/update/{UpdateChecker,UpdateManager,UpdateDownloadService,UpdateInstallReceiver,UpdateNotifications}، ui/update/UpdateUi.kt (UpdateLayer)؛ APK في files/updates ويُحذف في UpdateManager.restore() عند بدء البرنامج؛ CI ينشر version.json مع الإصدار.
 - Room مصدر حقيقة الواجهة + مزامنة مع content://sms تحت providerLock (منع التكرار).

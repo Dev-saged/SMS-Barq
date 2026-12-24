@@ -822,4 +822,5 @@
     <string name="starred_empty_title">احفظ هنا ما يهمّك</string>
     <string name="number_not_saved">رقم غير محفوظ</string>
     <string name="save_number">حفظ الرقم</string>
+    <string name="open_link">فتح</string>
 </resources>

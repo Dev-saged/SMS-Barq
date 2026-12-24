@@ -61,6 +61,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import dev.saged.barq.domain.TextNorm
 import dev.saged.barq.ui.components.sharedAvatar
 import dev.saged.barq.ui.icons.BIcons
 import dev.saged.barq.ui.theme.islandColor
@@ -130,6 +133,9 @@ fun ThreadScreen(
     val listState = rememberLazyListState()
     var highlightId by remember { mutableLongStateOf(-1L) }
     var focusDone by remember { mutableStateOf(false) }
+    val restoreIndex by vm.restoreIndex.collectAsStateWithLifecycle()
+    var restoreDone by rememberSaveable { mutableStateOf(false) }
+    val loadedAt: (Int) -> Boolean = { i -> i < pagingItems.itemCount && pagingItems.peek(i) != null }
 
     var menu by remember { mutableStateOf(false) }
     var showSchedule by remember { mutableStateOf(false) }
@@ -142,8 +148,8 @@ fun ThreadScreen(
     val addresses = conv?.addresses.orEmpty()
     val haptic = rememberHaptics()
     val haptics = rememberHaptics()
-    // Opened on one message: the list starts far back, so the entrance would play around it.
-    val entrance = if (vm.focusId > 0) remember { Entrance(played = true) } else rememberEntrance()
+    // Opened on one message or where the reader stopped: the list starts far back, so no entrance around it.
+    val entrance = if (vm.opensBack) remember { Entrance(played = true) } else rememberEntrance()
     val canReply = PhoneUtils.splitAddresses(addresses).all { PhoneUtils.isPhoneNumber(it) }
     val today = stringResource(R.string.today)
     val yesterday = stringResource(R.string.yesterday)
@@ -162,25 +168,47 @@ fun ThreadScreen(
     val newestId = if (pagingItems.itemCount > 0) pagingItems.peek(0)?.id else null
     LaunchedEffect(newestId) {
         if (newestId == null) return@LaunchedEffect
-        if (focusIndex < 0 && listState.firstVisibleItemIndex <= 1) listState.animateScrollToItem(0)
+        val restoring = restoreIndex >= 0 && !restoreDone
+        if (focusIndex < 0 && !restoring && listState.firstVisibleItemIndex <= 1) listState.animateScrollToItem(0)
         vm.markRead()
     }
 
     // Opened from a search result: settle on that message (while its neighbours load) and flash it.
     LaunchedEffect(focusIndex) {
         if (focusDone || focusIndex < 0) return@LaunchedEffect
-        if (!listState.settleOn(focusIndex) { pagingItems.peek(it) != null }) return@LaunchedEffect
+        if (!listState.settleOn(focusIndex, loaded = loadedAt)) return@LaunchedEffect
         focusDone = true
         highlightId = vm.focusId
         delay(2_200)
         highlightId = -1L
     }
 
+    // Back where the reader stopped last time (same bottom message and offset), once per open.
+    LaunchedEffect(restoreIndex) {
+        if (restoreDone || restoreIndex < 0) return@LaunchedEffect
+        listState.restoreTo(restoreIndex, vm.restoreOffset, loadedAt)
+        restoreDone = true
+    }
+    val searchOpen by rememberUpdatedState(searchQuery != null)
+    fun savePosition() {
+        if (searchOpen) return
+        val first = listState.firstVisibleItemIndex
+        vm.savePosition(
+            first, listState.firstVisibleItemScrollOffset,
+            if (loadedAt(first)) pagingItems.peek(first)?.id else null,
+            if (loadedAt(0)) pagingItems.peek(0)?.id else null,
+        )
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { savePosition() }
+    DisposableEffect(Unit) { onDispose { savePosition() } }
+
     // Search in this conversation: jump to the shown result and keep it highlighted.
     BackHandler(enabled = searchQuery != null) { vm.closeSearch() }
+    val hitIds = remember(searchHits) { searchHits.mapTo(HashSet()) { it.id } }
+    val searchTerms = remember(searchQuery) { searchQuery?.takeIf { it.isNotBlank() }?.let { TextNorm.highlightTerms(it) } ?: emptyList() }
     val currentHitId = if (searchQuery != null) searchHits.getOrNull(searchIndex)?.id ?: -1L else -1L
     LaunchedEffect(searchTarget) {
-        if (searchTarget >= 0) listState.settleOn(searchTarget) { pagingItems.peek(it) != null }
+        if (searchTarget >= 0) listState.settleOn(searchTarget, loaded = loadedAt)
     }
 
     Scaffold(
@@ -390,6 +418,11 @@ fun ThreadScreen(
                             message = m,
                             settings = settings,
                             highlighted = m.id == highlightId || m.id == currentHitId,
+                            marks = when {
+                                searchQuery != null && m.id in hitIds -> searchTerms
+                                m.id == vm.focusId -> vm.searchedTerms
+                                else -> emptyList()
+                            },
                             onLongPress = { messageMenu = m },
                             onResend = { vm.resend(m.id) },
                             onCancelScheduled = { vm.cancelScheduled(m.id) },

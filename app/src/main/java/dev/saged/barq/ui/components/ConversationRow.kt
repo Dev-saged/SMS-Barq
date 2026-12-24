@@ -27,6 +27,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +70,7 @@ fun ConversationRow(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAvatarClick: (() -> Unit)? = null,
+    onPressStart: (() -> Unit)? = null,
     container: Color = MaterialTheme.colorScheme.background,
     divider: Boolean = true,
 ) {
@@ -80,6 +84,12 @@ fun ConversationRow(
     val snippet = rememberWithNames(conversation.snippet)
 
     val press = rememberPress()
+    if (onPressStart != null) {
+        val latest by rememberUpdatedState(onPressStart)
+        LaunchedEffect(press) {
+            press.interactions.collect { if (it is PressInteraction.Press) latest() }
+        }
+    }
 
     Column(
         modifier = modifier

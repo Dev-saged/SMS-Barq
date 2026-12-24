@@ -663,4 +663,5 @@
     <string name="starred_empty_title">Gardez ici l’essentiel</string>
     <string name="number_not_saved">Absent de vos contacts</string>
     <string name="save_number">Enregistrer</string>
+    <string name="open_link">Ouvrir</string>
 </resources>

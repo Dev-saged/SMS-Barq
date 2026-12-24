@@ -34,6 +34,15 @@ suspend fun LazyListState.settleOn(index: Int, waitMs: Long = WAIT_MS, loaded: (
     return layoutInfo.visibleItemsInfo.any { it.index == index }
 }
 
+/** Puts the list back exactly where it was: [index] at the bottom edge, [offset] pixels in, once its page has loaded. */
+suspend fun LazyListState.restoreTo(index: Int, offset: Int, loaded: (Int) -> Boolean, waitMs: Long = WAIT_MS) {
+    withTimeoutOrNull(waitMs) { snapshotFlow { layoutInfo.totalItemsCount }.first { it > index } } ?: return
+    scrollToItem(index, offset)
+    withTimeoutOrNull(waitMs) { snapshotFlow { loaded(index) }.first { it } }
+    withFrameNanos { } // ui-audit-ok: ينتظر إطار القياس، لا حركة فيه
+    scrollToItem(index, offset)
+}
+
 private const val PASSES = 6
 private const val WAIT_MS = 2_000L
 private const val CLOSE_PX = 12

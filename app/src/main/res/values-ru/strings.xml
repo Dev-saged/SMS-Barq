@@ -663,4 +663,5 @@
     <string name="starred_empty_title">Храните здесь важное</string>
     <string name="number_not_saved">Нет в контактах</string>
     <string name="save_number">Сохранить</string>
+    <string name="open_link">Открыть</string>
 </resources>

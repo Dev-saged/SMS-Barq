@@ -663,4 +663,5 @@
     <string name="starred_empty_title">把重要的短信留在这里</string>
     <string name="number_not_saved">不在联系人中</string>
     <string name="save_number">保存</string>
+    <string name="open_link">打开</string>
 </resources>

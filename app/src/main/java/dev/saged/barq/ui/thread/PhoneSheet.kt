@@ -168,3 +168,68 @@ private fun Context.open(intent: Intent) {
     } catch (_: SecurityException) {
     }
 }
+
+/** What a link inside a message can do: open it, copy it, share it. Nothing opens by accident. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LinkSheet(url: String, onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) { LinkSheetContent(url, onDismiss) }
+}
+
+@Composable
+internal fun LinkSheetContent(url: String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val haptic = rememberHaptics()
+    val scheme = MaterialTheme.colorScheme
+    val host = remember(url) { runCatching { Uri.parse(url).host }.getOrNull()?.removePrefix("www.") ?: url }
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(60.dp).clip(CircleShape).background(scheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(BIcons.External, null, Modifier.size(28.dp), tint = scheme.onPrimaryContainer)
+        }
+        Text(
+            "\u2066$host\u2069",
+            style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Ltr),
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Text(
+            url,
+            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+            color = scheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        val actions = listOf<Triple<ImageVector, String, () -> Unit>>(
+            Triple(BIcons.External, stringResource(R.string.open_link)) {
+                context.open(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                onDismiss()
+            },
+            Triple(BIcons.Copy, stringResource(R.string.copy)) {
+                NotificationActionReceiver.copyText(context, url)
+                haptic.confirm()
+                onDismiss()
+            },
+            Triple(BIcons.Share, stringResource(R.string.share)) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+                context.open(Intent.createChooser(send, null))
+                onDismiss()
+            },
+        )
+        Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            actions.forEach { (icon, label, action) -> Action(Modifier.weight(1f), icon, label, action) }
+        }
+    }
+}

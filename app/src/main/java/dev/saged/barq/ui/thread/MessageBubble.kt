@@ -66,6 +66,7 @@ import dev.saged.barq.ui.components.LocalContacts
 import dev.saged.barq.ui.components.contactsVersion
 import dev.saged.barq.domain.PhoneSpan
 import dev.saged.barq.domain.PhoneSpans
+import dev.saged.barq.domain.TextNorm
 import dev.saged.barq.domain.CopyableValues
 import dev.saged.barq.domain.CopySpan
 import dev.saged.barq.sms.SendErrors
@@ -77,13 +78,14 @@ import dev.saged.barq.ui.icons.BIcons
 private val urlRegex = Regex("(?i)\\b((https?://|www\\.)[^\\s]+)")
 
 @Composable
-private fun linkify(text: String, onPhone: (PhoneSpan) -> Unit): AnnotatedString {
+private fun linkify(text: String, terms: List<String>, onPhone: (PhoneSpan) -> Unit, onLink: (String) -> Unit): AnnotatedString {
     val linkColor = MaterialTheme.colorScheme.primary
     val context = LocalContext.current
     val haptic = rememberHaptics()
     val contacts = LocalContacts.current
     val version = contactsVersion()
-    return remember(text, linkColor, version) {
+    val markColor = MaterialTheme.colorScheme.tertiaryContainer
+    return remember(text, linkColor, version, terms) {
         val urls = urlRegex.findAll(text).map { m ->
             val raw = m.value.trimEnd('.', ',', ')', '،')
             m.range.first until m.range.first + raw.length
@@ -119,11 +121,14 @@ private fun linkify(text: String, onPhone: (PhoneSpan) -> Unit): AnnotatedString
                     copy == null -> {
                         val url = if (raw.startsWith("www.", ignoreCase = true)) "https://$raw" else raw
                         withLink(
-                            LinkAnnotation.Url(
-                                url,
-                                TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium))
-                            )
-                        ) { append(raw) }
+                            LinkAnnotation.Clickable(
+                                tag = "url:$url",
+                                styles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline, fontWeight = FontWeight.Medium)),
+                            ) {
+                                haptic.tick()
+                                onLink(url)
+                            }
+                        ) { append("\u2066$raw\u2069") }
                     }
                     else -> withLink(
                         LinkAnnotation.Clickable(
@@ -140,6 +145,23 @@ private fun linkify(text: String, onPhone: (PhoneSpan) -> Unit): AnnotatedString
                 last = range.last + 1
             }
             if (last < text.length) append(text.substring(last))
+        }.let { built -> if (terms.isEmpty()) built else markTerms(built, terms, markColor) }
+    }
+}
+
+/** Lights the searched words inside the message itself (same folding as the search, so «أ» finds «ا»). */
+private fun markTerms(text: AnnotatedString, terms: List<String>, color: androidx.compose.ui.graphics.Color): AnnotatedString {
+    val folded = TextNorm.fold1to1(text.text)
+    if (folded.length != text.length) return text
+    val style = SpanStyle(background = color, fontWeight = FontWeight.Bold)
+    return buildAnnotatedString {
+        append(text)
+        terms.filter { it.isNotBlank() }.forEach { t ->
+            var i = folded.indexOf(t)
+            while (i >= 0) {
+                addStyle(style, i, i + t.length)
+                i = folded.indexOf(t, i + t.length)
+            }
         }
     }
 }
@@ -156,6 +178,7 @@ fun MessageBubble(
     onCancelScheduled: () -> Unit,
     joinsOlder: Boolean = false,
     joinsNewer: Boolean = false,
+    marks: List<String> = emptyList(),
 ) {
     val scheme = MaterialTheme.colorScheme
     // Dark theme: a bright bubble glares at night, so my messages use the deeper container tone.
@@ -221,8 +244,9 @@ fun MessageBubble(
             message.attachments.forEach { AttachmentView(it) }
             if (message.body.isNotBlank()) {
                 var phone by remember { mutableStateOf<PhoneSpan?>(null) }
+                var link by remember { mutableStateOf<String?>(null) }
                 Text(
-                    text = linkify(message.body) { phone = it },
+                    text = linkify(message.body, marks, onPhone = { phone = it }, onLink = { link = it }),
                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                     color = content,
                 )
@@ -232,6 +256,7 @@ fun MessageBubble(
                     val info = remember(p.number, version) { contacts?.lookupCached(p.number) }
                     PhoneSheet(p.number, info) { phone = null }
                 }
+                link?.let { url -> LinkSheet(url) { link = null } }
             }
             if (incoming && message.otp != null) OtpStrip(message.otp)
             Row(

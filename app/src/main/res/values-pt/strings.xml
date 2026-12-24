@@ -663,4 +663,5 @@
     <string name="starred_empty_title">Guarde aqui o que importa</string>
     <string name="number_not_saved">Não está nos seus contatos</string>
     <string name="save_number">Salvar</string>
+    <string name="open_link">Abrir</string>
 </resources>
