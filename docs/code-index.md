@@ -4,8 +4,8 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 219 ملفاً · 36708 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: InboxScreen.kt 1419 · 7.json 865 · strings.xml 824 · 6.json 809 · GroupsScreens.kt 765 · ThreadScreen.kt 726 · PROJECT_CONTEXT.md 707 · strings.xml 689
+> 220 ملفاً · 36876 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: InboxScreen.kt 1418 · 7.json 865 · strings.xml 824 · 6.json 809 · GroupsScreens.kt 765 · ThreadScreen.kt 724 · PROJECT_CONTEXT.md 707 · strings.xml 689
 
 ### ./
 - CLAUDE.md (66)
@@ -114,18 +114,18 @@
 ### app/src/main/java/dev/saged/barq/ui/batch/
 - BatchScreen.kt (256): BatchFilter, BatchViewModel, BatchScreen
 ### app/src/main/java/dev/saged/barq/ui/components/
-- AlphabetBar.kt (191): AlphabetBar
+- AlphabetBar.kt (190): AlphabetBar
 - Common.kt (227): Category.icon, Category.label, rememberContactPhoto, contactsVersion, rememberWithNames, rememberContactName, Avatar +1
 - ContactList.kt (169): ContactList, ContactRow
 - ConversationRow.kt (238): ConversationRow, CategoryTag, UnreadBadge
 - DefaultSmsRequest.kt (27): rememberDefaultSmsRequest
 - EmptyScene.kt (103): EmptyScene
 - FluentEmoji.kt (4)
-- PillNav.kt (120): PillNavItem, PillNav
+- PillNav.kt (119): PillNavItem, PillNav
 - PluralText.kt (14): pluralText
 - ReactionEmoji.kt (56): ReactionEmoji, Emoji
 - SharedAvatar.kt (30): Modifier.sharedAvatar, Modifier.sharedName
-- SimSwitch.kt (112): SimSwitch
+- SimSwitch.kt (111): SimSwitch
 - Skeletons.kt (89): ListSkeleton, ThreadSkeleton
 ### app/src/main/java/dev/saged/barq/ui/compose/
 - ComposeScreen.kt (680): Recipient, ComposeViewModel, ComposeScreen
@@ -137,7 +137,7 @@
 - BIcons.kt (573): BIcons
 ### app/src/main/java/dev/saged/barq/ui/inbox/
 - FolderScreen.kt (307): FolderViewModel, FolderScreen, ConfirmDialog
-- InboxScreen.kt (1419): InboxScreen, InfoCard, SwipeableRow
+- InboxScreen.kt (1418): InboxScreen, InfoCard, SwipeableRow
 - InboxViewModel.kt (258): BulkUi, ExternalUi, InboxViewModel
 ### app/src/main/java/dev/saged/barq/ui/lock/
 - AppLock.kt (114): AppLock
@@ -171,11 +171,11 @@
 - Theme.kt (203): CategoryColors, BarqExtraColors, BarqBrand, BarqShape, islandColor, islandShape, BarqTheme
 ### app/src/main/java/dev/saged/barq/ui/thread/
 - Dialogs.kt (164): ScheduleDialog, CategoryDialog
-- MessageBubble.kt (468): MessageBubble, DayHeader, MessageEntity.joins
-- ThreadScreen.kt (726): ThreadScreen, Composer
+- MessageBubble.kt (467): MessageBubble, DayHeader, MessageEntity.joins
+- ThreadScreen.kt (724): ThreadScreen, Composer
 - ThreadViewModel.kt (339): SmsCount, ThreadViewModel
 ### app/src/main/java/dev/saged/barq/ui/update/
-- UpdateUi.kt (226): UpdateLayer
+- UpdateUi.kt (228): UpdateLayer
 ### app/src/main/java/dev/saged/barq/ui/whatsnew/
 - WhatsNew.kt (170): WhatsNewHost, WhatsNewSheet
 ### app/src/main/java/dev/saged/barq/util/
@@ -278,6 +278,7 @@
 ### app/src/test/java/dev/saged/barq/sms/
 - AutoSpeedTest.kt (54): AutoSpeedTest
 ### app/src/test/java/dev/saged/barq/ui/
+- AnimatorScaleTest.kt (60): AnimatorScaleTest
 - MotionLogicTest.kt (32): MotionLogicTest
 - ScreenStatesSnapshotTest.kt (126): ScreenStatesSnapshotTest
 ### docs/
@@ -285,10 +286,10 @@
 - PROJECT_CONTEXT.md (707)
 - PUBLISHING.md (91)
 - phase7-backlog.md (20)
-- repo-map.md (86)
+- repo-map.md (88)
 ### tools/
 - check-updates.py (30): key
 - readme-assets.py (282): font_face, Svg, icon, list_icons, feature, chip, hero +6
 - repomap.py (151): files, symbols, build, main
-- ui_audit.py (110): kt_files, audit, top, render, main
+- ui_audit.py (221): waived, code_files, chunks, call_rx, movers, indeterminate, missing_desc +5
 <!-- repomap:auto:end -->
