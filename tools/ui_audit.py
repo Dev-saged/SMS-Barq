@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ui-audit-managed
-# ui-audit-managed-v3 (Kotlin + Dart, shared components)
+# ui-audit-managed-v3.1 (Kotlin + Dart, shared components, waivers on frame loops)
 """تدقيق واجهة Compose/Flutter: شاشات بلا حركة، ألوان ثابتة، انتظار غير محدد بدل skeleton، ارتفاعات ثابتة
 تحمل نصاً، إيموجي، أزرار أيقونة بلا وصف، وحركة خام لا تفحص «إزالة الحركات». نصائح فقط (يخرج 0) إلا مع --strict.
 
@@ -161,7 +161,10 @@ def audit(root):
             elif not own:
                 rep["via_components"].append(rel)
         unsafe = UNSAFE_DART if rel.endswith(".dart") else UNSAFE_KT
-        if unsafe.search(text) and not REDUCED.search(text):
+        live = [m for m in unsafe.finditer(text)
+                if not text[text.rfind("\n", 0, m.start()) + 1:m.start()].lstrip().startswith("import")
+                and not waived(text, m.start())]
+        if live and not REDUCED.search(text):
             rep["ignores_reduced"].append(rel)
         if not THEME_HINT.search(rel):
             n = sum(1 for m in COLOR.finditer(text) if not waived(text, m.start()))

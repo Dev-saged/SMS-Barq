@@ -661,4 +661,6 @@
     <string name="archive_empty_text">Deslize uma conversa da caixa de entrada para arquivá-la; ela fica aqui.</string>
     <string name="bin_empty_text">Itens excluídos ficam aqui 30 dias antes de serem apagados.</string>
     <string name="starred_empty_title">Guarde aqui o que importa</string>
+    <string name="number_not_saved">Não está nos seus contatos</string>
+    <string name="save_number">Salvar</string>
 </resources>

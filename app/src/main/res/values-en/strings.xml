@@ -685,4 +685,6 @@
     <string name="archive_empty_text">Swipe any inbox conversation to archive it; it waits here, out of the way.</string>
     <string name="bin_empty_text">Deleted items stay here for 30 days before they are erased.</string>
     <string name="starred_empty_title">Keep what matters here</string>
+    <string name="number_not_saved">Not in your contacts</string>
+    <string name="save_number">Save</string>
 </resources>

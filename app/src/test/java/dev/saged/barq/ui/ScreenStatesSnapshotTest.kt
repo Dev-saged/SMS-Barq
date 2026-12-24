@@ -22,6 +22,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import dev.saged.barq.R
 import dev.saged.barq.data.db.Category
+import dev.saged.barq.data.db.MessageEntity
+import dev.saged.barq.data.db.Box as MsgBox
+import dev.saged.barq.data.contacts.ContactInfo
+import dev.saged.barq.ui.thread.MessageBubble
+import dev.saged.barq.ui.thread.PhoneSheetContent
 import dev.saged.barq.data.db.ConversationEntity
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.ui.components.ConversationRow
@@ -121,5 +126,12 @@ class ScreenStatesSnapshotTest {
         EmptyScene(BIcons.Trash, stringResource(R.string.bin_empty), stringResource(R.string.bin_empty_text))
         EmptyScene(BIcons.Star, stringResource(R.string.starred_empty_title), stringResource(R.string.starred_empty))
     }
+    @Test fun phoneInMessage() = shoot("phone") {
+        val msg = MessageEntity(threadId = 1, address = "0597857250", body = "تواصل مع المكتب على 0599123456 أو +972567000111، الكود 482913", date = 1_766_000_000_000, box = MsgBox.INBOX)
+        Column(Modifier.padding(16.dp)) { MessageBubble(msg, AppSettings(), false, {}, {}, {}) }
+        PhoneSheetContent("0599123456", null) {}
+        PhoneSheetContent("+972567000111", ContactInfo(1, null, "أبو محمد — المكتب", null, "+972567000111")) {}
+    }
+    @Test fun phoneLarge() = shoot("phone-200", 2f) { PhoneSheetContent("0599123456", null) {} }
     @Test fun settingsLarge() = shoot("settings-200", 2f) { SettingsPart() }
 }

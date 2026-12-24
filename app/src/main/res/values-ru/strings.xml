@@ -661,4 +661,6 @@
     <string name="archive_empty_text">Смахните беседу во входящих, чтобы архивировать её: она будет здесь.</string>
     <string name="bin_empty_text">Удалённое хранится здесь 30 дней, затем стирается.</string>
     <string name="starred_empty_title">Храните здесь важное</string>
+    <string name="number_not_saved">Нет в контактах</string>
+    <string name="save_number">Сохранить</string>
 </resources>

@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.thread
 
+import androidx.compose.foundation.layout.height
+import dev.saged.barq.ui.motion.Entrance
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberHaptics
@@ -140,7 +142,8 @@ fun ThreadScreen(
     val addresses = conv?.addresses.orEmpty()
     val haptic = rememberHaptics()
     val haptics = rememberHaptics()
-    val entrance = rememberEntrance()
+    // Opened on one message: the list starts far back, so the entrance would play around it.
+    val entrance = if (vm.focusId > 0) remember { Entrance(played = true) } else rememberEntrance()
     val canReply = PhoneUtils.splitAddresses(addresses).all { PhoneUtils.isPhoneNumber(it) }
     val today = stringResource(R.string.today)
     val yesterday = stringResource(R.string.yesterday)
@@ -163,11 +166,11 @@ fun ThreadScreen(
         vm.markRead()
     }
 
-    // Opened from a search result: jump to that message and flash it.
-    LaunchedEffect(focusIndex, pagingItems.itemCount) {
-        if (focusDone || focusIndex < 0 || pagingItems.itemCount <= focusIndex) return@LaunchedEffect
+    // Opened from a search result: settle on that message (while its neighbours load) and flash it.
+    LaunchedEffect(focusIndex) {
+        if (focusDone || focusIndex < 0) return@LaunchedEffect
+        if (!listState.settleOn(focusIndex) { pagingItems.peek(it) != null }) return@LaunchedEffect
         focusDone = true
-        listState.scrollToItem(focusIndex)
         highlightId = vm.focusId
         delay(2_200)
         highlightId = -1L
@@ -176,8 +179,8 @@ fun ThreadScreen(
     // Search in this conversation: jump to the shown result and keep it highlighted.
     BackHandler(enabled = searchQuery != null) { vm.closeSearch() }
     val currentHitId = if (searchQuery != null) searchHits.getOrNull(searchIndex)?.id ?: -1L else -1L
-    LaunchedEffect(searchTarget, pagingItems.itemCount) {
-        if (searchTarget >= 0 && searchTarget < pagingItems.itemCount) listState.scrollToItem(searchTarget)
+    LaunchedEffect(searchTarget) {
+        if (searchTarget >= 0) listState.settleOn(searchTarget) { pagingItems.peek(it) != null }
     }
 
     Scaffold(
@@ -371,7 +374,11 @@ fun ThreadScreen(
                 key = pagingItems.itemKey { it.id },
                 contentType = pagingItems.itemContentType { "message" },
             ) { index ->
-                val m = pagingItems[index] ?: return@items
+                // A message not read yet keeps a bubble-sized place, so a jump far back stays put.
+                val m = pagingItems[index] ?: run {
+                    Box(Modifier.fillMaxWidth().height(PLACEHOLDER_HEIGHT))
+                    return@items
+                }
                 val older = if (index + 1 < pagingItems.itemCount) pagingItems.peek(index + 1) else null
                 val newer = if (index > 0) pagingItems.peek(index - 1) else null
                 Column(Modifier.entrance()) {
@@ -721,3 +728,5 @@ private fun SuggestionChip(text: String, first: Boolean, onClick: () -> Unit, on
         }
     }
 }
+
+private val PLACEHOLDER_HEIGHT = 64.dp

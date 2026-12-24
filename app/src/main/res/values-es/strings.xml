@@ -661,4 +661,6 @@
     <string name="archive_empty_text">Desliza una conversación de la bandeja para archivarla; espera aquí, sin estorbar.</string>
     <string name="bin_empty_text">Lo eliminado se queda aquí 30 días antes de borrarse.</string>
     <string name="starred_empty_title">Guarda aquí lo importante</string>
+    <string name="number_not_saved">No está en tus contactos</string>
+    <string name="save_number">Guardar</string>
 </resources>

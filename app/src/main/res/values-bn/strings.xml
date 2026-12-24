@@ -661,4 +661,6 @@
     <string name="archive_empty_text">ইনবক্সে কোনো কথোপকথন সোয়াইপ করে আর্কাইভ করুন, এটি এখানে থাকবে।</string>
     <string name="bin_empty_text">মুছে ফেলা জিনিস স্থায়ীভাবে মোছার আগে 30 দিন এখানে থাকে।</string>
     <string name="starred_empty_title">জরুরি বার্তা এখানে রাখুন</string>
+    <string name="number_not_saved">পরিচিতিতে নেই</string>
+    <string name="save_number">সংরক্ষণ</string>
 </resources>

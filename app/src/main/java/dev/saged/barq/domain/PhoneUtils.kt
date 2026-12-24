@@ -147,3 +147,24 @@ object NumberText {
         return if (changed) result else text
     }
 }
+
+/** A phone number written inside a message: where it is and the number itself (Latin digits). */
+data class PhoneSpan(val range: IntRange, val number: String)
+
+/** Finds phone numbers in message text: 9–15 digits starting with 0, + or 00 (dates, codes and amounts stay out). */
+object PhoneSpans {
+    private val number = Regex("(?<![\\d+\\w])(?:\\+|00)?\\d(?:[\\d-]{7,16})\\d(?![\\d\\w])")
+
+    fun find(text: String): List<PhoneSpan> {
+        if (text.isEmpty()) return emptyList()
+        val normalized = PhoneUtils.normalizeDigits(text)
+        if (normalized.count { it.isDigit() } < 9) return emptyList()
+        return number.findAll(normalized).mapNotNull { m ->
+            val v = m.value
+            val digits = v.filter { it.isDigit() }
+            val starts = v.startsWith("+") || v.startsWith("0")
+            if (digits.length !in 9..15 || !starts || "--" in v) null
+            else PhoneSpan(m.range, if (v.startsWith("+")) "+$digits" else digits)
+        }.toList()
+    }
+}
