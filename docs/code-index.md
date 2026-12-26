@@ -4,7 +4,7 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 231 ملفاً · 38664 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 231 ملفاً · 38693 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: InboxScreen.kt 1517 · 7.json 865 · strings.xml 835 · ThreadScreen.kt 821 · 6.json 809 · GroupsScreens.kt 766 · PROJECT_CONTEXT.md 707 · strings.xml 700
 
 ### ./
@@ -15,7 +15,7 @@
 - build.gradle.kts (8)
 - settings.gradle.kts (19)
 ### .github/workflows/
-- build.yml (225)
+- build.yml (254)
 - repomap.yml (41)
 - screens.yml (110)
 - unpack-zip.yml (79)
