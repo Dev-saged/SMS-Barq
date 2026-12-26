@@ -664,4 +664,9 @@
     <string name="number_not_saved">Нет в контактах</string>
     <string name="save_number">Сохранить</string>
     <string name="open_link">Открыть</string>
+    <string name="to_newest">К последнему сообщению</string>
+    <string name="to_newest_new">Новое сообщение, перейти</string>
+    <string name="search_messages_latest">Сообщения (последние %1$d)</string>
+    <string name="confirm_block_selected">Заблокировать выбранных и переместить их переписки в корзину?</string>
+    <string name="confirm_block_selected_forever">Заблокировать выбранных и удалить их переписки навсегда? Отменить нельзя.</string>
 </resources>

@@ -146,6 +146,14 @@ class ScreenStatesSnapshotTest {
         Column(Modifier.padding(16.dp)) { MessageBubble(msg, AppSettings(), false, {}, {}, {}, marks = listOf("الفاتوره")) }
         LinkSheetContent("https://pay.example.ps/bill/48291") {}
     }
+    @Test fun toNewest() = shoot("to-newest") {
+        androidx.compose.foundation.layout.Row(Modifier.padding(24.dp)) {
+            dev.saged.barq.ui.thread.ToNewestButton(true, false) {}
+            dev.saged.barq.ui.thread.ToNewestButton(true, true) {}
+        }
+        dev.saged.barq.ui.components.UnreadBadge(3)
+        dev.saged.barq.ui.components.UnreadBadge(120)
+    }
     @Test fun phoneLarge() = shoot("phone-200", 2f) { PhoneSheetContent("0599123456", null) {} }
     @Test fun settingsLarge() = shoot("settings-200", 2f) { SettingsPart() }
 }

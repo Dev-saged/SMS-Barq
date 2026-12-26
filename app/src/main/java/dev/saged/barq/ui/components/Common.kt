@@ -34,7 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import dev.saged.barq.R
 import dev.saged.barq.data.contacts.ContactsRepository
 import dev.saged.barq.data.db.Category
@@ -181,11 +181,14 @@ fun Avatar(
                 text = letter.uppercase(),
                 color = colors.content,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = (size.value * 0.4f).sp,
+                fontSize = with(LocalDensity.current) { (size * 0.4f).toSp() },
             )
         }
     }
 }
+
+/** A count in the same digits the phone's language uses for times and dates. */
+fun localDigits(n: Int): String = String.format(Locale.getDefault(), "%d", n)
 
 object TimeFormat {
     private fun sameDay(a: Calendar, b: Calendar) =

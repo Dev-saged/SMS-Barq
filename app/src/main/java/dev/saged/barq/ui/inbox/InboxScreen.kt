@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.inbox
 
+import dev.saged.barq.ui.components.localDigits
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberHaptics
@@ -174,6 +175,9 @@ fun InboxScreen(
     val unread by vm.unread.collectAsStateWithLifecycle()
     val openUnread by mainViewModel.openUnread.collectAsStateWithLifecycle()
     var confirmReadAll by remember { mutableStateOf(false) }
+    // Without the recycle bin a delete is final, so it asks first; blocking several always asks.
+    var confirmDelete by remember { mutableStateOf<List<Long>?>(null) }
+    var confirmBlock by remember { mutableStateOf(false) }
     val query by vm.query.collectAsStateWithLifecycle()
     val selection by vm.selection.collectAsStateWithLifecycle()
     val otp by vm.freshOtp.collectAsStateWithLifecycle()
@@ -268,18 +272,30 @@ fun InboxScreen(
 
     fun onSwipe(action: SwipeAction, c: ConversationEntity) {
         if (action == SwipeAction.CALL) { call(c); return }
+        if (action == SwipeAction.DELETE && !settings.recycleBin) { confirmDelete = listOf(c.threadId); return }
         vm.swipe(action, c)
         val msg = when (action) {
             SwipeAction.ARCHIVE -> archivedMsg
-            SwipeAction.DELETE -> if (settings.recycleBin) deletedMsg else null
+            SwipeAction.DELETE -> deletedMsg
             else -> null
         } ?: return
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             val r = snackbar.showSnackbar(msg, undo, duration = SnackbarDuration.Short)
             if (r == SnackbarResult.ActionPerformed) {
-                if (action == SwipeAction.ARCHIVE) vm.undoArchive(c.threadId) else vm.undoDelete(c.threadId)
+                if (action == SwipeAction.ARCHIVE) vm.undoArchive(c.threadId) else vm.undoDelete(listOf(c.threadId))
             }
+        }
+    }
+
+    fun deleteSelected() {
+        val ids = selection.toList()
+        if (!settings.recycleBin) { confirmDelete = ids; return }
+        vm.deleteSelected()
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val r = snackbar.showSnackbar(deletedMsg, undo, duration = SnackbarDuration.Long)
+            if (r == SnackbarResult.ActionPerformed) vm.undoDelete(ids)
         }
     }
 
@@ -306,8 +322,8 @@ fun InboxScreen(
                     onMute = { vm.muteSelected(!allMuted) },
                     onArchive = vm::archiveSelected,
                     onRead = { if (allRead) vm.unreadSelected() else vm.readSelected() },
-                    onDelete = vm::deleteSelected,
-                    onBlock = vm::blockSelected,
+                    onDelete = ::deleteSelected,
+                    onBlock = { confirmBlock = true },
                     onCopyNumber = chosen.singleOrNull()?.let { c ->
                         { NotificationActionReceiver.copyText(context, PhoneUtils.localJoined(c.addresses)); vm.clearSelection() }
                     },
@@ -337,7 +353,9 @@ fun InboxScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(bottom = 96.dp + LocalBottomBarInset.current),
         ) {
-            val convCount = if (searching && !textSearch) 0 else pagingItems.itemCount
+            // المدة والشخص يخصّان الرسائل، فتختفي المحادثات المطابقة بالاسم عند اختيار أحدهما
+            val narrowed = searchFilters.period != SearchPeriod.ANY || allHits.any { it.threadId == hitThread }
+            val convCount = if (searching && (!textSearch || narrowed)) 0 else pagingItems.itemCount
             if (!isDefault) {
                 item(key = "default", contentType = "card") {
                     InfoCard(
@@ -367,12 +385,29 @@ fun InboxScreen(
                     value = query,
                     filtersActive = searchFilters.active,
                     onFilters = { filtersOpen = !filtersOpen },
-                    onChange = { vm.query.value = it },
+                    onChange = {
+                        vm.query.value = it
+                        if (it.isBlank()) vm.hitThread.value = -1L
+                    },
                 )
             }
-            if (filtersOpen || searchFilters.active) {
+            // نصّ مع مدة فقط: يكفي الشريط السريع؛ بقية الفلاتر تفتح الشريط الكامل
+            val quickOnly = textSearch && !filtersOpen && !searchFilters.copy(period = SearchPeriod.ANY).active
+            if (filtersOpen || (searchFilters.active && !quickOnly)) {
                 item(key = "search_filters", contentType = "chips") {
                     SearchFilterChips(searchFilters) { vm.searchFilters.value = it }
+                }
+            }
+            if (textSearch && (allHits.isNotEmpty() || searchFilters.period != SearchPeriod.ANY)) {
+                item(key = "search_quick", contentType = "chips") {
+                    SearchQuickBar(
+                        hits = allHits,
+                        showPeriod = quickOnly,
+                        period = searchFilters.period,
+                        person = hitThread,
+                        onPeriod = { vm.searchFilters.value = searchFilters.copy(period = it) },
+                        onPerson = { vm.hitThread.value = it },
+                    )
                 }
             }
             if (!searching) {
@@ -495,21 +530,9 @@ fun InboxScreen(
                     }
                 }
             }
-            if (searching && query.isNotBlank() && (allHits.isNotEmpty() || searchFilters.period != SearchPeriod.ANY)) {
-                item(key = "search_quick", contentType = "chips") {
-                    SearchQuickBar(
-                        hits = allHits,
-                        showPeriod = !(filtersOpen || searchFilters.active),
-                        period = searchFilters.period,
-                        person = hitThread,
-                        onPeriod = { vm.searchFilters.value = searchFilters.copy(period = it) },
-                        onPerson = { vm.hitThread.value = it },
-                    )
-                }
-            }
             if (searching && hits.isNotEmpty()) {
                 item(key = "h_msg", contentType = "header") {
-                    ListHeader(stringResource(R.string.search_messages, hits.size))
+                    ListHeader(stringResource(if (allHits.size >= HITS_LIMIT) R.string.search_messages_latest else R.string.search_messages, hits.size))
                 }
                 items(hits, key = { "hit_${it.id}" }, contentType = { "hit" }) { hit ->
                     SearchHitRow(hit, query, settings) { openThreadAt(hit.threadId, hit.id, query) }
@@ -534,6 +557,21 @@ fun InboxScreen(
         }
     }
 
+    confirmDelete?.let { ids ->
+        ConfirmDialog(
+            text = stringResource(R.string.confirm_delete_forever),
+            onConfirm = { confirmDelete = null; vm.clearSelection(); vm.delete(ids) },
+            onDismiss = { confirmDelete = null },
+        )
+    }
+    if (confirmBlock) {
+        ConfirmDialog(
+            text = stringResource(if (settings.recycleBin) R.string.confirm_block_selected else R.string.confirm_block_selected_forever),
+            confirm = stringResource(R.string.block),
+            onConfirm = { confirmBlock = false; vm.blockSelected() },
+            onDismiss = { confirmBlock = false },
+        )
+    }
     if (confirmReadAll) {
         AlertDialog(
             onDismissRequest = { confirmReadAll = false },
@@ -676,7 +714,7 @@ private fun SelectionTopBar(
         navigationIcon = {
             IconButton(onClick = onClose) { Icon(BIcons.Close, stringResource(R.string.cancel)) }
         },
-        title = { Text(count.toString()) },
+        title = { Text(localDigits(count)) },
         actions = {
             IconButton(onClick = onPin) {
                 Icon(BIcons.Pin, stringResource(if (allPinned) R.string.unpin else R.string.pin))
@@ -826,7 +864,7 @@ internal fun SearchQuickBar(
         if (people.size >= 2) {
             if (showPeriod) Box(Modifier.padding(horizontal = 2.dp).size(width = 1.dp, height = 22.dp).background(scheme.outlineVariant))
             people.forEach { (thread, name, n) ->
-                chip(person == thread, "$name \u2066$n\u2069") { onPerson(if (person == thread) -1L else thread) }
+                chip(person == thread, "$name \u2066${localDigits(n)}\u2069") { onPerson(if (person == thread) -1L else thread) }
             }
         }
     }
@@ -1391,6 +1429,7 @@ fun SwipeableRow(
     val density = LocalDensity.current
     val currentOnSwipe by rememberUpdatedState(onSwipe)
     val currentConversation by rememberUpdatedState(conversation)
+    val binOn by rememberUpdatedState(settings.recycleBin)
     var widthPx by remember { mutableFloatStateOf(0f) }
     val holder = remember(conversation.threadId) { arrayOfNulls<SwipeToDismissBoxState>(1) }
     val state = remember(conversation.threadId, startAction, endAction, density) {
@@ -1408,7 +1447,7 @@ fun SwipeableRow(
                 }
                 if (action != SwipeAction.NONE) currentOnSwipe(action, currentConversation)
                 // Only actions that remove the row from the list stay dismissed.
-                action == SwipeAction.ARCHIVE || action == SwipeAction.DELETE
+                action == SwipeAction.ARCHIVE || (action == SwipeAction.DELETE && binOn)
             },
             positionalThreshold = { it * SWIPE_COMMIT },
         ).also { holder[0] = it }

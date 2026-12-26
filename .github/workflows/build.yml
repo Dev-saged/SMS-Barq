@@ -119,6 +119,12 @@ jobs:
           path: dist/Barq-v*.apk
           if-no-files-found: error
 
+      # Nothing reaches users unless every test passes. One retry covers a dropped download.
+      - name: Unit tests
+        if: steps.check.outputs.ready == 'true'
+        id: tests
+        run: ./gradlew --no-daemon testDebugUnitTest || ./gradlew --no-daemon testDebugUnitTest
+
       - name: Update "latest-build" release
         if: steps.check.outputs.ready == 'true' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
@@ -159,16 +165,6 @@ jobs:
           name: Barq-schemas-${{ github.run_number }}
           path: app/schemas
           if-no-files-found: ignore
-
-      - name: Unit tests
-        if: steps.check.outputs.ready == 'true'
-        id: tests
-        continue-on-error: true
-        run: ./gradlew --no-daemon testDebugUnitTest
-
-      - name: Report failed tests
-        if: steps.check.outputs.ready == 'true' && steps.tests.outcome == 'failure'
-        run: echo "::warning::Some unit tests failed (the APK was still published). Open the 'Unit tests' step to see which."
 
       - name: Lint
         if: steps.check.outputs.ready == 'true'

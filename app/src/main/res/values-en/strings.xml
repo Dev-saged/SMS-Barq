@@ -688,4 +688,9 @@
     <string name="number_not_saved">Not in your contacts</string>
     <string name="save_number">Save</string>
     <string name="open_link">Open</string>
+    <string name="to_newest">Go to newest message</string>
+    <string name="to_newest_new">New message, go to it</string>
+    <string name="search_messages_latest">Messages (newest %1$d)</string>
+    <string name="confirm_block_selected">Block the selected and move their conversations to the bin?</string>
+    <string name="confirm_block_selected_forever">Block the selected and delete their conversations forever? This can’t be undone.</string>
 </resources>

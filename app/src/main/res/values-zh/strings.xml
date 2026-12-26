@@ -664,4 +664,9 @@
     <string name="number_not_saved">不在联系人中</string>
     <string name="save_number">保存</string>
     <string name="open_link">打开</string>
+    <string name="to_newest">跳到最新短信</string>
+    <string name="to_newest_new">有新短信，前往查看</string>
+    <string name="search_messages_latest">短信（最新 %1$d 条）</string>
+    <string name="confirm_block_selected">屏蔽所选并将其会话移到回收站？</string>
+    <string name="confirm_block_selected_forever">屏蔽所选并永久删除其会话？此操作无法撤销。</string>
 </resources>

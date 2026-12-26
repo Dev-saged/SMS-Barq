@@ -823,4 +823,9 @@
     <string name="number_not_saved">رقم غير محفوظ</string>
     <string name="save_number">حفظ الرقم</string>
     <string name="open_link">فتح</string>
+    <string name="to_newest">إلى أحدث رسالة</string>
+    <string name="to_newest_new">رسالة جديدة، انزل إليها</string>
+    <string name="search_messages_latest">الرسائل (أحدث %1$d)</string>
+    <string name="confirm_block_selected">حظر المحدّد ونقل محادثاته إلى السلة؟</string>
+    <string name="confirm_block_selected_forever">حظر المحدّد وحذف محادثاته نهائياً؟ لا يمكن التراجع.</string>
 </resources>

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import dev.saged.barq.R
 import dev.saged.barq.data.db.Box as MsgBox
 import dev.saged.barq.data.db.Category
@@ -176,7 +177,8 @@ fun ConversationRow(
                             conversation.lastFromMe -> stringResource(R.string.you_prefix, snippet)
                             else -> snippet
                         },
-                        style = MaterialTheme.typography.bodyMedium,
+                        // em: يكبر الارتفاع مع الخط فلا يُقصّ ذيل ع وج بالخط الكبير
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.6.em),
                         color = when {
                             draft != null || failed -> scheme.error
                             unread -> scheme.onSurface
@@ -238,7 +240,7 @@ fun UnreadBadge(count: Int) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = if (count > 99) "99+" else count.toString(),
+            text = if (count > 99) localDigits(99) + "+" else localDigits(count),
             color = MaterialTheme.colorScheme.onPrimary,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,

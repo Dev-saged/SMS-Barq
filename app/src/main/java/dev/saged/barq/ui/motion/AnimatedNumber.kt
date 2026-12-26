@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.motion
 
+import dev.saged.barq.ui.components.localDigits
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateIntAsState
@@ -29,7 +30,7 @@ fun AnimatedNumber(
     style: TextStyle = LocalTextStyle.current,
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
-    text: (Int) -> String = Int::toString,
+    text: (Int) -> String = ::localDigits,
 ) {
     val tnum = style.copy(fontFeatureSettings = "tnum")
     if (!rememberMotionEnabled()) {

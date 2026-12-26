@@ -664,4 +664,9 @@
     <string name="number_not_saved">Não está nos seus contatos</string>
     <string name="save_number">Salvar</string>
     <string name="open_link">Abrir</string>
+    <string name="to_newest">Ir para a mensagem mais recente</string>
+    <string name="to_newest_new">Mensagem nova, ir até ela</string>
+    <string name="search_messages_latest">Mensagens (%1$d mais recentes)</string>
+    <string name="confirm_block_selected">Bloquear os selecionados e mover as conversas para a lixeira?</string>
+    <string name="confirm_block_selected_forever">Bloquear os selecionados e excluir as conversas para sempre? Não é possível desfazer.</string>
 </resources>

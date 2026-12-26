@@ -39,6 +39,7 @@ class BarqApp : Application(), Configuration.Provider {
     @Inject lateinit var settings: dev.saged.barq.data.settings.SettingsRepository
     @Inject lateinit var conversations: dev.saged.barq.data.ConversationRepository
     @Inject lateinit var snapshot: dev.saged.barq.data.backup.SettingsSnapshot
+    @Inject lateinit var incoming: dagger.Lazy<dev.saged.barq.sms.IncomingProcessor>
     @Inject lateinit var updates: dev.saged.barq.data.update.UpdateManager
 
     override val workManagerConfiguration: Configuration
@@ -61,6 +62,7 @@ class BarqApp : Application(), Configuration.Provider {
             // A new phone or a reinstall: Android may have brought back Barq's lists and settings.
             // Applied first, so the default templates are not added next to the user's own.
             runCatching { snapshot.restoreIfNew() }.onFailure { CrashLog.warn("snapshot", it) }
+            runCatching { incoming.get().retryPending() }.onFailure { CrashLog.warn("incoming-retry", it) }
             seedDefaults()
             resumeQueue()
             // An update installed meanwhile is deleted at once; one still waiting shows as ready.

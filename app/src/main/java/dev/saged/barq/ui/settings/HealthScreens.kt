@@ -400,7 +400,7 @@ private fun Step(n: Int, text: String) {
         Box(
             Modifier.size(24.dp).clip(CircleShape).background(scheme.primaryContainer),
             contentAlignment = Alignment.Center,
-        ) { Text(n.toString(), style = MaterialTheme.typography.labelMedium, color = scheme.onPrimaryContainer) }
+        ) { Text(dev.saged.barq.ui.components.localDigits(n), style = MaterialTheme.typography.labelMedium, color = scheme.onPrimaryContainer) }
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }

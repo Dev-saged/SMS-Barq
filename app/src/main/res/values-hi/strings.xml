@@ -664,4 +664,9 @@
     <string name="number_not_saved">संपर्कों में नहीं</string>
     <string name="save_number">सहेजें</string>
     <string name="open_link">खोलें</string>
+    <string name="to_newest">सबसे नए संदेश पर जाएँ</string>
+    <string name="to_newest_new">नया संदेश, उस पर जाएँ</string>
+    <string name="search_messages_latest">संदेश (नवीनतम %1$d)</string>
+    <string name="confirm_block_selected">चुने हुए को ब्लॉक करके बातचीत बिन में भेजें?</string>
+    <string name="confirm_block_selected_forever">चुने हुए को ब्लॉक करके बातचीत हमेशा के लिए मिटाएँ? इसे वापस नहीं लाया जा सकता।</string>
 </resources>
