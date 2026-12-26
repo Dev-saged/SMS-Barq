@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.update
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberMotionEnabled
 import dev.saged.barq.ui.motion.pressScale
@@ -200,7 +201,7 @@ private fun UpdateSheet(state: State, manager: UpdateManager) {
                     onClick = primary.second,
                     interactionSource = press,
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp).pressScale(press).heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(BarqShape.M),
                 ) { Text(stringResource(primary.first)) }
             }
             TextButton(

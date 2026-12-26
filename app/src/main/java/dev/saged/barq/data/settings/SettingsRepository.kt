@@ -38,7 +38,7 @@ data class AppSettings(
     /** Off by default since 1.4.0: Barq's own colours look the same on every phone (Material You is optional). */
     val dynamicColor: Boolean = false,
     /** The floating bottom navigation bar between Messages, Starred, Archive and Settings. */
-    val pillNav: Boolean = true,
+    val pillNav: Boolean = false,
     /** Learn from the replies the user writes (on this phone only) to suggest and auto-reply. */
     val learnReplies: Boolean = true,
     val replyTone: ReplyTone = ReplyTone.FORMAL,

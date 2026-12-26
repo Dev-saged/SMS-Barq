@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.inbox
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.components.localDigits
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberPress
@@ -140,7 +142,6 @@ import dev.saged.barq.ui.components.LocalBottomBarInset
 import dev.saged.barq.ui.components.LocalTabReselect
 import dev.saged.barq.ui.icons.BIcons
 import dev.saged.barq.ui.theme.islandColor
-import dev.saged.barq.ui.theme.islandShape
 import dev.saged.barq.ui.components.ConversationRow
 import dev.saged.barq.ui.components.TimeFormat
 import dev.saged.barq.ui.components.label
@@ -193,8 +194,6 @@ fun InboxScreen(
     val crashPending by mainViewModel.crashPending.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val island = islandColor()
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { (i, o) ->
             if (pagingItems.itemCount > 0) {
@@ -216,6 +215,7 @@ fun InboxScreen(
     }
     val expandedFab by remember { derivedStateOf { listState.firstVisibleItemIndex < 2 } }
     val snackbar = remember { SnackbarHostState() }
+    val haptic = rememberHaptics()
     val scope = rememberCoroutineScope()
     val requestDefault = rememberDefaultSmsRequest { mainViewModel.onPermissionsChanged() }
     val archivedMsg = stringResource(R.string.archived_done)
@@ -300,12 +300,23 @@ fun InboxScreen(
     }
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             if (selection.isEmpty()) {
-                InboxTopBar(openArchive, openBin, openSettings, openStarred, scrollBehavior)
+                SearchField(
+                    value = query,
+                    filtersActive = searchFilters.active,
+                    onFilters = {
+                        filtersOpen = !filtersOpen
+                        scope.launch { listState.scrollToItem(0) }
+                    },
+                    onChange = {
+                        vm.query.value = it
+                        if (it.isBlank()) vm.hitThread.value = -1L
+                        scope.launch { listState.scrollToItem(0) }
+                    },
+                ) { InboxMenu(openArchive, openBin, openSettings, openStarred) }
             } else {
                 // The buttons follow what is selected: all pinned → "unpin", all muted → "unmute".
                 val chosen = pagingItems.itemSnapshotList.items.filter { it.threadId in selection }
@@ -339,9 +350,9 @@ fun InboxScreen(
                     expanded = expandedFab,
                     icon = { Icon(BIcons.Edit, contentDescription = null) },
                     text = { Text(stringResource(R.string.new_message)) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    shape = RoundedCornerShape(18.dp),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    shape = RoundedCornerShape(BarqShape.M),
                     modifier = Modifier.padding(bottom = LocalBottomBarInset.current).pressScale(press),
                 )
             }
@@ -379,17 +390,6 @@ fun InboxScreen(
                         },
                     )
                 }
-            }
-            item(key = "search", contentType = "search") {
-                SearchField(
-                    value = query,
-                    filtersActive = searchFilters.active,
-                    onFilters = { filtersOpen = !filtersOpen },
-                    onChange = {
-                        vm.query.value = it
-                        if (it.isBlank()) vm.hitThread.value = -1L
-                    },
-                )
             }
             // نصّ مع مدة فقط: يكفي الشريط السريع؛ بقية الفلاتر تفتح الشريط الكامل
             val quickOnly = textSearch && !filtersOpen && !searchFilters.copy(period = SearchPeriod.ANY).active
@@ -503,7 +503,7 @@ fun InboxScreen(
                 contentType = pagingItems.itemContentType { "conversation" },
             ) { index ->
                 val c = pagingItems[index] ?: return@items
-                Box(Modifier.entrance().padding(horizontal = 12.dp).clip(islandShape(index, pagingItems.itemCount))) {
+                Box(Modifier.entrance()) {
                     SwipeableRow(
                         conversation = c,
                         settings = settings,
@@ -524,7 +524,12 @@ fun InboxScreen(
                             onLongClick = { vm.toggleSelection(c.threadId) },
                             onAvatarClick = if (selection.isEmpty()) ({ openContact(c.threadId) }) else null,
                             onPressStart = { if (selection.isEmpty()) vm.warm(c.threadId) },
-                            container = island,
+                            // بطاقة الرمز فوق القائمة تكفي لهذه المحادثة ما دامت ظاهرة
+                            onCopyCode = if (selection.isEmpty() && (otp?.threadId != c.threadId || filter != null || searching)) ({ code ->
+                                NotificationActionReceiver.copyToClipboard(context, code)
+                                haptic.confirm()
+                                vm.onCodeCopied(c.threadId)
+                            }) else null,
                             divider = index < pagingItems.itemCount - 1,
                         )
                     }
@@ -602,7 +607,7 @@ private fun UnreadHeader(summary: dev.saged.barq.data.db.UnreadSummary, onMarkAl
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(scheme.primaryContainer)
             .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -611,7 +616,7 @@ private fun UnreadHeader(summary: dev.saged.barq.data.db.UnreadSummary, onMarkAl
         Box(
             modifier = Modifier
                 .size(38.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(BarqShape.S))
                 .background(scheme.primary),
             contentAlignment = Alignment.Center,
         ) {
@@ -647,51 +652,40 @@ private fun UnreadEmptyState() {
 }
 
 @Composable
-private fun InboxTopBar(
+private fun InboxMenu(
     openArchive: () -> Unit,
     openBin: () -> Unit,
     openSettings: () -> Unit,
     openStarred: () -> Unit,
-    scrollBehavior: TopAppBarScrollBehavior,
 ) {
     var menu by remember { mutableStateOf(false) }
-    LargeTopAppBar(
-        title = { Text(stringResource(R.string.inbox_title)) },
-        actions = {
-            Box {
-                IconButton(onClick = { menu = true }) {
-                    Icon(BIcons.More, contentDescription = stringResource(R.string.more))
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.starred_title)) },
-                        leadingIcon = { Icon(BIcons.Star, null) },
-                        onClick = { menu = false; openStarred() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.archive)) },
-                        leadingIcon = { Icon(BIcons.Archive, null) },
-                        onClick = { menu = false; openArchive() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.recycle_bin)) },
-                        leadingIcon = { Icon(BIcons.Trash, null) },
-                        onClick = { menu = false; openBin() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.settings)) },
-                        leadingIcon = { Icon(BIcons.Settings, null) },
-                        onClick = { menu = false; openSettings() },
-                    )
-                }
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.background,
-        ),
-        scrollBehavior = scrollBehavior,
-    )
+    Box {
+        IconButton(onClick = { menu = true }) {
+            Icon(BIcons.More, contentDescription = stringResource(R.string.more))
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.starred_title)) },
+                leadingIcon = { Icon(BIcons.Star, null) },
+                onClick = { menu = false; openStarred() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.archive)) },
+                leadingIcon = { Icon(BIcons.Archive, null) },
+                onClick = { menu = false; openArchive() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.recycle_bin)) },
+                leadingIcon = { Icon(BIcons.Trash, null) },
+                onClick = { menu = false; openBin() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings)) },
+                leadingIcon = { Icon(BIcons.Settings, null) },
+                onClick = { menu = false; openSettings() },
+            )
+        }
+    }
 }
 
 @Composable
@@ -763,28 +757,31 @@ private fun SelectionTopBar(
 }
 
 @Composable
-private fun SearchField(
+internal fun SearchField(
     value: String,
     filtersActive: Boolean,
     onFilters: () -> Unit,
     onChange: (String) -> Unit,
+    menu: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
+            .background(scheme.background)
+            .statusBarsPadding()
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(26.dp))
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 56.dp)
+            .clip(CircleShape)
             .background(islandColor())
-            .padding(horizontal = 18.dp),
+            .padding(start = 18.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(BIcons.Search, contentDescription = null, tint = scheme.onSurfaceVariant)
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) {
-                Text(stringResource(R.string.search_hint), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.search_hint), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             BasicTextField(
                 value = value,
@@ -799,13 +796,13 @@ private fun SearchField(
             Icon(
                 BIcons.Close, contentDescription = stringResource(R.string.clear),
                 tint = scheme.onSurfaceVariant,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onChange("") },
+                modifier = Modifier.clip(RoundedCornerShape(BarqShape.S)).clickable { onChange("") },
             )
         }
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(BarqShape.L))
                 .background(if (filtersActive) scheme.primaryContainer else Color.Transparent)
                 .clickable(onClick = onFilters),
             contentAlignment = Alignment.Center,
@@ -816,6 +813,7 @@ private fun SearchField(
                 tint = if (filtersActive) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
             )
         }
+        menu()
     }
 }
 
@@ -843,7 +841,7 @@ internal fun SearchQuickBar(
             selected = selected,
             onClick = { haptic.tick(); onClick() },
             label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(BarqShape.S),
             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = scheme.secondaryContainer),
             modifier = Modifier.widthIn(max = 200.dp),
         )
@@ -879,7 +877,7 @@ private fun SearchFilterChips(filters: SearchFilters, onChange: (SearchFilters) 
             selected = selected,
             onClick = onClick,
             label = { Text(stringResource(label)) },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(BarqShape.S),
             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = scheme.secondaryContainer),
         )
     }
@@ -924,7 +922,7 @@ private fun ListHeader(text: String) {
 }
 
 @Composable
-private fun FilterChips(
+internal fun FilterChips(
     selected: Category?,
     onSelect: (Category?) -> Unit,
     unreadOnly: Boolean,
@@ -933,7 +931,7 @@ private fun FilterChips(
     failedCount: Int,
     onFailed: () -> Unit,
 ) {
-    val options = listOf<Category?>(null, Category.OTP, Category.BANK, Category.OFFERS, Category.PERSONAL, Category.SPAM)
+    val options = listOf(Category.PERSONAL, Category.OTP, Category.BANK, Category.OFFERS, Category.SPAM)
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
@@ -943,14 +941,12 @@ private fun FilterChips(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        CategoryChip(selected == null, stringResource(R.string.all)) { onSelect(null) }
         // "Unread" is a switch on top of the categories: unread bank messages, unread offers…
         FilterChip(
             selected = unreadOnly,
             onClick = onUnread,
             label = { Text(stringResource(R.string.unread_filter)) },
-            leadingIcon = {
-                Icon(BIcons.ChatUnread, contentDescription = null, modifier = Modifier.size(16.dp))
-            },
             trailingIcon = if (unreadCount > 0) {
                 {
                     Box(
@@ -962,7 +958,7 @@ private fun FilterChips(
                     ) {
                         AnimatedNumber(
                             unreadCount,
-                            text = { if (it > 999) "999+" else it.toString() },
+                            text = { if (it > 999) localDigits(999) + "+" else localDigits(it) },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (unreadOnly) scheme.primary else scheme.onPrimary,
                             fontWeight = FontWeight.Bold,
@@ -970,7 +966,7 @@ private fun FilterChips(
                     }
                 }
             } else null,
-            shape = RoundedCornerShape(12.dp),
+            shape = CircleShape,
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = scheme.primary,
                 selectedLabelColor = scheme.onPrimary,
@@ -991,35 +987,30 @@ private fun FilterChips(
                 leadingIcon = {
                     Icon(BIcons.AlertFilled, contentDescription = null, modifier = Modifier.size(16.dp), tint = scheme.error)
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = CircleShape,
                 colors = FilterChipDefaults.filterChipColors(
                     containerColor = scheme.errorContainer.copy(alpha = 0.5f),
                     labelColor = scheme.onErrorContainer,
                 ),
             )
         }
-        Box(
-            Modifier
-                .padding(horizontal = 2.dp)
-                .size(width = 1.dp, height = 22.dp)
-                .background(scheme.outlineVariant),
-        )
-        options.forEach { cat ->
-            val isSelected = cat == selected
-            FilterChip(
-                selected = isSelected,
-                onClick = { onSelect(cat) },
-                label = { Text(cat?.label() ?: stringResource(R.string.all)) },
-                leadingIcon = if (isSelected) {
-                    { Icon(BIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                } else null,
-                shape = RoundedCornerShape(12.dp),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                ),
-            )
-        }
+        options.forEach { cat -> CategoryChip(cat == selected, cat.label()) { onSelect(cat) } }
     }
+}
+
+@Composable
+private fun CategoryChip(selected: Boolean, label: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal) },
+        shape = CircleShape,
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = scheme.primaryContainer,
+            selectedLabelColor = scheme.onPrimaryContainer,
+        ),
+    )
 }
 
 @Composable
@@ -1033,7 +1024,7 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(scheme.primaryContainer)
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1050,7 +1041,7 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
             )
             Icon(
                 BIcons.Close, stringResource(R.string.dismiss), tint = scheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onDismiss),
+                modifier = Modifier.size(20.dp).clip(RoundedCornerShape(BarqShape.S)).clickable(onClick = onDismiss),
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1071,7 +1062,7 @@ private fun OtpCard(message: MessageEntity, onCopied: () -> Unit, onDismiss: () 
                     copied = true
                     onCopied()
                 },
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(BarqShape.L),
                 colors = ButtonDefaults.buttonColors(containerColor = buttonColor),
                 modifier = Modifier.heightIn(min = 44.dp).pressScale(press),
             ) {
@@ -1130,14 +1121,14 @@ private fun BulkCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(scheme.surfaceContainer)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(scheme.primaryContainer),
+                Modifier.size(36.dp).clip(RoundedCornerShape(BarqShape.S)).background(scheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -1171,11 +1162,11 @@ private fun BulkCard(
         }
         if (ui.preparing || c.total == 0) {
             // ui-audit-ok: تحضير الدفعة قبل معرفة عددها
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)))
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(BarqShape.XXS)))
         } else {
             LinearProgressIndicator(
                 progress = { progress },
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(BarqShape.XXS)),
                 color = if (c.failed > 0 && finished) scheme.error else scheme.primary,
             )
             Text(
@@ -1218,7 +1209,7 @@ private fun LimitHint(stalled: Boolean, onLimit: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(BarqShape.S))
             .background(scheme.tertiaryContainer)
             .clickable(onClick = onLimit)
             .padding(horizontal = 12.dp, vertical = 9.dp),
@@ -1252,14 +1243,14 @@ private fun ExternalCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(scheme.surfaceContainer)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(scheme.secondaryContainer),
+                Modifier.size(36.dp).clip(RoundedCornerShape(BarqShape.S)).background(scheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(BIcons.Chats, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
@@ -1281,7 +1272,7 @@ private fun ExternalCard(
         }
         LinearProgressIndicator(
             progress = { if (c.total == 0) 0f else c.done.toFloat() / c.total },
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(BarqShape.XXS)),
             color = if (c.failed > 0 && !sending) scheme.error else scheme.secondary,
         )
         Text(
@@ -1375,7 +1366,7 @@ fun InfoCard(icon: ImageVector, text: String, action: String, onAction: () -> Un
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(BarqShape.M))
             .background(scheme.surfaceContainer)
             .clickable(onClick = onAction)
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -1510,7 +1501,7 @@ private fun SwipeBackground(action: SwipeAction, alignStart: Boolean, unread: Bo
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 8.dp, vertical = 3.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(bg)
             .padding(horizontal = 24.dp),
         contentAlignment = if (alignStart) Alignment.CenterStart else Alignment.CenterEnd,

@@ -669,4 +669,7 @@
     <string name="search_messages_latest">Messages (%1$d plus récents)</string>
     <string name="confirm_block_selected">Bloquer la sélection et déplacer ses conversations dans la corbeille ?</string>
     <string name="confirm_block_selected_forever">Bloquer la sélection et supprimer définitivement ses conversations ? Action irréversible.</string>
+    <string name="new_messages">Nouveaux messages</string>
+    <string name="wn_look_t">Un nouveau style plus calme</string>
+    <string name="wn_look_d">La recherche est toujours en haut ; favoris, archives, corbeille et réglages sont dans le menu à trois points. Vous préférez la barre du bas ? Activez-la dans Réglages → Apparence.</string>
 </resources>

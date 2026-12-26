@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.whatsnew
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.theme.BarqBrand
 import androidx.compose.foundation.layout.heightIn
 import androidx.annotation.StringRes
@@ -55,6 +56,7 @@ private data class Item(val icon: ImageVector, @StringRes val title: Int, @Strin
 
 /** What this version brings (shown once after updating, and from Settings → What's new). */
 private val ITEMS = listOf(
+    Item(BIcons.Palette, R.string.wn_look_t, R.string.wn_look_d),
     Item(BIcons.ChatUnread, R.string.wn_unread_t, R.string.wn_unread_d),
     Item(BIcons.PhoneApp, R.string.wn_shortcut_t, R.string.wn_shortcut_d),
     Item(BIcons.MailUnread, R.string.wn_markunread_t, R.string.wn_markunread_d),
@@ -106,7 +108,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                         modifier = Modifier
                             .size(72.dp)
                             .graphicsLayer { scaleX = logo.value; scaleY = logo.value; rotationZ = (1 - logo.value) * -40f }
-                            .clip(RoundedCornerShape(22.dp)),
+                            .clip(RoundedCornerShape(BarqShape.L)),
                     )
                     Column {
                         Text(stringResource(R.string.wn_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
@@ -117,7 +119,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .padding(top = 6.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(BarqShape.S))
                                 .background(Color.White)
                                 .padding(horizontal = 10.dp, vertical = 3.dp),
                         )
@@ -134,7 +136,7 @@ fun WhatsNewSheet(onClose: () -> Unit) {
             Button(
                 onClick = onClose,
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 56.dp),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(BarqShape.M),
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary),
             ) { Text(stringResource(R.string.wn_go), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
         }
@@ -150,14 +152,14 @@ private fun Card(item: Item, delayMs: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = anim.value; translationY = (1 - anim.value) * 60f }
-            .clip(RoundedCornerShape(22.dp))
-            .background(scheme.surfaceContainerLow)
+            .clip(RoundedCornerShape(BarqShape.L))
+            .background(scheme.surfaceContainer)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.size(46.dp).clip(RoundedCornerShape(15.dp))
+            Modifier.size(46.dp).clip(RoundedCornerShape(BarqShape.M))
                 .background(Brush.linearGradient(BarqBrand.Badge)),
             contentAlignment = Alignment.Center,
         ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }

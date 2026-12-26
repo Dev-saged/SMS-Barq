@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.thread
 
+import dev.saged.barq.ui.theme.BarqShape
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -97,7 +98,7 @@ internal fun PhoneSheetContent(number: String, contact: ContactInfo?, onDismiss:
                 color = scheme.primary,
                 modifier = Modifier
                     .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(BarqShape.S))
                     .clickable(onClickLabel = stringResource(R.string.copy)) { copyNumber() }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             )
@@ -148,7 +149,7 @@ private fun Action(modifier: Modifier, icon: ImageVector, label: String, onClick
         modifier
             .entrance()
             .pressScale(source)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(BarqShape.M))
             .background(scheme.surfaceContainerHigh)
             .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
             .heightIn(min = 76.dp)

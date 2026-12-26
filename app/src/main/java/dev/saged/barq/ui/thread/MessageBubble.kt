@@ -1,5 +1,8 @@
 package dev.saged.barq.ui.thread
 
+import androidx.compose.material3.HorizontalDivider
+import dev.saged.barq.ui.components.localDigits
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberHaptics
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -238,7 +241,7 @@ fun MessageBubble(
                     onClick = { if (failed) onResend() },
                     onLongClick = onLongPress,
                 )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 9.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             message.attachments.forEach { AttachmentView(it) }
@@ -259,27 +262,27 @@ fun MessageBubble(
                 link?.let { url -> LinkSheet(url) { link = null } }
             }
             if (incoming && message.otp != null) OtpStrip(message.otp)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (message.starred) {
-                    Icon(BIcons.StarFilled, null, Modifier.size(12.dp), tint = if (incoming) scheme.primary else content)
-                }
-                if (message.autoReply) {
-                    Icon(BIcons.Robot, null, Modifier.size(12.dp), tint = content.copy(alpha = 0.75f))
-                }
-                Text(
-                    text = TimeFormat.clock(if (scheduled) message.scheduledAt else message.date, settings),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = content.copy(alpha = 0.75f),
-                )
-                if (!incoming && !scheduled) StatusIcon(message, content.copy(alpha = 0.85f))
-            }
         }
       }
         Reactions(message, incoming)
-        if (!incoming) OutgoingFooter(message, scheduled, settings, onCancelScheduled, onResend)
+        // Messages sent together share one time, under the last of them.
+        val quiet = joinsNewer && (incoming || message.box == MsgBox.SENT)
+        if (!quiet || message.starred || message.autoReply) Row(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (message.starred) Icon(BIcons.StarFilled, null, Modifier.size(12.dp), tint = scheme.primary)
+            if (message.autoReply) Icon(BIcons.Robot, null, Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
+            Text(
+                text = TimeFormat.clock(if (scheduled) message.scheduledAt else message.date, settings),
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+            )
+            if (!incoming && !scheduled) StatusIcon(message, scheme.onSurfaceVariant)
+            if (message.box == MsgBox.SENT && !quiet) OutgoingFooter(message, scheduled, settings, onCancelScheduled, onResend)
+        }
+        if (!incoming && message.box != MsgBox.SENT) OutgoingFooter(message, scheduled, settings, onCancelScheduled, onResend)
     }
 }
 
@@ -367,7 +370,7 @@ private fun OutgoingFooter(
                 fontWeight = FontWeight.Bold,
                 color = scheme.onSurface,
                 textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onCancel).padding(2.dp),
+                modifier = Modifier.clip(RoundedCornerShape(BarqShape.XS)).clickable(onClick = onCancel).padding(2.dp),
             )
         }
     }
@@ -381,7 +384,7 @@ private fun OtpStrip(code: String) {
     Row(
         modifier = Modifier
             .padding(top = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(BarqShape.S))
             .background(scheme.primaryContainer)
             .clickable {
                 NotificationActionReceiver.copyToClipboard(context, code)
@@ -439,16 +442,16 @@ private fun AttachmentView(attachment: Attachment) {
                 modifier = Modifier
                     .widthIn(max = 260.dp)
                     .heightIn(max = 320.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(BarqShape.S))
                     .clickable(onClick = open),
             )
         } else {
-            Box(Modifier.size(200.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+            Box(Modifier.size(200.dp, 140.dp).clip(RoundedCornerShape(BarqShape.S)).background(MaterialTheme.colorScheme.surfaceVariant))
         }
     } else {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(BarqShape.S))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .clickable(onClick = open)
                 .padding(10.dp),
@@ -469,6 +472,26 @@ private fun decodeSampled(path: String, maxSide: Int): ImageBitmap? = runCatchin
     BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
 }.getOrNull()
 
+/** Where the unread messages start. */
+@Composable
+fun NewMessagesDivider(count: Int) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        HorizontalDivider(Modifier.weight(1f), color = scheme.outlineVariant)
+        Text(
+            stringResource(R.string.new_messages) + " · " + localDigits(count),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = scheme.primary,
+        )
+        HorizontalDivider(Modifier.weight(1f), color = scheme.outlineVariant)
+    }
+}
+
 @Composable
 fun DayHeader(text: String) {
     Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
@@ -476,10 +499,6 @@ fun DayHeader(text: String) {
             text,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(horizontal = 12.dp, vertical = 4.dp),
         )
     }
 }
@@ -501,7 +520,7 @@ private fun FailedFooter(message: MessageEntity, onResend: () -> Unit) {
         )
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(BarqShape.S))
                 .background(scheme.errorContainer)
                 .clickable(onClick = onResend)
                 .padding(horizontal = 10.dp, vertical = 5.dp),

@@ -693,4 +693,7 @@
     <string name="search_messages_latest">Messages (newest %1$d)</string>
     <string name="confirm_block_selected">Block the selected and move their conversations to the bin?</string>
     <string name="confirm_block_selected_forever">Block the selected and delete their conversations forever? This can’t be undone.</string>
+    <string name="new_messages">New messages</string>
+    <string name="wn_look_t">A calmer new look</string>
+    <string name="wn_look_d">Search is always at the top; starred, archive, bin and settings are in the three-dot menu. Prefer the bottom bar? Turn it on in Settings → Appearance.</string>
 </resources>

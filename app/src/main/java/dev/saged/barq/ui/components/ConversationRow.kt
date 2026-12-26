@@ -1,5 +1,12 @@
 package dev.saged.barq.ui.components
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.runtime.remember
+import dev.saged.barq.domain.OtpDetector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.pressScale
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +56,7 @@ import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.ui.theme.LocalBarqColors
 import dev.saged.barq.ui.icons.BIcons
 
-private val AvatarSize = 52.dp
+private val AvatarSize = 48.dp
 private val RowPadding = 16.dp
 private val AvatarGap = 14.dp
 
@@ -72,6 +79,8 @@ fun ConversationRow(
     modifier: Modifier = Modifier,
     onAvatarClick: (() -> Unit)? = null,
     onPressStart: (() -> Unit)? = null,
+    /** Offers to copy the code of an unread code message right in the list. */
+    onCopyCode: ((String) -> Unit)? = null,
     container: Color = MaterialTheme.colorScheme.background,
     divider: Boolean = true,
 ) {
@@ -100,7 +109,7 @@ fun ConversationRow(
             .semantics { this.selected = selected },
     ) {
         Row(
-            modifier = Modifier.pressScale(press).fillMaxWidth().padding(horizontal = RowPadding, vertical = 14.dp),
+            modifier = Modifier.pressScale(press).fillMaxWidth().padding(horizontal = RowPadding, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box {
@@ -141,7 +150,9 @@ fun ConversationRow(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false).sharedName(conversation.threadId),
                         )
-                        if (conversation.category != Category.PERSONAL) CategoryTag(conversation.category)
+                        // البنوك والأكواد تظهر من أيقونتها
+                        val roomForTag = LocalDensity.current.fontScale < 1.5f
+                        if (roomForTag && (conversation.category == Category.OFFERS || conversation.category == Category.SPAM)) CategoryTag(conversation.category)
                         if (conversation.muted) {
                             Icon(BIcons.BellOff, stringResource(R.string.state_muted), Modifier.size(15.dp), tint = scheme.onSurfaceVariant)
                         }
@@ -189,7 +200,10 @@ fun ConversationRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    Box(
+                    val code = if (onCopyCode != null && unread && !conversation.lastFromMe && conversation.category == Category.OTP) {
+                        remember(conversation.snippet) { OtpDetector.detect(conversation.snippet) }
+                    } else null
+                    if (code != null) CopyCodeButton { onCopyCode?.invoke(code) } else Box(
                         modifier = Modifier.widthIn(min = TrailingWidth).padding(start = 8.dp),
                         contentAlignment = Alignment.CenterEnd,
                     ) {
@@ -214,6 +228,29 @@ fun ConversationRow(
 }
 
 @Composable
+private fun CopyCodeButton(onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    // مساحة اللمس 48dp دون أن يطول الصف
+    Box(
+        Modifier.padding(start = 8.dp).height(24.dp).requiredHeight(48.dp) // ui-audit-ok: مساحة لمس تفيض عن الصف
+            .clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.copy_code),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = scheme.onPrimaryContainer,
+            maxLines = 1,
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(scheme.primaryContainer)
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+        )
+    }
+}
+
+@Composable
 fun CategoryTag(category: Category) {
     val colors = LocalBarqColors.current.category(category, MaterialTheme.colorScheme)
     Text(
@@ -223,7 +260,7 @@ fun CategoryTag(category: Category) {
         color = colors.content,
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(BarqShape.XS))
             .background(colors.container)
             .padding(horizontal = 7.dp, vertical = 1.dp),
     )

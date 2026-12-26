@@ -669,4 +669,7 @@
     <string name="search_messages_latest">پیغامات (تازہ ترین %1$d)</string>
     <string name="confirm_block_selected">منتخب کو بلاک کر کے گفتگو ردی میں بھیجیں؟</string>
     <string name="confirm_block_selected_forever">منتخب کو بلاک کر کے گفتگو ہمیشہ کے لیے حذف کریں؟ واپسی ممکن نہیں۔</string>
+    <string name="new_messages">نئے پیغامات</string>
+    <string name="wn_look_t">نیا اور پرسکون انداز</string>
+    <string name="wn_look_d">تلاش ہمیشہ اوپر ہے؛ پسندیدہ، آرکائیو، ردی اور ترتیبات تین نقطوں والے مینو میں ہیں۔ نیچے کی پٹی چاہیے؟ ترتیبات ← ظاہری شکل سے چلائیں۔</string>
 </resources>

@@ -218,6 +218,12 @@ class InboxViewModel @Inject constructor(
         dismissedOtp.value = id
     }
 
+    /** The code was copied from its row in the list. */
+    fun onCodeCopied(threadId: Long) = viewModelScope.launch {
+        conversations.markRead(listOf(threadId))
+        notifier.cancel(threadId)
+    }
+
     /** The code was copied from the card: its notification goes away and the message is read. */
     fun onOtpCopied(message: MessageEntity) {
         viewModelScope.launch {

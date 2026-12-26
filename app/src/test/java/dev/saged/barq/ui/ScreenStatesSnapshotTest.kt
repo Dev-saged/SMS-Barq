@@ -60,7 +60,7 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "ar-ldrtl-w400dp-h860dp-xhdpi", application = android.app.Application::class)
 class ScreenStatesSnapshotTest {
 
-    private fun shoot(name: String, fontScale: Float = 1f, content: @Composable () -> Unit) {
+    private fun shoot(name: String, fontScale: Float = 1f, dark: Boolean = false, content: @Composable () -> Unit) {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java)
         val activity: Activity = controller.get()
         Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
@@ -68,8 +68,8 @@ class ScreenStatesSnapshotTest {
         (activity as ComponentActivity).setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale)) {
-                BarqTheme(AppSettings()) {
-                    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
+                BarqTheme(AppSettings(themeMode = if (dark) dev.saged.barq.data.settings.ThemeMode.DARK else dev.saged.barq.data.settings.ThemeMode.LIGHT)) {
+                    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) { Column(Modifier.fillMaxSize()) { content() } }
                 }
             }
         }
@@ -113,6 +113,65 @@ class ScreenStatesSnapshotTest {
         }
     }
 
+    @Composable
+    private fun FullInbox() {
+        dev.saged.barq.ui.inbox.SearchField("", false, {}, {}) {
+            androidx.compose.material3.IconButton({}) { androidx.compose.material3.Icon(BIcons.More, null) }
+        }
+        dev.saged.barq.ui.inbox.FilterChips(null, {}, false, 4, {}, 2, {})
+        val now = 1_766_000_000_000
+        fun c(id: Long, name: String, text: String, unread: Int = 0, cat: Category = Category.PERSONAL, addr: String = "0599123456", mine: Boolean = false, muted: Boolean = false, pinned: Boolean = false) =
+            ConversationEntity(threadId = id, addresses = addr, displayName = name, snippet = text, date = now - id * 9_000_000, unreadCount = unread, category = cat, lastFromMe = mine, muted = muted, pinned = pinned)
+        listOf(
+            c(1, "محمود أبو شمالة", "وصلت الطلبية، تعال خذها قبل المغرب", 3),
+            c(2, "منصة التسجيل", "رمز الدخول 482913 لا تشاركه مع أحد", 1, Category.OTP, "Tasjeel"),
+            c(3, "عبد الرحمن محمد عبد الفتاح أبو العبادلة", "مُحَمَّد إ أ آ ة ى: وين صرت؟ إلك ساعة بتقول جاي عالطريق", 120, muted = true),
+            c(4, "بنك الساحل", "إيداع 450 شيكل، الرصيد 2310", cat = Category.BANK, addr = "Bank", muted = true),
+            c(5, "ص", "تمام", mine = true),
+            c(6, "0567555021", "https://example.ps/محل Al-Nour 24 · طلب #1045-B", addr = "0567555021", pinned = true),
+            c(7, "شركة الاتصالات", "جدّد حزمتك اليوم واحصل على 5 جيجا إضافية", 1, Category.OFFERS, "Jawwal"),
+        ).forEach { ConversationRow(it, AppSettings(), selected = false, onClick = {}, onLongClick = {}, onCopyCode = {}) }
+    }
+
+    @Composable
+    private fun Chat() {
+        val t = 1_766_000_000_000
+        fun m(id: Long, body: String, mine: Boolean, at: Long, delivered: Boolean = false, box: Int = if (mine) MsgBox.SENT else MsgBox.INBOX) = MessageEntity(
+            id = id, threadId = 1, address = "0599555214", body = body, date = at, box = box,
+            deliveryStatus = if (delivered) dev.saged.barq.data.db.DeliveryStatus.DELIVERED else dev.saged.barq.data.db.DeliveryStatus.NONE,
+        )
+        val all = listOf(
+            m(1, "بدي طلبية الطحين، قديش الشوال؟", true, t, true), m(2, "الشوال بـ95، بوصلك بكرة إذا فتح الطريق", false, t + 400_000),
+            m(3, "تمام، احجزلي اثنين", true, t + 900_000, box = MsgBox.FAILED),
+            m(4, "وصلت الطلبية", false, t + 5_000_000), m(5, "إذا ما لقيتني احكي مع أخوي 0599555780", false, t + 5_010_000), m(6, "رمزك 482913", false, t + 5_020_000).copy(otp = "482913"),
+        )
+        dev.saged.barq.ui.thread.DayHeader("الجمعة")
+        all.forEachIndexed { i, x ->
+            if (x.id == 4L) dev.saged.barq.ui.thread.NewMessagesDivider(3)
+            MessageBubble(x, AppSettings(), false, {}, {}, {}, joinsOlder = i > 3, joinsNewer = i in 3..4)
+        }
+        dev.saged.barq.ui.thread.Composer("", dev.saged.barq.ui.thread.SmsCount(0, 0), true, listOf("السلام عليكم", "بحكي معك بعدين"), emptyList(), -1, {}, {}, listOf("جاي الآن", "بعد ساعة"), onPickSim = {}, onSchedule = {}, onSend = {})
+    }
+
+    @Composable
+    private fun Sections() = Column(Modifier.padding(16.dp)) {
+        dev.saged.barq.ui.settings.SettingsSearchField("") {}
+        SettingsGroup("") {
+            dev.saged.barq.ui.settings.SettingsSection.entries.forEachIndexed { i, it ->
+                if (i > 0) dev.saged.barq.ui.settings.RowDivider()
+                ClickRow(it.icon(), stringResource(it.title), "الرد التلقائي: متوقف · مجموعات الإرسال") {}
+            }
+        }
+    }
+
+    @Test fun fullInbox() = shoot("n-inbox") { FullInbox() }
+    @Test fun fullInboxDark() = shoot("n-inbox-dark", dark = true) { FullInbox() }
+    @Test fun chat() = shoot("n-chat") { Chat() }
+    @Test fun chatDark() = shoot("n-chat-dark", dark = true) { Chat() }
+    @Test fun sections() = shoot("n-sections") { Sections() }
+    @Test fun sectionsDark() = shoot("n-sections-dark", dark = true) { Sections() }
+    @Test fun sectionsLarge() = shoot("n-sections-200", 2f) { Sections() }
+    @Test @Config(qualifiers = "ar-ldrtl-w320dp-h1100dp-xhdpi") fun inboxSmallLarge() = shoot("n-inbox-320-200", 2f) { FullInbox() }
     @Test fun inbox() = shoot("inbox") { Rows(); Nav(); EmptyScene(BIcons.Sms, stringResource(R.string.empty_inbox), stringResource(R.string.empty_inbox_text)) }
     @Test fun inboxLarge() = shoot("inbox-200", 2f) { Rows(); Nav() }
     @Test fun loading() = shoot("loading") { ListSkeleton(4); ThreadSkeleton() }

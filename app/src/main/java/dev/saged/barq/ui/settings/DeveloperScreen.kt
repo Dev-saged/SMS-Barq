@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqShape
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -129,7 +130,7 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(BarqShape.L))
                     .background(scheme.surfaceContainer)
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -210,11 +211,6 @@ fun DeveloperScreen(onBack: () -> Unit, open: (String) -> Unit, vm: DeveloperVie
                 ClickRow(BIcons.Tune, stringResource(R.string.send_limit_title), stringResource(R.string.send_limit_sub)) {
                     open(Routes.SEND_LIMIT)
                 }
-                RowDivider()
-                ClickRow(
-                    BIcons.Robot, stringResource(R.string.auto_reply_title),
-                    stringResource(if (s.autoReplyEnabled) R.string.on else R.string.off),
-                ) { open(Routes.AUTO_REPLY) }
             }
         }
 
@@ -271,7 +267,7 @@ private fun GatewayStatus(st: GatewayServer.Status, url: String, onCopy: () -> U
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(BarqShape.S))
                 .background(scheme.surfaceContainerHighest)
                 .padding(start = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

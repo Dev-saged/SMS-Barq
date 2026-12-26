@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.theme.BarqBrand
 import android.content.Intent
 import android.net.Uri
@@ -74,7 +75,7 @@ fun AboutCard(modifier: Modifier = Modifier) {
             Modifier
                 .width(40.dp)
                 .height(3.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .clip(RoundedCornerShape(BarqShape.XXS))
                 .background(scheme.outlineVariant)
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -101,7 +102,7 @@ fun AboutCard(modifier: Modifier = Modifier) {
         ) {
             Image(
                 painterResource(R.drawable.ic_flag_ps), null,
-                modifier = Modifier.width(18.dp).height(12.dp).clip(RoundedCornerShape(2.dp)),
+                modifier = Modifier.width(18.dp).height(12.dp).clip(RoundedCornerShape(BarqShape.XXS)),
             )
             Text(
                 stringResource(R.string.made_in_gaza),

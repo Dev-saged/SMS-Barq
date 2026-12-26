@@ -21,6 +21,15 @@ class ThreadPositionsTest {
         assertNull(positions.get(8))
     }
 
+    @Test fun theOldestPlaceLeavesFirst() {
+        repeat(400) { positions.put(it.toLong(), SavedPosition(1, 0, 1), now = 1_000L + it) }
+        positions.put(0, SavedPosition(1, 0, 1), now = 9_000)
+        positions.put(900, SavedPosition(1, 0, 1), now = 9_001)
+        assertNull(positions.get(1))
+        assertEquals(SavedPosition(1, 0, 1), positions.get(0))
+        assertEquals(SavedPosition(1, 0, 1), positions.get(900))
+    }
+
     @Test fun neverGrowsWithoutLimit() {
         repeat(450) { positions.put(it.toLong(), SavedPosition(it.toLong(), 0, 1)) }
         val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("thread_positions", 0)

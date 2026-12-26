@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.theme.BarqShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -122,7 +123,7 @@ fun ContactRow(entry: ContactEntry, selected: Boolean?, onClick: (ContactEntry) 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(BarqShape.M))
             .background(if (selected == true) scheme.secondaryContainer else scheme.background)
             .clickable { onClick(entry) }
             .padding(horizontal = 12.dp, vertical = 9.dp),

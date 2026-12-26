@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberHaptics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -104,7 +105,7 @@ fun AlphabetBar(
                 .fillMaxHeight()
                 .fillMaxWidth()
                 .padding(vertical = 6.dp)
-                .clip(RoundedCornerShape(13.dp))
+                .clip(RoundedCornerShape(BarqShape.S))
                 .background(scheme.surfaceContainerHigh.copy(alpha = 0.92f * barAlpha))
                 .onSizeChanged { barHeight = it.height.coerceAtLeast(1) }
                 .pointerInput(count) {

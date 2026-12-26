@@ -669,4 +669,7 @@
     <string name="search_messages_latest">短信（最新 %1$d 条）</string>
     <string name="confirm_block_selected">屏蔽所选并将其会话移到回收站？</string>
     <string name="confirm_block_selected_forever">屏蔽所选并永久删除其会话？此操作无法撤销。</string>
+    <string name="new_messages">新短信</string>
+    <string name="wn_look_t">全新简洁外观</string>
+    <string name="wn_look_d">搜索始终在顶部；收藏、归档、回收站和设置在三点菜单中。想要底部栏？可在“设置 → 外观”中开启。</string>
 </resources>

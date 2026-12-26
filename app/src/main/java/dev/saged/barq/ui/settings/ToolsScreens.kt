@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.pressScale
 import dev.saged.barq.ui.motion.entrance
@@ -146,8 +147,8 @@ internal fun ListCard(title: String, subtitle: String? = null, onClick: (() -> U
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .then(if (onClick != null) Modifier.pressScale(press) else Modifier)
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clip(RoundedCornerShape(BarqShape.M))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .then(if (onClick != null) Modifier.clickable(press, LocalIndication.current, onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -179,7 +180,7 @@ internal fun AddFab(label: String, onClick: () -> Unit) {
         onClick = onClick,
         icon = { Icon(BIcons.Plus, null) },
         text = { Text(label) },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(BarqShape.M),
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
     )
@@ -396,7 +397,7 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                     .fillMaxWidth()
                     .padding(top = 8.dp)
                     .pressScale(switchPress)
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(BarqShape.XL))
                     .background(switchBg)
                     .toggleable(s.autoReplyEnabled, switchPress, LocalIndication.current, role = Role.Switch) { v -> vm.update { setAutoReplyEnabled(v) } }
                     .padding(horizontal = 20.dp, vertical = 18.dp),

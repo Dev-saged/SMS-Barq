@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.theme.BarqShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,8 +24,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.saged.barq.R
 import dev.saged.barq.ui.motion.shimmer
-import dev.saged.barq.ui.theme.islandColor
-import dev.saged.barq.ui.theme.islandShape
 
 @Composable
 private fun Modifier.bone(): Modifier =
@@ -43,15 +42,12 @@ fun ListSkeleton(rows: Int, modifier: Modifier = Modifier) {
         repeat(rows) { i ->
             Row(
                 modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .clip(islandShape(i, rows))
-                    .background(islandColor())
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Box(Modifier.size(52.dp).clip(CircleShape).bone())
+                Box(Modifier.size(48.dp).clip(CircleShape).bone())
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Line(NAME[i % NAME.size], 14.dp)
                     Line(SNIPPET[i % SNIPPET.size], 11.dp)
@@ -74,7 +70,7 @@ fun ThreadSkeleton(modifier: Modifier = Modifier) {
                 Modifier
                     .align(if (mine) Alignment.End else Alignment.Start)
                     .size(width.dp, height.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(BarqShape.L))
                     .bone(),
             )
         }

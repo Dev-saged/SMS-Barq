@@ -549,7 +549,7 @@ class GatewayServer @Inject constructor(
 
     companion object {
         private val SEND_PATHS = setOf("/send", "/api/send")
-        private val FONTS = mapOf("/f/r.ttf" to R.font.readex_regular, "/f/s.ttf" to R.font.readex_semibold, "/f/b.ttf" to R.font.readex_bold)
+        private val FONTS = mapOf("/f/r.ttf" to R.font.plex_regular, "/f/s.ttf" to R.font.plex_semibold, "/f/b.ttf" to R.font.plex_bold)
         private const val FAVICON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'><rect width='108' height='108' rx='24' fill='#2F3BA8'/>" +
             "<path d='M54 27C70.6 27 84 38.4 84 52.5C84 66.6 70.6 78 54 78C50.7 78 47.5 77.5 44.6 76.7L33.6 82.6C32.2 83.4 30.6 82.1 31.1 80.6L34.3 70.6C28.2 66 24 59.6 24 52.5C24 38.4 37.4 27 54 27Z' fill='#fff'/>" +
             "<path d='M58.5 35L42.5 55.5H52.5L49 70L65.5 49H55.5Z' fill='#2F3BA8'/></svg>"
