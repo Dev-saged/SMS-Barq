@@ -119,6 +119,35 @@ jobs:
           path: dist/Barq-v*.apk
           if-no-files-found: error
 
+      # Robolectric's Android runtime: Maven Central sometimes refuses the runner, so it is cached and has a mirror.
+      - name: Cache test runtime
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-14-10818077-i7
+
+      - name: Fetch test runtime
+        if: steps.check.outputs.ready == 'true'
+        env:
+          VER: 14-robolectric-10818077-i7
+          JAR_SHA: 7cdc0b1306e7865f1acd25a363073149654caee5b8e278c5ae37ff4724185724eff39f0b0111800b521e640bb28698d9d2e655134a801569a0f07470e7b5f455
+          POM_SHA: fb97a3028bb1eb4c4b3d1ab9c23c8b6b245842139f76194afc16afe002a212c2f93baff400a83cb6f35e525d0753e5b13aeda172fbdf0f628b25d21aa4a065d6
+        run: |
+          DIR="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$VER"
+          mkdir -p "$DIR" && cd "$DIR"
+          fetch() {
+            local f="android-all-instrumented-$VER.$1"
+            echo "$2  $f" | sha512sum -c --status 2>/dev/null && return 0
+            for base in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+              curl -fsSL --retry 3 --retry-delay 5 -o "$f" "$base/org/robolectric/android-all-instrumented/$VER/$f" || { echo "refused: $base"; continue; }
+              echo "$2  $f" | sha512sum -c --status && { printf '%s' "$2" > "$f.sha512"; echo "ok: $base"; return 0; }
+              rm -f "$f"
+            done
+            return 1
+          }
+          fetch pom "$POM_SHA" && fetch jar "$JAR_SHA"
+
       # Nothing reaches users unless every test passes. One retry covers a dropped download.
       - name: Unit tests
         if: steps.check.outputs.ready == 'true'
