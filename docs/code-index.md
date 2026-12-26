@@ -4,11 +4,12 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 228 ملفاً · 38032 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: InboxScreen.kt 1524 · 7.json 865 · strings.xml 832 · ThreadScreen.kt 815 · 6.json 809 · GroupsScreens.kt 765 · PROJECT_CONTEXT.md 707 · strings.xml 697
+> 231 ملفاً · 38664 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: InboxScreen.kt 1517 · 7.json 865 · strings.xml 835 · ThreadScreen.kt 821 · 6.json 809 · GroupsScreens.kt 766 · PROJECT_CONTEXT.md 707 · strings.xml 700
 
 ### ./
 - CLAUDE.md (68)
+- DESIGN.md (18)
 - NOTICE.md (35)
 - README.md (132)
 - build.gradle.kts (8)
@@ -16,6 +17,7 @@
 ### .github/workflows/
 - build.yml (225)
 - repomap.yml (41)
+- screens.yml (110)
 - unpack-zip.yml (79)
 ### app/
 - build.gradle.kts (156)
@@ -39,7 +41,7 @@
 - ProviderWatcher.kt (68): ProviderWatcher
 - ReactionRepository.kt (64): ReactionRepository
 - SyncManager.kt (198): SyncManager
-- ThreadPositions.kt (39): SavedPosition, ThreadPositions
+- ThreadPositions.kt (44): SavedPosition, ThreadPositions
 ### app/src/main/java/dev/saged/barq/data/backup/
 - BackupManager.kt (419): BackupMessage, BackupConversation, BackupRule, BackupSettings, BackupGroupMember, BackupGroup, BackupFile +4
 - SettingsSnapshot.kt (74): SettingsSnapshot
@@ -111,39 +113,39 @@
 - GatewayServer.kt (636): GatewayServer
 - GatewayService.kt (239): GatewayService
 ### app/src/main/java/dev/saged/barq/ui/
-- BarqNavHost.kt (322): Routes, BarqNavHost
+- BarqNavHost.kt (335): Routes, BarqNavHost
 - MainViewModel.kt (120): MainViewModel
 ### app/src/main/java/dev/saged/barq/ui/batch/
-- BatchScreen.kt (256): BatchFilter, BatchViewModel, BatchScreen
+- BatchScreen.kt (257): BatchFilter, BatchViewModel, BatchScreen
 ### app/src/main/java/dev/saged/barq/ui/components/
-- AlphabetBar.kt (190): AlphabetBar
+- AlphabetBar.kt (191): AlphabetBar
 - Common.kt (230): Category.icon, Category.label, rememberContactPhoto, contactsVersion, rememberWithNames, rememberContactName, Avatar +2
-- ContactList.kt (169): ContactList, ContactRow
-- ConversationRow.kt (250): ConversationRow, CategoryTag, UnreadBadge
+- ContactList.kt (170): ContactList, ContactRow
+- ConversationRow.kt (286): ConversationRow, CategoryTag, UnreadBadge
 - DefaultSmsRequest.kt (27): rememberDefaultSmsRequest
-- EmptyScene.kt (103): EmptyScene
+- EmptyScene.kt (104): EmptyScene
 - FluentEmoji.kt (4)
 - PillNav.kt (119): PillNavItem, PillNav
 - PluralText.kt (14): pluralText
 - ReactionEmoji.kt (56): ReactionEmoji, Emoji
 - SharedAvatar.kt (30): Modifier.sharedAvatar, Modifier.sharedName
-- SimSwitch.kt (111): SimSwitch
-- Skeletons.kt (89): ListSkeleton, ThreadSkeleton
+- SimSwitch.kt (112): SimSwitch
+- Skeletons.kt (85): ListSkeleton, ThreadSkeleton
 ### app/src/main/java/dev/saged/barq/ui/compose/
-- ComposeScreen.kt (680): Recipient, ComposeViewModel, ComposeScreen
+- ComposeScreen.kt (681): Recipient, ComposeViewModel, ComposeScreen
 ### app/src/main/java/dev/saged/barq/ui/contact/
-- ContactScreen.kt (283): ContactUi, ContactViewModel, ContactScreen
+- ContactScreen.kt (284): ContactUi, ContactViewModel, ContactScreen
 ### app/src/main/java/dev/saged/barq/ui/failed/
 - FailedScreen.kt (327): FailedViewModel, FailedScreen
 ### app/src/main/java/dev/saged/barq/ui/icons/
 - BIcons.kt (573): BIcons
 ### app/src/main/java/dev/saged/barq/ui/inbox/
-- FolderScreen.kt (307): FolderViewModel, FolderScreen, ConfirmDialog
-- InboxScreen.kt (1524): InboxScreen, SearchQuickBar, InfoCard, SwipeableRow
-- InboxViewModel.kt (279): BulkUi, ExternalUi, InboxViewModel
+- FolderScreen.kt (303): FolderViewModel, FolderScreen, ConfirmDialog
+- InboxScreen.kt (1517): InboxScreen, SearchField, SearchQuickBar, FilterChips, InfoCard, SwipeableRow
+- InboxViewModel.kt (285): BulkUi, ExternalUi, InboxViewModel
 ### app/src/main/java/dev/saged/barq/ui/lock/
 - AppLock.kt (114): AppLock
-- LockScreen.kt (115): LockScreen
+- LockScreen.kt (116): LockScreen
 ### app/src/main/java/dev/saged/barq/ui/motion/
 - AnimatedNumber.kt (61): AnimatedNumber, rememberCountUp
 - DelayedLoading.kt (38): SkeletonTiming, rememberSkeletonVisible
@@ -156,32 +158,32 @@
 - Skeleton.kt (43): Modifier.shimmer
 - Staggered.kt (27): Modifier.staggeredEntrance
 ### app/src/main/java/dev/saged/barq/ui/onboarding/
-- OnboardingScreen.kt (165): OnboardingScreen
+- OnboardingScreen.kt (166): OnboardingScreen
 ### app/src/main/java/dev/saged/barq/ui/settings/
-- AboutCard.kt (153): AboutCard
-- CrashAndStatsScreens.kt (401): CrashLogScreen, DayBar, SimParts, Stats, StatsViewModel, StatsScreen
-- DeveloperScreen.kt (319): DeveloperViewModel, DeveloperScreen
-- GroupsScreens.kt (765): GroupsViewModel, GroupsScreen, GroupScreen, GroupPickerScreen
-- HealthScreens.kt (430): HealthViewModel, HealthScreen, SendLimitScreen, CommandBox
-- LanguageDialog.kt (86): LanguageDialog
-- SettingsComponents.kt (283): SettingsScaffold, SettingsNoMatch, SettingsSearchField, SettingsGroup, SwitchRow, ClickRow, RowDivider +1
-- SettingsScreen.kt (501): SettingsViewModel, SettingsScreen
-- ToolsScreens.kt (602): ToolsViewModel, ListCard, RemoveButton, EmptyHint, AddFab, TextInputDialog, BlockedScreen +3
+- AboutCard.kt (154): AboutCard
+- CrashAndStatsScreens.kt (402): CrashLogScreen, DayBar, SimParts, Stats, StatsViewModel, StatsScreen
+- DeveloperScreen.kt (315): DeveloperViewModel, DeveloperScreen
+- GroupsScreens.kt (766): GroupsViewModel, GroupsScreen, GroupScreen, GroupPickerScreen
+- HealthScreens.kt (431): HealthViewModel, HealthScreen, SendLimitScreen, CommandBox
+- LanguageDialog.kt (87): LanguageDialog
+- SettingsComponents.kt (302): SettingsScaffold, SettingsNoMatch, SettingsSearchField, SettingsGroup, SwitchRow, ClickRow, RowDivider +1
+- SettingsScreen.kt (564): SettingsViewModel, SettingsSection, SettingsScreen
+- ToolsScreens.kt (603): ToolsViewModel, ListCard, RemoveButton, EmptyHint, AddFab, TextInputDialog, BlockedScreen +3
 ### app/src/main/java/dev/saged/barq/ui/starred/
-- StarredScreen.kt (150): StarredViewModel, StarredScreen
+- StarredScreen.kt (151): StarredViewModel, StarredScreen
 ### app/src/main/java/dev/saged/barq/ui/theme/
-- Theme.kt (203): CategoryColors, BarqExtraColors, BarqBrand, BarqShape, islandColor, islandShape, BarqTheme
+- Theme.kt (206): CategoryColors, BarqExtraColors, BarqBrand, BarqShape, islandColor, islandShape, BarqTheme
 ### app/src/main/java/dev/saged/barq/ui/thread/
-- Dialogs.kt (164): ScheduleDialog, CategoryDialog
-- MessageBubble.kt (526): MessageBubble, DayHeader, MessageEntity.joins
-- PhoneSheet.kt (236): PhoneSheet, PhoneSheetContent, LinkSheet, LinkSheetContent
+- Dialogs.kt (165): ScheduleDialog, CategoryDialog
+- MessageBubble.kt (546): MessageBubble, NewMessagesDivider, DayHeader, MessageEntity.joins
+- PhoneSheet.kt (237): PhoneSheet, PhoneSheetContent, LinkSheet, LinkSheetContent
 - SettleOn.kt (49): LazyListState.settleOn, LazyListState.restoreTo
-- ThreadScreen.kt (815): ThreadScreen, ToNewestButton, Composer
-- ThreadViewModel.kt (374): SmsCount, ThreadViewModel
+- ThreadScreen.kt (821): ThreadScreen, ToNewestButton, Composer
+- ThreadViewModel.kt (393): SmsCount, ThreadViewModel
 ### app/src/main/java/dev/saged/barq/ui/update/
-- UpdateUi.kt (228): UpdateLayer
+- UpdateUi.kt (229): UpdateLayer
 ### app/src/main/java/dev/saged/barq/ui/whatsnew/
-- WhatsNew.kt (170): WhatsNewHost, WhatsNewSheet
+- WhatsNew.kt (172): WhatsNewHost, WhatsNewSheet
 ### app/src/main/java/dev/saged/barq/util/
 - CrashLog.kt (103): CrashLog
 - LocaleHelper.kt (68): LocaleHelper
@@ -224,37 +226,37 @@
 ### app/src/main/res/values/
 - bools.xml (7)
 - colors.xml (9)
-- strings.xml (832)
+- strings.xml (835)
 - themes.xml (11)
 ### app/src/main/res/values-bn/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/values-en/
 - bools.xml (6)
-- strings.xml (697)
+- strings.xml (700)
 ### app/src/main/res/values-es/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/values-fr/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/values-hi/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/values-night/
 - themes.xml (11)
 ### app/src/main/res/values-pt/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/values-ru/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/values-ur/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/values-zh/
 - bools.xml (6)
-- strings.xml (673)
+- strings.xml (676)
 ### app/src/main/res/xml/
 - backup_rules.xml (6)
 - data_extraction_rules.xml (15)
@@ -264,7 +266,7 @@
 ### app/src/test/java/dev/saged/barq/
 - LocalizationTest.kt (68): LocalizationTest
 ### app/src/test/java/dev/saged/barq/data/
-- ThreadPositionsTest.kt (30): ThreadPositionsTest
+- ThreadPositionsTest.kt (39): ThreadPositionsTest
 ### app/src/test/java/dev/saged/barq/data/backup/
 - SmsXmlTest.kt (74): SmsXmlTest
 ### app/src/test/java/dev/saged/barq/data/db/
@@ -288,17 +290,18 @@
 ### app/src/test/java/dev/saged/barq/ui/
 - AnimatorScaleTest.kt (60): AnimatorScaleTest
 - MotionLogicTest.kt (32): MotionLogicTest
-- ScreenStatesSnapshotTest.kt (160): ScreenStatesSnapshotTest
+- ScreenStatesSnapshotTest.kt (220): ScreenStatesSnapshotTest
 - SettleOnTest.kt (81): SettleOnTest
 ### docs/
 - PHASE3_PLAN.md (183)
 - PROJECT_CONTEXT.md (707)
 - PUBLISHING.md (91)
 - phase7-backlog.md (20)
-- repo-map.md (97)
+- repo-map.md (102)
 ### tools/
 - check-updates.py (30): key
 - readme-assets.py (282): font_face, Svg, icon, list_icons, feature, chip, hero +6
 - repomap.py (151): files, symbols, build, main
+- screens.py (208): run, shell, nodes, bounds, tabs, emulator, slug +2
 - ui_audit.py (256): waived, code_files, chunks, call_rx, movers, indeterminate, missing_desc +5
 <!-- repomap:auto:end -->
