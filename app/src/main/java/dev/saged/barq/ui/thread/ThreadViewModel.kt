@@ -166,6 +166,15 @@ class ThreadViewModel @Inject constructor(
     val text = MutableStateFlow("")
     val count = MutableStateFlow(SmsCount(0, 0))
 
+    /** The first message not read when the conversation was opened, and how many there were. */
+    val newFrom = MutableStateFlow<Pair<Long, Int>?>(null)
+    private val newFromReady = viewModelScope.launch { findNew() }
+
+    private suspend fun findNew() {
+        val unread = runCatching { messageDao.unread(threadId) }.getOrDefault(emptyList()).filter { it.reactionTo == 0L }
+        if (unread.isNotEmpty()) newFrom.value = unread.first().id to unread.size
+    }
+
     init {
         viewModelScope.launch {
             val conv = conversationDao.get(threadId)
@@ -199,8 +208,18 @@ class ThreadViewModel @Inject constructor(
         viewModelScope.launch { refreshSimsNow() }
     }
 
+    /** Back on screen: what arrived meanwhile becomes the new part, then it is read. */
+    fun onShown() {
+        viewModelScope.launch {
+            newFromReady.join()
+            findNew()
+            markRead()
+        }
+    }
+
     fun markRead() {
         viewModelScope.launch {
+            newFromReady.join() // قبل أن تُعلَّم مقروءة
             conversations.markRead(listOf(threadId))
             notifier.cancel(threadId)
         }

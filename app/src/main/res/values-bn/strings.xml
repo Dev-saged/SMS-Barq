@@ -669,4 +669,7 @@
     <string name="search_messages_latest">মেসেজ (সর্বশেষ %1$d)</string>
     <string name="confirm_block_selected">নির্বাচিতদের ব্লক করে কথোপকথন বিনে সরাবেন?</string>
     <string name="confirm_block_selected_forever">নির্বাচিতদের ব্লক করে কথোপকথন চিরতরে মুছবেন? এটি ফেরানো যাবে না।</string>
+    <string name="new_messages">নতুন মেসেজ</string>
+    <string name="wn_look_t">নতুন শান্ত চেহারা</string>
+    <string name="wn_look_d">সার্চ সবসময় উপরে; তারকাচিহ্নিত, আর্কাইভ, বিন ও সেটিংস তিন-বিন্দু মেনুতে। নিচের বার চান? সেটিংস → চেহারা থেকে চালু করুন।</string>
 </resources>

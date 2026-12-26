@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberHaptics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.animateColorAsState
@@ -55,7 +56,7 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
         modifier = modifier
             .fillMaxWidth()
             .height(44.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(scheme.surfaceContainer)
             .padding(4.dp),
     ) {
@@ -70,8 +71,8 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
                 .offset { IntOffset(offset.roundToPx(), 0) }
                 .width(half)
                 .fillMaxHeight()
-                .shadow(4.dp, RoundedCornerShape(18.dp))
-                .clip(RoundedCornerShape(18.dp))
+                .shadow(4.dp, RoundedCornerShape(BarqShape.M))
+                .clip(RoundedCornerShape(BarqShape.M))
                 .background(scheme.primary),
         )
         Row(Modifier.fillMaxWidth().fillMaxHeight()) {
@@ -82,7 +83,7 @@ fun SimSwitch(sims: List<SimInfo>, subId: Int, onPick: (Int) -> Unit, modifier: 
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(BarqShape.M))
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                             if (!on) {
                                 haptic.tick()

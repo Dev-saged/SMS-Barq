@@ -828,4 +828,7 @@
     <string name="search_messages_latest">الرسائل (أحدث %1$d)</string>
     <string name="confirm_block_selected">حظر المحدّد ونقل محادثاته إلى السلة؟</string>
     <string name="confirm_block_selected_forever">حظر المحدّد وحذف محادثاته نهائياً؟ لا يمكن التراجع.</string>
+    <string name="new_messages">رسائل جديدة</string>
+    <string name="wn_look_t">شكل جديد أهدى</string>
+    <string name="wn_look_d">البحث صار فوق دايماً، والمفضلة والأرشيف والسلة والإعدادات في قائمة النقاط الثلاث. بدك الشريط السفلي؟ رجّعه من الإعدادات ← المظهر.</string>
 </resources>

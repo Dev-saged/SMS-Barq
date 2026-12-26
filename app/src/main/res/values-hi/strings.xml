@@ -669,4 +669,7 @@
     <string name="search_messages_latest">संदेश (नवीनतम %1$d)</string>
     <string name="confirm_block_selected">चुने हुए को ब्लॉक करके बातचीत बिन में भेजें?</string>
     <string name="confirm_block_selected_forever">चुने हुए को ब्लॉक करके बातचीत हमेशा के लिए मिटाएँ? इसे वापस नहीं लाया जा सकता।</string>
+    <string name="new_messages">नए संदेश</string>
+    <string name="wn_look_t">नया, शांत रूप</string>
+    <string name="wn_look_d">खोज हमेशा ऊपर है; तारांकित, संग्रह, बिन और सेटिंग तीन-बिंदु मेनू में हैं। नीचे की पट्टी चाहिए? सेटिंग → दिखावट में चालू करें।</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqShape
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -124,8 +125,8 @@ fun CrashLogScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(scheme.surfaceContainerLow)
+                    .clip(RoundedCornerShape(BarqShape.M))
+                    .background(scheme.surfaceContainer)
                     .clickable { open = if (expanded) null else e.file }
                     .animateContentSize()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -322,7 +323,7 @@ private fun StatTile(title: String, value: Pair<Int, Int>, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(scheme.primaryContainer)
             .padding(horizontal = 12.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),

@@ -12,13 +12,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
-import dev.saged.barq.ui.theme.islandShape
-import dev.saged.barq.ui.theme.islandColor
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -149,12 +147,12 @@ fun FolderScreen(
     val skeleton = rememberSkeletonVisible(!firstRead && pagingItems.itemCount == 0)
     val entrance = rememberEntrance()
 
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            LargeTopAppBar(
+            TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = {
                         if (picked == 0) onBack() else vm.clearSelection()
@@ -184,7 +182,7 @@ fun FolderScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.largeTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.background,
                 ),
@@ -215,14 +213,13 @@ fun FolderScreen(
                 item(key = "messages-title") { BinSectionTitle(stringResource(R.string.bin_messages)) }
                 items(count = binMessages.size, key = { "m" + binMessages[it].message.id }) { i ->
                     val t = binMessages[i]
-                    Box(Modifier.animateItem().entrance().padding(horizontal = 12.dp).clip(islandShape(i, binMessages.size))) {
+                    Box(Modifier.animateItem().entrance()) {
                         ConversationRow(
                             conversation = t.asRow(),
                             settings = settings,
                             selected = t.message.id in messageSelection,
                             onClick = { vm.toggleMessage(t.message.id) },
                             onLongClick = { vm.toggleMessage(t.message.id) },
-                            container = islandColor(),
                             divider = i < binMessages.size - 1,
                         )
                     }
@@ -233,14 +230,13 @@ fun FolderScreen(
             }
             items(count = pagingItems.itemCount, key = pagingItems.itemKey { it.threadId }) { i ->
                 val c = pagingItems[i] ?: return@items
-                Box(Modifier.entrance().padding(horizontal = 12.dp).clip(islandShape(i, pagingItems.itemCount))) {
+                Box(Modifier.entrance()) {
                     ConversationRow(
                         conversation = c,
                         settings = settings,
                         selected = c.threadId in selection,
                         onClick = { if (picked > 0 || bin) vm.toggle(c.threadId) else openThread(c.threadId) },
                         onLongClick = { vm.toggle(c.threadId) },
-                        container = islandColor(),
                         divider = i < pagingItems.itemCount - 1,
                     )
                 }

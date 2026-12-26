@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.starred
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberEntrance
 import dev.saged.barq.ui.motion.pressable
@@ -12,7 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import dev.saged.barq.ui.theme.islandColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,15 +78,15 @@ fun StarredScreen(onBack: () -> Unit, openAt: (Long, Long) -> Unit, vm: StarredV
     val list by vm.starred.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = scheme.background,
         topBar = {
-            LargeTopAppBar(
+            TopAppBar(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) } },
                 title = { Text(stringResource(R.string.starred_title)) },
-                colors = TopAppBarDefaults.largeTopAppBarColors(containerColor = scheme.background, scrolledContainerColor = scheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background, scrolledContainerColor = scheme.background),
                 scrollBehavior = scroll,
             )
         },
@@ -123,7 +124,7 @@ private fun StarredRow(s: StarredMessage, settings: AppSettings, modifier: Modif
         modifier = modifier
             .entrance()
             .fillMaxWidth()
-            .pressable(RoundedCornerShape(24.dp), onClick = onOpen)
+            .pressable(RoundedCornerShape(BarqShape.L), onClick = onOpen)
             .background(islandColor())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),

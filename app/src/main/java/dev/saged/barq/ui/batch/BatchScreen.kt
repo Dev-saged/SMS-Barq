@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.batch
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberHaptics
 import dev.saged.barq.ui.motion.rememberEntrance
@@ -167,7 +168,7 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
                                 AnimatedNumber(counts[f] ?: 0)
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(BarqShape.S),
                     )
                 }
             }

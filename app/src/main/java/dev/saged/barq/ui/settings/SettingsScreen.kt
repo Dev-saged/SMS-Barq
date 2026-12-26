@@ -136,6 +136,25 @@ class SettingsViewModel @Inject constructor(
     fun backupFileName() = backup.backupFileName()
 }
 
+/** The pages Settings is divided into, in the order they are shown. */
+enum class SettingsSection(val title: Int) {
+    LOOK(R.string.group_appearance),
+    MESSAGES(R.string.group_messages),
+    TOOLS(R.string.group_tools),
+    SECURITY(R.string.group_protection),
+    BACKUP(R.string.group_backup),
+    ABOUT(R.string.group_about);
+
+    fun icon() = when (this) {
+        LOOK -> BIcons.Palette
+        MESSAGES -> BIcons.Messages
+        TOOLS -> BIcons.Bolt
+        SECURITY -> BIcons.Lock
+        BACKUP -> BIcons.CloudUp
+        ABOUT -> BIcons.Info
+    }
+}
+
 private enum class Dialog { LANGUAGE, THEME, FONT, DATE, SIM, SWIPE_START, SWIPE_END, BACKUP, LOCK_METHOD, LOCK_AFTER }
 
 private tailrec fun android.content.Context.findActivity(): androidx.fragment.app.FragmentActivity? = when (this) {
@@ -147,7 +166,13 @@ private tailrec fun android.content.Context.findActivity(): androidx.fragment.ap
 private const val TAP_GAP_MS = 800L
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    open: (String) -> Unit,
+    /** One section's page; null = the front page: the sections, or every matching row while searching. */
+    section: SettingsSection? = null,
+    vm: SettingsViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
     val s by vm.settings.collectAsStateWithLifecycle()
     val pendingSettings by vm.pendingSettings.collectAsStateWithLifecycle()
@@ -224,10 +249,37 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val matches = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     androidx.compose.runtime.CompositionLocalProvider(LocalSettingsQuery provides query, LocalSettingsMatches provides matches) {
-    SettingsScaffold(title = stringResource(R.string.settings), onBack = onBack, bottomPadding = 16.dp) {
-        item(key = "search") { SettingsSearchField(query) { query = it } }
-        item {
-            SettingsGroup(stringResource(R.string.group_appearance)) {
+    fun shows(s: SettingsSection) = if (section == null) query.isNotBlank() else s == section
+    @Composable
+    fun groupTitle(title: Int) = if (section == null || section == SettingsSection.MESSAGES) stringResource(title) else ""
+    SettingsScaffold(title = stringResource(section?.title ?: R.string.settings), onBack = onBack, bottomPadding = 16.dp) {
+        if (section == null) item(key = "search") { SettingsSearchField(query) { query = it } }
+        if (section == null && query.isBlank()) item(key = "sections") {
+            val lines = mapOf(
+                SettingsSection.LOOK to listOf(label(themeLabels, s.themeMode), label(fontLabels, s.fontScale)),
+                SettingsSection.MESSAGES to listOf(stringResource(R.string.delivery_reports), stringResource(R.string.group_gestures)),
+                SettingsSection.TOOLS to listOf(
+                    stringResource(R.string.auto_reply_title) + ": " + stringResource(if (s.autoReplyEnabled) R.string.on else R.string.off),
+                    stringResource(R.string.groups_title),
+                ),
+                SettingsSection.SECURITY to listOf(
+                    stringResource(R.string.lock_setting) + ": " + stringResource(if (s.lockEnabled) R.string.on else R.string.off),
+                    stringResource(R.string.spam_filter),
+                ),
+                SettingsSection.BACKUP to listOf(
+                    stringResource(R.string.last_backup, if (s.lastBackupAt > 0) TimeFormat.full(s.lastBackupAt, s) else stringResource(R.string.never)),
+                ),
+                SettingsSection.ABOUT to listOf(stringResource(R.string.version_value, BuildConfig.VERSION_NAME), stringResource(R.string.check_updates)),
+            )
+            SettingsGroup("") {
+                SettingsSection.entries.forEachIndexed { i, it ->
+                    if (i > 0) RowDivider()
+                    ClickRow(it.icon(), stringResource(it.title), lines.getValue(it).joinToString(" · ")) { open(Routes.settings(it)) }
+                }
+            }
+        }
+        if (shows(SettingsSection.LOOK)) item(key = "group_appearance") {
+            SettingsGroup(groupTitle(R.string.group_appearance)) {
                 val chosenLang = dev.saged.barq.util.LocaleHelper.chosen(context)
                 ClickRow(
                     BIcons.Language, stringResource(R.string.language),
@@ -256,8 +308,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 SwitchRow(BIcons.Clock, stringResource(R.string.use_24h), null, s.use24h) { v -> vm.update { setUse24h(v) } }
             }
         }
-        item {
-            SettingsGroup(stringResource(R.string.group_messages)) {
+        if (shows(SettingsSection.MESSAGES)) item(key = "group_messages") {
+            SettingsGroup(groupTitle(R.string.group_messages)) {
                 SwitchRow(
                     BIcons.CheckDouble, stringResource(R.string.delivery_reports), stringResource(R.string.delivery_reports_sub),
                     s.deliveryReports,
@@ -294,8 +346,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 }
             }
         }
-        item {
-            SettingsGroup(stringResource(R.string.group_protection)) {
+        if (shows(SettingsSection.SECURITY)) item(key = "group_protection") {
+            SettingsGroup(groupTitle(R.string.group_protection)) {
                 // App lock: the phone's own fingerprint / face / screen lock, confirmed before any change.
                 SwitchRow(
                     BIcons.Fingerprint, stringResource(R.string.lock_setting), stringResource(R.string.lock_setting_sub),
@@ -330,8 +382,13 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 ClickRow(BIcons.Category, stringResource(R.string.rules_title), stringResource(R.string.rules_sub)) { open(Routes.RULES) }
             }
         }
-        item {
-            SettingsGroup(stringResource(R.string.group_tools)) {
+        if (shows(SettingsSection.TOOLS)) item(key = "group_tools") {
+            SettingsGroup(groupTitle(R.string.group_tools)) {
+                ClickRow(
+                    BIcons.Robot, stringResource(R.string.auto_reply_title),
+                    stringResource(if (s.autoReplyEnabled) R.string.on else R.string.off),
+                ) { open(Routes.AUTO_REPLY) }
+                RowDivider()
                 ClickRow(BIcons.Bolt, stringResource(R.string.templates_title), stringResource(R.string.templates_sub)) { open(Routes.TEMPLATES) }
                 RowDivider()
                 ClickRow(BIcons.People, stringResource(R.string.groups_title), stringResource(R.string.groups_sub)) {
@@ -343,8 +400,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 }
             }
         }
-        item {
-            SettingsGroup(stringResource(R.string.group_gestures)) {
+        if (shows(SettingsSection.MESSAGES)) item(key = "group_gestures") {
+            SettingsGroup(groupTitle(R.string.group_gestures)) {
                 ClickRow(BIcons.SwipeLeft, stringResource(R.string.swipe_start), label(swipeLabels, s.swipeStart)) { dialog = Dialog.SWIPE_START }
                 RowDivider()
                 ClickRow(BIcons.SwipeRight, stringResource(R.string.swipe_end), label(swipeLabels, s.swipeEnd)) { dialog = Dialog.SWIPE_END }
@@ -355,8 +412,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 ) { v -> vm.update { setRecycleBin(v) } }
             }
         }
-        item {
-            SettingsGroup(stringResource(R.string.group_backup)) {
+        if (shows(SettingsSection.BACKUP)) item(key = "group_backup") {
+            SettingsGroup(groupTitle(R.string.group_backup)) {
                 ClickRow(BIcons.Upload, stringResource(R.string.export_messages), stringResource(R.string.export_sub)) {
                     exportLauncher.launch(vm.backupFileName())
                 }
@@ -383,8 +440,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 }
             }
         }
-        item {
-            SettingsGroup(stringResource(R.string.group_about)) {
+        if (shows(SettingsSection.ABOUT)) item(key = "group_about") {
+            SettingsGroup(groupTitle(R.string.group_about)) {
                 ClickRow(BIcons.ShieldCheck, stringResource(R.string.health_title), stringResource(R.string.health_sub)) {
                     open(Routes.HEALTH)
                 }
@@ -420,9 +477,15 @@ fun SettingsScreen(onBack: () -> Unit, open: (String) -> Unit, vm: SettingsViewM
                 }
             }
         }
+        // اسم القسم نفسه نتيجة بحث أيضاً
+        if (section == null && query.isNotBlank()) item(key = "section_hits") {
+            SettingsGroup("") {
+                SettingsSection.entries.forEach { ClickRow(it.icon(), stringResource(it.title)) { open(Routes.settings(it)) } }
+            }
+        }
         if (query.isNotBlank()) item(key = "no_match") { SettingsNoMatch(query, matches.intValue) }
         // The very last thing in Settings, with nothing under it.
-        if (query.isBlank()) item { AboutCard() }
+        if (query.isBlank() && (section == null || section == SettingsSection.ABOUT)) item { AboutCard() }
     }
     }
 

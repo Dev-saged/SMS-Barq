@@ -669,4 +669,7 @@
     <string name="search_messages_latest">Mensagens (%1$d mais recentes)</string>
     <string name="confirm_block_selected">Bloquear os selecionados e mover as conversas para a lixeira?</string>
     <string name="confirm_block_selected_forever">Bloquear os selecionados e excluir as conversas para sempre? Não é possível desfazer.</string>
+    <string name="new_messages">Mensagens novas</string>
+    <string name="wn_look_t">Um visual novo e mais calmo</string>
+    <string name="wn_look_d">A busca fica sempre no topo; favoritos, arquivo, lixeira e configurações estão no menu de três pontos. Prefere a barra inferior? Ative em Configurações → Aparência.</string>
 </resources>

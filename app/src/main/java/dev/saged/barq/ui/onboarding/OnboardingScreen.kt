@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.onboarding
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberEntrance
 import dev.saged.barq.ui.motion.pressScale
@@ -106,7 +107,7 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
         Image(
             painter = painterResource(R.drawable.logo_mark),
             contentDescription = null,
-            modifier = Modifier.entrance().size(112.dp).clip(RoundedCornerShape(30.dp)),
+            modifier = Modifier.entrance().size(112.dp).clip(RoundedCornerShape(BarqShape.XL)),
         )
         Spacer(Modifier.height(24.dp))
         Text(stringResource(R.string.app_name), modifier = Modifier.entrance(), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
@@ -127,7 +128,7 @@ fun OnboardingScreen(mainViewModel: MainViewModel, onDone: () -> Unit) {
             onClick = { if (step == 0) requestDefault() else permissionLauncher.launch(permissions) },
             interactionSource = press,
             modifier = Modifier.entrance().pressScale(press).fillMaxWidth().heightIn(min = 56.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(BarqShape.XL),
         ) {
             Text(stringResource(if (step == 0) R.string.onboarding_make_default else R.string.onboarding_grant))
         }

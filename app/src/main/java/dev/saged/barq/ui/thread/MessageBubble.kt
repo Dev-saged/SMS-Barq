@@ -1,5 +1,9 @@
 package dev.saged.barq.ui.thread
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.HorizontalDivider
+import dev.saged.barq.ui.components.localDigits
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberHaptics
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -78,14 +82,14 @@ import dev.saged.barq.ui.icons.BIcons
 private val urlRegex = Regex("(?i)\\b((https?://|www\\.)[^\\s]+)")
 
 @Composable
-private fun linkify(text: String, terms: List<String>, onPhone: (PhoneSpan) -> Unit, onLink: (String) -> Unit): AnnotatedString {
-    val linkColor = MaterialTheme.colorScheme.primary
+private fun linkify(text: String, terms: List<String>, linkColor: Color, onPhone: (PhoneSpan) -> Unit, onLink: (String) -> Unit): AnnotatedString {
     val context = LocalContext.current
     val haptic = rememberHaptics()
     val contacts = LocalContacts.current
     val version = contactsVersion()
-    val markColor = MaterialTheme.colorScheme.tertiaryContainer
-    return remember(text, linkColor, version, terms) {
+    val scheme = MaterialTheme.colorScheme
+    val markStyle = SpanStyle(color = scheme.onTertiaryContainer, background = scheme.tertiaryContainer, fontWeight = FontWeight.Bold)
+    return remember(text, linkColor, version, terms, markStyle) {
         val urls = urlRegex.findAll(text).map { m ->
             val raw = m.value.trimEnd('.', ',', ')', '،')
             m.range.first until m.range.first + raw.length
@@ -145,15 +149,14 @@ private fun linkify(text: String, terms: List<String>, onPhone: (PhoneSpan) -> U
                 last = range.last + 1
             }
             if (last < text.length) append(text.substring(last))
-        }.let { built -> if (terms.isEmpty()) built else markTerms(built, terms, markColor) }
+        }.let { built -> if (terms.isEmpty()) built else markTerms(built, terms, markStyle) }
     }
 }
 
 /** Lights the searched words inside the message itself (same folding as the search, so «أ» finds «ا»). */
-private fun markTerms(text: AnnotatedString, terms: List<String>, color: androidx.compose.ui.graphics.Color): AnnotatedString {
+private fun markTerms(text: AnnotatedString, terms: List<String>, style: SpanStyle): AnnotatedString {
     val folded = TextNorm.fold1to1(text.text)
     if (folded.length != text.length) return text
-    val style = SpanStyle(background = color, fontWeight = FontWeight.Bold)
     return buildAnnotatedString {
         append(text)
         terms.filter { it.isNotBlank() }.forEach { t ->
@@ -238,7 +241,7 @@ fun MessageBubble(
                     onClick = { if (failed) onResend() },
                     onLongClick = onLongPress,
                 )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 9.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             message.attachments.forEach { AttachmentView(it) }
@@ -246,7 +249,7 @@ fun MessageBubble(
                 var phone by remember { mutableStateOf<PhoneSpan?>(null) }
                 var link by remember { mutableStateOf<String?>(null) }
                 Text(
-                    text = linkify(message.body, marks, onPhone = { phone = it }, onLink = { link = it }),
+                    text = linkify(message.body, marks, if (incoming) scheme.primary else content, onPhone = { phone = it }, onLink = { link = it }),
                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                     color = content,
                 )
@@ -259,27 +262,28 @@ fun MessageBubble(
                 link?.let { url -> LinkSheet(url) { link = null } }
             }
             if (incoming && message.otp != null) OtpStrip(message.otp)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (message.starred) {
-                    Icon(BIcons.StarFilled, null, Modifier.size(12.dp), tint = if (incoming) scheme.primary else content)
-                }
-                if (message.autoReply) {
-                    Icon(BIcons.Robot, null, Modifier.size(12.dp), tint = content.copy(alpha = 0.75f))
-                }
-                Text(
-                    text = TimeFormat.clock(if (scheduled) message.scheduledAt else message.date, settings),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = content.copy(alpha = 0.75f),
-                )
-                if (!incoming && !scheduled) StatusIcon(message, content.copy(alpha = 0.85f))
-            }
         }
       }
         Reactions(message, incoming)
-        if (!incoming) OutgoingFooter(message, scheduled, settings, onCancelScheduled, onResend)
+        // Messages sent together share one time, under the last of them.
+        val plainSent = message.box == MsgBox.SENT && message.deliveryStatus != DeliveryStatus.FAILED && !message.fromOtherApp
+        val quiet = joinsNewer && (incoming || plainSent)
+        if (!quiet || message.starred || message.autoReply) Row(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (message.starred) Icon(BIcons.StarFilled, null, Modifier.size(12.dp), tint = scheme.primary)
+            if (message.autoReply) Icon(BIcons.Robot, null, Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
+            Text(
+                text = TimeFormat.clock(if (scheduled) message.scheduledAt else message.date, settings),
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+            )
+            if (!incoming && !scheduled) StatusIcon(message, scheme.onSurfaceVariant)
+            if (message.box == MsgBox.SENT && !quiet) OutgoingFooter(message, scheduled, settings, onCancelScheduled, onResend)
+        }
+        if (!incoming && message.box != MsgBox.SENT) OutgoingFooter(message, scheduled, settings, onCancelScheduled, onResend)
     }
 }
 
@@ -367,7 +371,7 @@ private fun OutgoingFooter(
                 fontWeight = FontWeight.Bold,
                 color = scheme.onSurface,
                 textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onCancel).padding(2.dp),
+                modifier = Modifier.clip(RoundedCornerShape(BarqShape.XS)).clickable(onClick = onCancel).padding(2.dp),
             )
         }
     }
@@ -381,7 +385,7 @@ private fun OtpStrip(code: String) {
     Row(
         modifier = Modifier
             .padding(top = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(BarqShape.S))
             .background(scheme.primaryContainer)
             .clickable {
                 NotificationActionReceiver.copyToClipboard(context, code)
@@ -439,16 +443,16 @@ private fun AttachmentView(attachment: Attachment) {
                 modifier = Modifier
                     .widthIn(max = 260.dp)
                     .heightIn(max = 320.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(BarqShape.S))
                     .clickable(onClick = open),
             )
         } else {
-            Box(Modifier.size(200.dp, 140.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+            Box(Modifier.size(200.dp, 140.dp).clip(RoundedCornerShape(BarqShape.S)).background(MaterialTheme.colorScheme.surfaceVariant))
         }
     } else {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(BarqShape.S))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .clickable(onClick = open)
                 .padding(10.dp),
@@ -469,6 +473,26 @@ private fun decodeSampled(path: String, maxSide: Int): ImageBitmap? = runCatchin
     BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
 }.getOrNull()
 
+/** Where the unread messages start. */
+@Composable
+fun NewMessagesDivider(count: Int) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        HorizontalDivider(Modifier.weight(1f), color = scheme.outlineVariant)
+        Text(
+            stringResource(R.string.new_messages) + " · " + localDigits(count),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = scheme.primary,
+        )
+        HorizontalDivider(Modifier.weight(1f), color = scheme.outlineVariant)
+    }
+}
+
 @Composable
 fun DayHeader(text: String) {
     Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
@@ -476,10 +500,6 @@ fun DayHeader(text: String) {
             text,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(horizontal = 12.dp, vertical = 4.dp),
         )
     }
 }
@@ -501,7 +521,7 @@ private fun FailedFooter(message: MessageEntity, onResend: () -> Unit) {
         )
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(BarqShape.S))
                 .background(scheme.errorContainer)
                 .clickable(onClick = onResend)
                 .padding(horizontal = 10.dp, vertical = 5.dp),

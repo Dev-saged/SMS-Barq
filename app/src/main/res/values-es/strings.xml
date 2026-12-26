@@ -669,4 +669,7 @@
     <string name="search_messages_latest">Mensajes (%1$d más recientes)</string>
     <string name="confirm_block_selected">¿Bloquear lo seleccionado y mover sus conversaciones a la papelera?</string>
     <string name="confirm_block_selected_forever">¿Bloquear lo seleccionado y eliminar sus conversaciones para siempre? No se puede deshacer.</string>
+    <string name="new_messages">Mensajes nuevos</string>
+    <string name="wn_look_t">Un aspecto nuevo y más tranquilo</string>
+    <string name="wn_look_d">La búsqueda está siempre arriba; destacados, archivo, papelera y ajustes están en el menú de tres puntos. ¿Prefieres la barra inferior? Actívala en Ajustes → Apariencia.</string>
 </resources>

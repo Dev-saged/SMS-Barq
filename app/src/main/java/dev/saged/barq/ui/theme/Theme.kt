@@ -33,54 +33,54 @@ import dev.saged.barq.data.db.Category
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.data.settings.ThemeMode
 
-val Readex = FontFamily(
-    Font(R.font.readex_regular, FontWeight.Normal),
-    Font(R.font.readex_medium, FontWeight.Medium),
-    Font(R.font.readex_semibold, FontWeight.SemiBold),
-    Font(R.font.readex_bold, FontWeight.Bold),
+val Plex = FontFamily(
+    Font(R.font.plex_regular, FontWeight.Normal),
+    Font(R.font.plex_medium, FontWeight.Medium),
+    Font(R.font.plex_semibold, FontWeight.SemiBold),
+    Font(R.font.plex_bold, FontWeight.Bold),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF4355B9), onPrimary = Color.White,
-    primaryContainer = Color(0xFFDEE0FF), onPrimaryContainer = Color(0xFF00105C),
-    secondary = Color(0xFF5B5D72), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE1E0F9), onSecondaryContainer = Color(0xFF191A2C),
-    tertiary = Color(0xFF77536D), onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFD7F1), onTertiaryContainer = Color(0xFF2D1228),
-    error = Color(0xFFBA1A1A), onError = Color.White,
+    primary = Color(0xFF0F5FCB), onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD8E6FB), onPrimaryContainer = Color(0xFF073A80),
+    secondary = Color(0xFF54606F), onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD8E6FB), onSecondaryContainer = Color(0xFF073A80),
+    tertiary = Color(0xFF1E6B45), onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFFE9A8), onTertiaryContainer = Color(0xFF3A2C00),
+    error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFEFEFF6), onBackground = Color(0xFF1B1B21),
-    surface = Color(0xFFEFEFF6), onSurface = Color(0xFF1B1B21),
-    surfaceVariant = Color(0xFFE3E1EC), onSurfaceVariant = Color(0xFF46464F),
-    outline = Color(0xFF767680), outlineVariant = Color(0xFFC7C5D0),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF5F2FA),
-    surfaceContainer = Color(0xFFEFEDF6), surfaceContainerHigh = Color(0xFFE9E7F0),
-    surfaceContainerHighest = Color(0xFFE4E1E9),
-    inverseSurface = Color(0xFF303036), inverseOnSurface = Color(0xFFF2EFF7), inversePrimary = Color(0xFFBAC3FF),
+    background = Color(0xFFFFFFFF), onBackground = Color(0xFF1B1C1F),
+    surface = Color(0xFFFFFFFF), onSurface = Color(0xFF1B1C1F),
+    surfaceVariant = Color(0xFFE4E7EC), onSurfaceVariant = Color(0xFF585C64),
+    outline = Color(0xFF767A83), outlineVariant = Color(0xFFD3D7DE),
+    surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF6F8FB),
+    surfaceContainer = Color(0xFFEDF1F7), surfaceContainerHigh = Color(0xFFECEFF4),
+    surfaceContainerHighest = Color(0xFFE3E7ED), inverseSurface = Color(0xFF2F3136),
+    inverseOnSurface = Color(0xFFF1F2F5), inversePrimary = Color(0xFFA6C8FF),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFBAC3FF), onPrimary = Color(0xFF08218A),
-    primaryContainer = Color(0xFF293CA0), onPrimaryContainer = Color(0xFFDEE0FF),
-    secondary = Color(0xFFC4C4DD), onSecondary = Color(0xFF2D2F42),
-    secondaryContainer = Color(0xFF434559), onSecondaryContainer = Color(0xFFE1E0F9),
-    tertiary = Color(0xFFE6BAD7), onTertiary = Color(0xFF44263D),
-    tertiaryContainer = Color(0xFF5D3C55), onTertiaryContainer = Color(0xFFFFD7F1),
+    primary = Color(0xFFA6C8FF), onPrimary = Color(0xFF06305F),
+    primaryContainer = Color(0xFF1E3F6B), onPrimaryContainer = Color(0xFFD6E5FF),
+    secondary = Color(0xFFBCC7D6), onSecondary = Color(0xFF26313E),
+    secondaryContainer = Color(0xFF1E3F6B), onSecondaryContainer = Color(0xFFD6E5FF),
+    tertiary = Color(0xFF8FD6AC), onTertiary = Color(0xFF00391F),
+    tertiaryContainer = Color(0xFF4D3F00), onTertiaryContainer = Color(0xFFFFE9A8),
     error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF121318), onBackground = Color(0xFFE4E1E9),
-    surface = Color(0xFF121318), onSurface = Color(0xFFE4E1E9),
-    surfaceVariant = Color(0xFF46464F), onSurfaceVariant = Color(0xFFC7C5D0),
-    outline = Color(0xFF90909A), outlineVariant = Color(0xFF46464F),
-    surfaceContainerLowest = Color(0xFF0D0E13), surfaceContainerLow = Color(0xFF1B1B21),
-    surfaceContainer = Color(0xFF1F1F25), surfaceContainerHigh = Color(0xFF292A2F),
-    surfaceContainerHighest = Color(0xFF34343A),
-    inverseSurface = Color(0xFFE4E1E9), inverseOnSurface = Color(0xFF303036), inversePrimary = Color(0xFF4355B9),
+    background = Color(0xFF111316), onBackground = Color(0xFFE6E8EC),
+    surface = Color(0xFF111316), onSurface = Color(0xFFE6E8EC),
+    surfaceVariant = Color(0xFF42464D), onSurfaceVariant = Color(0xFFA9ADB6),
+    outline = Color(0xFF8D919A), outlineVariant = Color(0xFF3A3E45),
+    surfaceContainerLowest = Color(0xFF0C0E10), surfaceContainerLow = Color(0xFF191C20),
+    surfaceContainer = Color(0xFF1E2126), surfaceContainerHigh = Color(0xFF24282D),
+    surfaceContainerHighest = Color(0xFF2F3339), inverseSurface = Color(0xFFE6E8EC),
+    inverseOnSurface = Color(0xFF2F3136), inversePrimary = Color(0xFF0F5FCB),
 )
 
 private fun typography(): Typography {
     val base = Typography()
-    fun TextStyle.r() = copy(fontFamily = Readex)
+    fun TextStyle.r() = copy(fontFamily = Plex, letterSpacing = 0.sp)
     return Typography(
         displayLarge = base.displayLarge.r(), displayMedium = base.displayMedium.r(), displaySmall = base.displaySmall.r(),
         headlineLarge = base.headlineLarge.r().copy(fontWeight = FontWeight.SemiBold),
@@ -94,7 +94,7 @@ private fun typography(): Typography {
         // Arabic letters need a little more height than Latin ones to read comfortably.
         bodySmall = base.bodySmall.r().copy(lineHeight = 18.sp),
         labelLarge = base.labelLarge.r().copy(fontWeight = FontWeight.SemiBold),
-        labelMedium = base.labelMedium.r().copy(lineHeight = 18.sp), labelSmall = base.labelSmall.r(),
+        labelMedium = base.labelMedium.r().copy(lineHeight = 18.sp), labelSmall = base.labelSmall.r().copy(lineHeight = 18.sp),
     )
 }
 
@@ -144,17 +144,20 @@ object BarqBrand {
     val Heart = Color(0xFFE5486D)
 }
 
-/** Corner radii shared by every grouped container ("island") in the One UI style. */
+/** The only corner radii in the app (see DESIGN.md). */
 object BarqShape {
-    val Island = 28.dp
+    val XXS = 4.dp
+    val XS = 8.dp
+    val S = 12.dp
+    val M = 16.dp
+    val L = 24.dp
+    val XL = 28.dp
+    val Island = L
 }
 
-/** Fill of an island: white on the gray light background, one step above the dark background. */
+/** Fill of a block (settings, cards, fields): one quiet step away from the background. */
 @Composable
-fun islandColor(): Color {
-    val scheme = MaterialTheme.colorScheme
-    return if (LocalBarqColors.current.dark) scheme.surfaceContainerLow else scheme.surfaceContainerLowest
-}
+fun islandColor(): Color = MaterialTheme.colorScheme.surfaceContainer
 
 /** Only the first and last item of a group get the large corners; the rest stay square. */
 fun islandShape(index: Int, count: Int): Shape {
@@ -164,11 +167,11 @@ fun islandShape(index: Int, count: Int): Shape {
 }
 
 private val BarqShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(BarqShape.Island),
+    extraSmall = RoundedCornerShape(BarqShape.XS),
+    small = RoundedCornerShape(BarqShape.S),
+    medium = RoundedCornerShape(BarqShape.M),
+    large = RoundedCornerShape(BarqShape.L),
+    extraLarge = RoundedCornerShape(BarqShape.XL),
 )
 
 @Composable

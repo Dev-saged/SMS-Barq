@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.thread
 
+import dev.saged.barq.ui.theme.BarqShape
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.derivedStateOf
@@ -137,6 +138,7 @@ fun ThreadScreen(
     val searchHits by vm.searchHits.collectAsStateWithLifecycle()
     val searchIndex by vm.searchIndex.collectAsStateWithLifecycle()
     val searchTarget by vm.searchTarget.collectAsStateWithLifecycle()
+    val newFrom by vm.newFrom.collectAsStateWithLifecycle()
     val pagingItems = vm.messages.collectAsLazyPagingItems()
     val listState = rememberLazyListState()
     var highlightId by remember { mutableLongStateOf(-1L) }
@@ -167,7 +169,7 @@ fun ThreadScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         ActiveThread.set(vm.threadId)
         vm.refreshSims()
-        vm.markRead()
+        vm.onShown()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { ActiveThread.clear(vm.threadId) }
     DisposableEffect(Unit) { onDispose { ActiveThread.clear(vm.threadId) } }
@@ -229,6 +231,7 @@ fun ThreadScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
+            Column {
             if (searchQuery != null) {
                 ThreadSearchBar(
                     query = searchQuery.orEmpty(),
@@ -246,7 +249,7 @@ fun ThreadScreen(
                 title = {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(BarqShape.S))
                             .combinedClickable(
                                 enabled = conv != null,
                                 onClick = { conv?.let { openContact(it.threadId) } },
@@ -284,7 +287,7 @@ fun ThreadScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
+                                        .clip(RoundedCornerShape(BarqShape.XS))
                                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
                                         .clickable {
                                             NotificationActionReceiver.copyText(context, PhoneUtils.localJoined(conv.addresses))
@@ -355,6 +358,8 @@ fun ThreadScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            }
         },
         bottomBar = {
             if (canReply) {
@@ -380,7 +385,7 @@ fun ThreadScreen(
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .padding(16.dp)
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(RoundedCornerShape(BarqShape.XL))
                         .background(MaterialTheme.colorScheme.surfaceContainer)
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -437,6 +442,7 @@ fun ThreadScreen(
                     if (older == null || !TimeFormat.isSameDay(older.date, m.date)) {
                         DayHeader(TimeFormat.dayHeader(m.date, settings, today, yesterday))
                     }
+                    newFrom?.takeIf { it.first == m.id }?.let { NewMessagesDivider(it.second) }
                     Box {
                         MessageBubble(
                             message = m,
@@ -450,8 +456,8 @@ fun ThreadScreen(
                             onLongPress = { messageMenu = m },
                             onResend = { vm.resend(m.id) },
                             onCancelScheduled = { vm.cancelScheduled(m.id) },
-                            joinsOlder = m.joins(older),
-                            joinsNewer = m.joins(newer),
+                            joinsOlder = m.id != newFrom?.first && m.joins(older),
+                            joinsNewer = (newer == null || newer.id != newFrom?.first) && m.joins(newer),
                         )
                         MessageMenu(
                             message = messageMenu?.takeIf { it.id == m.id },
@@ -716,7 +722,7 @@ fun Composer(
                         leadingIcon = if (i == 0) {
                             { Icon(BIcons.Bolt, null, Modifier.size(16.dp), tint = scheme.primary) }
                         } else null,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(BarqShape.S),
                         colors = AssistChipDefaults.assistChipColors(containerColor = islandColor()),
                     )
                 }
@@ -727,7 +733,7 @@ fun Composer(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(26.dp))
+                    .clip(RoundedCornerShape(BarqShape.XL))
                     .background(islandColor())
                     .padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -796,7 +802,7 @@ private fun SuggestionChip(text: String, first: Boolean, onClick: () -> Unit, on
     ) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(BarqShape.M))
                 .background(scheme.primaryContainer)
                 .padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,

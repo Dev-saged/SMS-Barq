@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.lock
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.theme.BarqBrand
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -81,7 +82,7 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
                 Image(
                     painterResource(R.drawable.logo_mark),
                     null,
-                    modifier = Modifier.size(104.dp).clip(RoundedCornerShape(30.dp)),
+                    modifier = Modifier.size(104.dp).clip(RoundedCornerShape(BarqShape.XL)),
                 )
             }
             Row2Lock()
@@ -95,7 +96,7 @@ fun LockScreen(method: LockMethod, onUnlock: () -> Unit) {
         Button(
             onClick = onUnlock,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 48.dp).heightIn(min = 56.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(BarqShape.XL),
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = BarqBrand.Ink),
         ) {
             Icon(if (method == LockMethod.DEVICE) BIcons.Lock else BIcons.Fingerprint, null)

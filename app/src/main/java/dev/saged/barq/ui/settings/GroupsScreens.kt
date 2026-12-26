@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.pressScale
 import androidx.compose.foundation.layout.RowScope
@@ -471,7 +472,7 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
                     singleLine = true,
                     leadingIcon = { Icon(BIcons.Search, null) },
                     placeholder = { Text(stringResource(R.string.group_filter)) },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(BarqShape.M),
                     modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 )
             }
@@ -562,7 +563,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
                 onClick = { vm.savePicked(onBack) },
                 icon = { Icon(BIcons.Check, null) },
                 text = { Text(stringResource(R.string.save)) },
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(BarqShape.M),
                 containerColor = scheme.primary,
                 contentColor = scheme.onPrimary,
             )
@@ -574,7 +575,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp)
                     .heightIn(min = 50.dp)
-                    .clip(RoundedCornerShape(25.dp))
+                    .clip(RoundedCornerShape(BarqShape.XL))
                     .background(scheme.surfaceContainer)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -684,7 +685,7 @@ private fun CheckLine(label: String, checked: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(BarqShape.S))
             .clickable(onClick = onToggle)
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -724,7 +725,7 @@ private fun ImportDialog(fileName: String, result: SheetImport.Result, onDismiss
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(BarqShape.M))
                         .background(scheme.surfaceContainerHigh)
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),

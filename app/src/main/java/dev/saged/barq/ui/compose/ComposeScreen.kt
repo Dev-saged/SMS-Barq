@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.compose
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberMotionEnabled
 import dev.saged.barq.ui.motion.rememberHaptics
 import dev.saged.barq.ui.motion.MotionSpecs
@@ -392,7 +393,7 @@ fun ComposeScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .then(if (rememberMotionEnabled()) Modifier.animateContentSize(MotionSpecs.soft()) else Modifier)
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(BarqShape.L))
                     .background(scheme.surfaceContainer)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
@@ -406,7 +407,7 @@ fun ComposeScreen(
                                 onClick = { vm.remove(r) },
                                 label = { Text(r.name ?: r.address) },
                                 trailingIcon = { Icon(BIcons.Close, null, Modifier.padding(2.dp)) },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(BarqShape.S),
                                 colors = InputChipDefaults.inputChipColors(
                                     containerColor = scheme.secondaryContainer,
                                     labelColor = scheme.onSecondaryContainer,
@@ -423,13 +424,13 @@ fun ComposeScreen(
                                         else stringResource(R.string.recipients_more, recipients.size - MAX_CHIPS)
                                     )
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(BarqShape.S),
                             )
                             AssistChip(
                                 onClick = { vm.clearRecipients(); showAllRecipients = false },
                                 label = { Text(stringResource(R.string.recipients_clear)) },
                                 leadingIcon = { Icon(BIcons.Close, null, Modifier.size(16.dp)) },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(BarqShape.S),
                             )
                         }
                     }
@@ -549,7 +550,7 @@ fun ComposeScreen(
                         maxLines = 4,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(BarqShape.S))
                             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
                             .padding(12.dp),
                     )
@@ -588,7 +589,7 @@ private fun NameTokenRow(text: String, recipients: List<Recipient>, onInsert: ()
                 onClick = onInsert,
                 label = { Text(stringResource(R.string.name_insert)) },
                 leadingIcon = { Icon(BIcons.IdCard, null, Modifier.size(16.dp), tint = scheme.primary) },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(BarqShape.S),
             )
         } else {
             val named = recipients.firstOrNull { !it.name.isNullOrBlank() }
@@ -596,7 +597,7 @@ private fun NameTokenRow(text: String, recipients: List<Recipient>, onInsert: ()
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(BarqShape.M))
                     .background(scheme.primaryContainer.copy(alpha = 0.55f))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
@@ -646,7 +647,7 @@ private fun GroupChips(
                         enabled = !adding,
                         label = { Text(stringResource(R.string.groups_all)) },
                         leadingIcon = { Icon(BIcons.SelectAll, null, Modifier.size(18.dp)) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(BarqShape.S),
                         colors = AssistChipDefaults.assistChipColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -660,7 +661,7 @@ private fun GroupChips(
                     onClick = { onPick(g.id) },
                     label = { Text(stringResource(R.string.group_chip, g.name, g.members)) },
                     leadingIcon = { Icon(BIcons.People, null, Modifier.size(18.dp)) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(BarqShape.S),
                     colors = AssistChipDefaults.assistChipColors(leadingIconContentColor = MaterialTheme.colorScheme.primary),
                 )
             }
@@ -670,7 +671,7 @@ private fun GroupChips(
                     enabled = !adding,
                     label = { Text(stringResource(R.string.group_chip, g.title, g.members)) },
                     leadingIcon = { Icon(BIcons.Contacts, null, Modifier.size(18.dp)) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(BarqShape.S),
                     colors = AssistChipDefaults.assistChipColors(leadingIconContentColor = MaterialTheme.colorScheme.tertiary),
                 )
             }

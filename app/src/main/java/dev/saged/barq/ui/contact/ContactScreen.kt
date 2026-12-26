@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.contact
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberEntrance
 import dev.saged.barq.ui.motion.pressScale
@@ -140,7 +141,7 @@ fun ContactScreen(
                     .entrance()
                     .size(148.dp)
                     .clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(scheme.primary, scheme.tertiary)))
+                    .background(scheme.primary)
                     .padding(4.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -167,7 +168,7 @@ fun ContactScreen(
             Row(
                 modifier = Modifier
                     .entrance()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(BarqShape.M))
                     .clickable {
                         val cm = context.getSystemService(ClipboardManager::class.java)
                         cm.setPrimaryClip(ClipData.newPlainText("number", PhoneUtils.localPs(ui.address)))
@@ -209,7 +210,7 @@ fun ContactScreen(
             Row(Modifier.entrance().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
                     onClick = { openThread(ui.conversation.threadId) },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(BarqShape.M),
                     modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                 ) {
                     Icon(BIcons.Sms, null, Modifier.size(18.dp))
@@ -231,7 +232,7 @@ fun ContactScreen(
                                 context.startActivity(intent)
                             }
                         },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(BarqShape.M),
                         modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     ) {
                         Icon(if (contact != null) BIcons.Person else BIcons.PersonAdd, null, Modifier.size(18.dp))
@@ -258,8 +259,8 @@ private fun CallButton(onClick: () -> Unit) {
             .pressScale(press)
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = green, spotColor = green)
-            .clip(RoundedCornerShape(32.dp))
+            .shadow(14.dp, RoundedCornerShape(BarqShape.XL), ambientColor = green, spotColor = green)
+            .clip(RoundedCornerShape(BarqShape.XL))
             .background(Brush.horizontalGradient(listOf(green, greenDark)))
             .clickable(press, LocalIndication.current, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,

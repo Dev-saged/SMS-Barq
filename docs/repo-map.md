@@ -49,6 +49,9 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - 1.0 أساس · 1.1 جهات · 1.2 بحث وقوائم · 1.3 محرك إرسال · 1.4 بوابة ومجموعات · 1.5.0 قفل وExcel ومفضلة (DB 4) · 1.5.1 Noto · 1.5.2 حد 6 ساعات · 1.6.0 غير المقروءة (أخضر) · 1.6.1 فاشلة/سحب/اتصال · 1.7.0 تحديث داخلي (أخضر) · 1.8.0 One UI + شعار + 10 لغات (أخضر، لم يُجرَّب على الجوال)
 
 ## Decisions
+- 2.9.0 الواجهة «نقي»: DESIGN.md هو المرجع. Theme.kt (ألوان، Plex، BarqShape الزوايا الوحيدة، islandColor = surfaceContainer). InboxScreen: SearchField في topBar مع InboxMenu، FilterChips/CategoryChip؛ صفوف مسطحة. pillNav افتراضه false.
+- 2.9.0 الإعدادات: SettingsSection (LOOK, MESSAGES, TOOLS, SECURITY, BACKUP, ABOUT) + Routes.settings(section)؛ SettingsScreen(section=null) يعرض الأقسام، ومع البحث كل الصفوف. RowDivider يرسم الفراغ وزوايا البلوكات. الرد التلقائي انتقل من DeveloperScreen إلى TOOLS.
+- 2.9.0 المحادثة: ThreadViewModel.newFrom (يُقرأ قبل markRead عبر newFromReady) ← NewMessagesDivider؛ الوقت خارج الفقاعة، quiet = joinsNewer. ConversationRow.onCopyCode ← OtpDetector على المقتطف. لقطات n-* في ScreenStatesSnapshotTest.
 - 2.8.1 الاستقبال: sms/IncomingJournal.kt (files/incoming، ملف لكل رسالة قبل أي فحص، يُحذف بعد التخزين) ← IncomingProcessor.onSms/retryPending (عند بدء العملية ومع كل رسالة)؛ retry يفحص MessageDao.findIncoming وprovider.hasIncomingSms فلا تكرار. util/Receivers.goAsync لا يقطع العمل بعد 9 ثوانٍ، يحرّر المستقبِل فقط.
 - 2.8.1 CI: Unit tests قبل خطوات النشر وبلا continue-on-error (إعادة واحدة للشبكة)؛ فشلها يوقف النشر. Lint وحده continue-on-error.
 - 2.8.1 الواجهة: ToNewestButton (ThreadScreen)؛ deleteSelected مع تراجع، confirmDelete عند إيقاف السلة، confirmBlock؛ SearchQuickBar فوق المحادثات (quickOnly/narrowed)، HITS_LIMIT=500؛ localDigits (Common.kt) لكل العدّادات.
@@ -74,6 +77,8 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - الأرقام الفلسطينية ← 05x (PhoneUtils.localPs)؛ matchKey آخر 9 خانات.
 
 ## Solved bugs (never reintroduce)
+- 2.9.0 أول عنصر في قائمة الوارد (key = "top"، ارتفاع 1dp) مرساة: بدونه تُدرَج الشرائح وشريط البحث فوق الظاهر فلا تُرى. لا تحذفه ولا تجعله 0dp.
+- 2.9.0 روابط الأرقام داخل الفقاعة المرسلة بلون المحتوى لا primary (الفقاعة نفسها primary). quiet لا يشمل رسالة فشل تسليمها أو أرسلها تطبيق آخر.
 - Solved bug (2.2.1) InboxScreen انهيار IndexOutOfBounds "index N in ItemSnapshotList of size N": السبب convCount خارج LazyColumn (قيمة قديمة)؛ الإصلاح: اقرأ pagingItems.itemCount داخل محتوى LazyColumn دائماً، ولا تمرّره كمتغير من التركيب.
 - بناء 1.7.0: serialization 1.13/coroutines 1.11 تتطلبان Kotlin 2.4؛ حُلّت في 2.3.0 بالانتقال إلى Kotlin 2.4.21. لا تُرجِع Kotlin دون إرجاعهما.
 - «لا يظهر تحديث»: المستودع private فيرجع 404 لأي طلب بلا دخول (api وgithub.com)؛ يلزم مستودع عام. الفحص الآن 3 طبقات (version.json ← تحويل /releases/latest ← API) ويعرض السبب؛ المقارنة versionName ثم versionCode.

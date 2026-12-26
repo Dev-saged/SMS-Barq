@@ -1,5 +1,6 @@
 package dev.saged.barq.ui
 
+import dev.saged.barq.ui.settings.SettingsSection
 import dev.saged.barq.ui.motion.rememberMotionEnabled
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
@@ -78,6 +79,7 @@ object Routes {
     const val ARCHIVE = "folder/archive"
     const val BIN = "folder/bin"
     const val SETTINGS = "settings"
+    const val SETTINGS_SECTION = "settings/{section}"
     const val BLOCKED = "blocked"
     const val RULES = "rules"
     const val TEMPLATES = "templates"
@@ -97,6 +99,7 @@ object Routes {
 
     fun thread(id: Long) = "thread/$id"
     fun threadAt(id: Long, messageId: Long, query: String = "") = "thread/$id?focus=$messageId&q=${android.net.Uri.encode(query)}"
+    fun settings(section: SettingsSection) = "settings/${section.name}"
     fun group(id: Long) = "group/$id"
     fun groupPick(id: Long) = "group/$id/pick"
     fun contact(id: Long) = "contact/$id"
@@ -131,7 +134,7 @@ fun BarqNavHost(
     val back: () -> Unit = { nav.popBackStack() }
 
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
-    val pillOn = mainViewModel.settings.collectAsStateWithLifecycle().value?.pillNav ?: true
+    val pillOn = mainViewModel.settings.collectAsStateWithLifecycle().value?.pillNav ?: false
     val tabInset = if (pillOn) PillNavHeight else 0.dp
     val reselect = remember { MutableSharedFlow<String>(extraBufferCapacity = 1) }
     fun goTab(target: String) {
@@ -248,6 +251,16 @@ fun BarqNavHost(
                     open = { nav.navigate(it) },
                 )
             }
+        }
+        composable(
+            Routes.SETTINGS_SECTION,
+            arguments = listOf(navArgument("section") { type = NavType.StringType }),
+        ) { entry ->
+            SettingsScreen(
+                onBack = back,
+                open = { nav.navigate(it) },
+                section = SettingsSection.entries.firstOrNull { it.name == entry.arguments?.getString("section") } ?: SettingsSection.LOOK,
+            )
         }
         composable(Routes.BLOCKED) { BlockedScreen(onBack = back) }
         composable(Routes.RULES) { RulesScreen(onBack = back) }

@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberHaptics
 import dev.saged.barq.ui.motion.pressable
@@ -226,7 +227,7 @@ private fun Summary(ok: Boolean, text: String) {
             .entrance()
             .fillMaxWidth()
             .padding(top = 8.dp, bottom = 4.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(BarqShape.L))
             .background(bg)
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -266,7 +267,7 @@ private fun CheckRow(c: Check) {
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.primary,
                 modifier = Modifier
-                    .pressable(RoundedCornerShape(10.dp), Role.Button, c.fix)
+                    .pressable(RoundedCornerShape(BarqShape.S), Role.Button, c.fix)
                     .minimumInteractiveComponentSize()
                     .padding(6.dp),
             )
@@ -316,7 +317,7 @@ fun SendLimitScreen(onBack: () -> Unit, vm: HealthViewModel = hiltViewModel()) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(BarqShape.L))
                     .background(if (limit.raised) scheme.primaryContainer else scheme.surfaceContainer)
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -411,7 +412,7 @@ internal fun CommandBox(command: String, onCopy: (String) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(BarqShape.S))
             .background(scheme.surfaceContainerHighest)
             .clickable { onCopy(command) }
             .padding(horizontal = 12.dp, vertical = 10.dp),

@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.BarqShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +48,7 @@ fun LanguageDialog(chosen: String?, onDismiss: () -> Unit, onPick: (String?) -> 
                 }
                 LocaleHelper.languages.forEach { lang ->
                     LanguageRow(lang.nativeName, chosen == lang.tag, { onPick(lang.tag) }) {
-                        val shape = RoundedCornerShape(4.dp)
+                        val shape = RoundedCornerShape(BarqShape.XXS)
                         Image(
                             painterResource(lang.flag), null,
                             Modifier
@@ -72,7 +73,7 @@ private fun LanguageRow(label: String, selected: Boolean, onClick: () -> Unit, l
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(BarqShape.S))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

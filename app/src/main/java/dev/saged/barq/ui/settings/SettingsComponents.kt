@@ -1,5 +1,10 @@
 package dev.saged.barq.ui.settings
 
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.text.font.FontWeight
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberEntrance
 import dev.saged.barq.ui.motion.pressScale
@@ -22,7 +27,7 @@ import androidx.compose.foundation.LocalIndication
 import dev.saged.barq.ui.theme.islandColor
 import dev.saged.barq.ui.theme.BarqShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +45,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,18 +75,18 @@ fun SettingsScaffold(
     bottomPadding: Dp = 96.dp,
     content: LazyListScope.() -> Unit,
 ) {
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = floating,
         topBar = {
-            LargeTopAppBar(
+            TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(title) },
-                colors = TopAppBarDefaults.largeTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.background,
                 ),
@@ -163,8 +167,8 @@ fun SettingsSearchField(query: String, onChange: (String) -> Unit) {
 @Composable
 fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     val searching = searching()
-    Column(Modifier.entrance().padding(top = if (searching) 6.dp else 18.dp)) {
-        if (!searching) Text(
+    Column(Modifier.entrance().padding(top = if (searching) 6.dp else if (title.isEmpty()) 8.dp else 18.dp)) {
+        if (!searching && title.isNotEmpty()) Text(
             title,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
@@ -182,12 +186,7 @@ fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun RowIcon(icon: ImageVector) {
-    Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
-    }
+    Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
 }
 
 @Composable
@@ -200,15 +199,15 @@ fun SwitchRow(icon: ImageVector, title: String, subtitle: String? = null, checke
             .fillMaxWidth()
             .toggleable(checked, press, LocalIndication.current, role = Role.Switch, onValueChange = onChange)
             .pressScale(press)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         RowIcon(icon)
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Switch(checked = checked, onCheckedChange = null)
@@ -225,26 +224,46 @@ fun ClickRow(icon: ImageVector, title: String, value: String? = null, onClick: (
             .fillMaxWidth()
             .clickable(press, LocalIndication.current, onClick = onClick)
             .pressScale(press)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         RowIcon(icon)
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (value != null) {
-                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
+/**
+ * A gap in the background's colour that also rounds the corners of the rows above and below it,
+ * so every row reads as a block of its own.
+ */
 @Composable
 fun RowDivider() {
     if (searching()) return
-    HorizontalDivider(
-        modifier = Modifier.padding(start = 70.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+    val color = MaterialTheme.colorScheme.background
+    Spacer(
+        Modifier.fillMaxWidth().height(4.dp).drawBehind {
+            drawRect(color)
+            val r = BarqShape.XS.toPx()
+            listOf(0f to -1f, size.height to 1f).forEach { (y, dir) ->
+                listOf(0f to 1f, size.width to -1f).forEach { (x, side) ->
+                    drawPath(
+                        Path().apply {
+                            moveTo(x, y)
+                            lineTo(x, y + dir * r)
+                            quadraticTo(x, y, x + side * r, y)
+                            close()
+                        },
+                        color,
+                    )
+                }
+            }
+        },
     )
 }
 
@@ -265,7 +284,7 @@ fun <T> ChoiceDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(BarqShape.S))
                             .clickable { onPick(value) }
                             .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,

@@ -98,7 +98,7 @@ data class BackupSettings(
     val autoReplyFromMin: Int = 22 * 60,
     val autoReplyToMin: Int = 7 * 60,
     val backupFrequency: String = BackupFrequency.OFF.name,
-    val pillNav: Boolean = true,
+    val pillNav: Boolean = false,
     val learnReplies: Boolean = true,
     val replyTone: String = "FORMAL",
 )

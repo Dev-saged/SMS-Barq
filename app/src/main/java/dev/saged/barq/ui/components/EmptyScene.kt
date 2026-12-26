@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.components
 
+import dev.saged.barq.ui.theme.BarqShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -74,10 +75,10 @@ fun EmptyScene(icon: ImageVector, title: String, text: String, modifier: Modifie
                         scaleY = s
                     }
                     .size(76.dp)
-                    .clip(RoundedCornerShape(26.dp))
+                    .clip(RoundedCornerShape(BarqShape.XL))
                     .background(scheme.background)
                     .padding(5.dp)
-                    .clip(RoundedCornerShape(21.dp))
+                    .clip(RoundedCornerShape(BarqShape.L))
                     .background(scheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
