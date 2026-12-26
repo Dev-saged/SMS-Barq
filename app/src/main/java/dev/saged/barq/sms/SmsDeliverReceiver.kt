@@ -28,6 +28,7 @@ class SmsDeliverReceiver : BroadcastReceiver() {
                 val sentAt = pdus.first().timestampMillis
                 processor.onSms(address, body, sentAt, subId)
             }
+            processor.retryPending()
         }
     }
 }

@@ -294,12 +294,12 @@ private fun TrashedMessage.asRow() = ConversationEntity(
 )
 
 @Composable
-fun ConfirmDialog(text: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun ConfirmDialog(text: String, confirm: String = stringResource(R.string.delete), onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         text = { Text(text) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onConfirm) { Text(confirm, color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )

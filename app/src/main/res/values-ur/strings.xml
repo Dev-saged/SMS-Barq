@@ -664,4 +664,9 @@
     <string name="number_not_saved">رابطوں میں محفوظ نہیں</string>
     <string name="save_number">محفوظ کریں</string>
     <string name="open_link">کھولیں</string>
+    <string name="to_newest">تازہ ترین پیغام پر جائیں</string>
+    <string name="to_newest_new">نیا پیغام، اس پر جائیں</string>
+    <string name="search_messages_latest">پیغامات (تازہ ترین %1$d)</string>
+    <string name="confirm_block_selected">منتخب کو بلاک کر کے گفتگو ردی میں بھیجیں؟</string>
+    <string name="confirm_block_selected_forever">منتخب کو بلاک کر کے گفتگو ہمیشہ کے لیے حذف کریں؟ واپسی ممکن نہیں۔</string>
 </resources>

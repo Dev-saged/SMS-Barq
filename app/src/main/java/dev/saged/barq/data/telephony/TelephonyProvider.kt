@@ -137,6 +137,14 @@ class TelephonyProvider @Inject constructor(@ApplicationContext private val cont
         resolver.insert(Telephony.Sms.CONTENT_URI, values)?.let { ContentUris.parseId(it) }
     }.getOrNull()
 
+    fun hasIncomingSms(address: String, body: String, dateSent: Long): Boolean = runCatching {
+        resolver.query(
+            Telephony.Sms.Inbox.CONTENT_URI, arrayOf(Telephony.Sms._ID),
+            "${Telephony.Sms.ADDRESS} = ? AND ${Telephony.Sms.BODY} = ? AND ${Telephony.Sms.DATE_SENT} = ?",
+            arrayOf(address, body, dateSent.toString()), null,
+        )?.use { it.moveToFirst() } ?: false
+    }.getOrDefault(false)
+
     fun updateType(providerId: Long, type: Int, errorCode: Int = 0) {
         runCatching {
             val values = ContentValues().apply {

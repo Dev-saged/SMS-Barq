@@ -36,29 +36,42 @@ class IncomingRepository @Inject constructor(
 
     data class Incoming(val message: MessageEntity, val conversation: ConversationEntity)
 
-    /** Stores an incoming SMS. Returns null when the sender or content is blocked. */
-    suspend fun onIncomingSms(address: String, body: String, dateSent: Long, subId: Int): Incoming? =
+    /**
+     * Stores an incoming SMS. Returns null when the sender or content is blocked, or when a
+     * [retry] finds that the first attempt had already stored it.
+     */
+    suspend fun onIncomingSms(
+        address: String, body: String, dateSent: Long, subId: Int,
+        receivedAt: Long = System.currentTimeMillis(), retry: Boolean = false,
+    ): Incoming? =
         withContext(Dispatchers.IO) {
             if (blockList.isBlockedNumber(address) || blockList.hasBlockedKeyword(body)) return@withContext null
-            val now = System.currentTimeMillis()
             val s = settings.current()
             val otp = OtpDetector.detect(body)
             val category = Classifier.classify(
                 address, body, otp, contacts.isContact(address), s.spamFilter, rules.all()
             )
             val stored = lock.withLock {
+                if (retry) {
+                    messages.findIncoming(address, body, dateSent)?.let {
+                        conversations.refresh(it.threadId, revive = true)
+                        return@withLock null
+                    }
+                    // في مخزن النظام وليست في برق: المزامنة تستوردها
+                    if (provider.hasIncomingSms(address, body, dateSent)) return@withLock null
+                }
                 val threadId = conversations.threadResolver().resolve(address)
                 val providerId = provider.insertSms(
-                    address = address, body = body, date = now, dateSent = dateSent,
+                    address = address, body = body, date = receivedAt, dateSent = dateSent,
                     type = Telephony.Sms.MESSAGE_TYPE_INBOX, read = false, threadId = threadId, subId = subId,
                 )
                 val msg = MessageEntity(
                     providerId = providerId, threadId = threadId, address = address, body = body,
-                    date = now, dateSent = dateSent, box = Box.INBOX, read = false, subId = subId,
+                    date = receivedAt, dateSent = dateSent, box = Box.INBOX, read = false, subId = subId,
                     otp = otp, category = category,
                 )
                 msg.copy(id = messages.insert(msg))
-            }
+            } ?: return@withContext null
             val conv = conversations.refresh(stored.threadId, revive = true) ?: return@withContext null
             Incoming(stored, conv)
         }

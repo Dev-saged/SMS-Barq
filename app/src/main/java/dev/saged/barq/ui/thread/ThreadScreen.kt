@@ -1,5 +1,13 @@
 package dev.saged.barq.ui.thread
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.height
 import dev.saged.barq.ui.motion.Entrance
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
@@ -148,6 +156,7 @@ fun ThreadScreen(
     val addresses = conv?.addresses.orEmpty()
     val haptic = rememberHaptics()
     val haptics = rememberHaptics()
+    val scope = rememberCoroutineScope()
     // Opened on one message or where the reader stopped: the list starts far back, so no entrance around it.
     val entrance = if (vm.opensBack) remember { Entrance(played = true) } else rememberEntrance()
     val canReply = PhoneUtils.splitAddresses(addresses).all { PhoneUtils.isPhoneNumber(it) }
@@ -166,10 +175,14 @@ fun ThreadScreen(
     // New messages arrive at index 0 — follow them when already at the bottom. Only a really new
     // message counts (loading older pages while scrolling up changes nothing here).
     val newestId = if (pagingItems.itemCount > 0) pagingItems.peek(0)?.id else null
+    var seenNewest by rememberSaveable { mutableStateOf<Long?>(null) }
+    var newBelow by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(newestId) {
         if (newestId == null) return@LaunchedEffect
         val restoring = restoreIndex >= 0 && !restoreDone
         if (focusIndex < 0 && !restoring && listState.firstVisibleItemIndex <= 1) listState.animateScrollToItem(0)
+        else if (seenNewest != null && seenNewest != newestId) newBelow = true
+        seenNewest = newestId
         vm.markRead()
     }
 
@@ -189,6 +202,8 @@ fun ThreadScreen(
         listState.restoreTo(restoreIndex, vm.restoreOffset, loadedAt)
         restoreDone = true
     }
+    val awayFromNewest by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 } }
+    LaunchedEffect(awayFromNewest) { if (!awayFromNewest) newBelow = false }
     val searchOpen by rememberUpdatedState(searchQuery != null)
     fun savePosition() {
         if (searchOpen) return
@@ -377,6 +392,15 @@ fun ThreadScreen(
                 }
             }
         },
+        floatingActionButton = {
+            ToNewestButton(visible = awayFromNewest && searchQuery == null, hasNew = newBelow) {
+                haptic.tick()
+                scope.launch {
+                    // من بعيد قفزة مباشرة، ومن قريب حركة
+                    if (listState.firstVisibleItemIndex > 30) listState.scrollToItem(0) else listState.animateScrollToItem(0)
+                }
+            }
+        },
     ) { padding ->
         val reading = pagingItems.itemCount == 0 && !pagingItems.loadState.append.endOfPaginationReached
         val skeleton = rememberSkeletonVisible(reading)
@@ -474,9 +498,34 @@ fun ThreadScreen(
     if (confirmBlock) {
         ConfirmDialog(
             text = stringResource(R.string.confirm_block),
+            confirm = stringResource(R.string.block),
             onConfirm = { confirmBlock = false; vm.block(onBack) },
             onDismiss = { confirmBlock = false },
         )
+    }
+}
+
+/** Back to the newest message; a dot says one arrived while reading older ones. */
+@Composable
+internal fun ToNewestButton(visible: Boolean, hasNew: Boolean, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    AnimatedVisibility(visible, enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut() + scaleOut(targetScale = 0.8f)) {
+        val label = stringResource(if (hasNew) R.string.to_newest_new else R.string.to_newest)
+        Box {
+            FilledIconButton(
+                onClick = onClick,
+                modifier = Modifier.size(48.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurface,
+                ),
+            ) { Icon(BIcons.ChevronDown, label) }
+            if (hasNew) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(14.dp).clip(CircleShape)
+                        .background(scheme.background).padding(2.dp).clip(CircleShape).background(scheme.primary),
+                )
+            }
+        }
     }
 }
 
@@ -595,7 +644,7 @@ private fun ThreadSearchBar(
         actions = {
             if (query.isNotBlank()) {
                 Text(
-                    if (total == 0) stringResource(R.string.search_no_results) else "$position / $total",
+                    if (total == 0) stringResource(R.string.search_no_results) else "${dev.saged.barq.ui.components.localDigits(position)} / ${dev.saged.barq.ui.components.localDigits(total)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp),

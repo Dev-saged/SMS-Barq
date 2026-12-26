@@ -664,4 +664,9 @@
     <string name="number_not_saved">পরিচিতিতে নেই</string>
     <string name="save_number">সংরক্ষণ</string>
     <string name="open_link">খুলুন</string>
+    <string name="to_newest">সর্বশেষ মেসেজে যান</string>
+    <string name="to_newest_new">নতুন মেসেজ, সেখানে যান</string>
+    <string name="search_messages_latest">মেসেজ (সর্বশেষ %1$d)</string>
+    <string name="confirm_block_selected">নির্বাচিতদের ব্লক করে কথোপকথন বিনে সরাবেন?</string>
+    <string name="confirm_block_selected_forever">নির্বাচিতদের ব্লক করে কথোপকথন চিরতরে মুছবেন? এটি ফেরানো যাবে না।</string>
 </resources>

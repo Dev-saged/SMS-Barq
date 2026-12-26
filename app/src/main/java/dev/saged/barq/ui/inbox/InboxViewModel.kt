@@ -44,6 +44,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val OTP_FRESH_MS = 15 * 60 * 1000L
+
+/** How many found messages are listed (the newest ones). */
+const val HITS_LIMIT = 500
 private const val EXTERNAL_WINDOW_MS = 12 * 60 * 60 * 1000L
 
 /** The bulk-send card on top of the inbox. */
@@ -139,11 +142,11 @@ class InboxViewModel @Inject constructor(
         .mapLatest { (q, f) ->
             val match = TextNorm.ftsQuery(q)
             val found = when {
-                match != null -> runCatching { messages.search(match, if (f.active) 600 else 150) }.getOrDefault(emptyList())
+                match != null -> runCatching { messages.search(match, if (f.active) 2_000 else HITS_LIMIT) }.getOrDefault(emptyList())
                 f.active -> runCatching { messages.recent(2000) }.getOrDefault(emptyList())
                 else -> emptyList()
             }
-            if (f.active) found.filter { f.matches(it.body, it.date, it.box) }.take(150) else found
+            if (f.active) found.filter { f.matches(it.body, it.date, it.box) }.take(HITS_LIMIT) else found
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -243,6 +246,7 @@ class InboxViewModel @Inject constructor(
     fun readSelected() = onSelected { conversations.markRead(it) }
     fun unreadSelected() = onSelected { conversations.markUnread(it) }
     fun deleteSelected() = onSelected { conversations.delete(it) }
+    fun delete(ids: List<Long>) = viewModelScope.launch { conversations.delete(ids) }
     fun blockSelected() = onSelected { conversations.block(it) }
 
     fun swipe(action: SwipeAction, conversation: ConversationEntity) {
@@ -263,7 +267,7 @@ class InboxViewModel @Inject constructor(
     }
 
     fun undoArchive(threadId: Long) = viewModelScope.launch { conversations.setArchived(listOf(threadId), false) }
-    fun undoDelete(threadId: Long) = viewModelScope.launch { conversations.restore(listOf(threadId)) }
+    fun undoDelete(threadIds: List<Long>) = viewModelScope.launch { conversations.restore(threadIds) }
 
     // Bulk card
     fun pauseBulk(id: Long) = engine.pauseBatch(id)

@@ -24,9 +24,18 @@ class IncomingProcessor @Inject constructor(
     private val notifier: Notifier,
     private val autoReply: AutoReplyEngine,
     private val reactions: ReactionRepository,
+    private val journal: IncomingJournal,
 ) {
-    suspend fun onSms(address: String, body: String, dateSent: Long, subId: Int) {
-        val stored = incoming.onIncomingSms(address, body, dateSent, subId) ?: return
+    suspend fun onSms(address: String, body: String, dateSent: Long, subId: Int) =
+        process(journal.add(address, body, dateSent, subId), retry = false)
+
+    /** Messages a previous attempt could not store. */
+    suspend fun retryPending() = journal.claimPending().forEach { process(it, retry = true) }
+
+    private suspend fun process(e: IncomingJournal.Entry, retry: Boolean) {
+        val stored = journal.settle(e) {
+            incoming.onIncomingSms(e.address, e.body, e.dateSent, e.subId, e.receivedAt, retry)
+        } ?: return
         // A reaction text ("❤️ on “…”") is shown on its message; it still notifies, but never
         // triggers an auto-reply.
         val reaction = runCatching { reactions.onIncoming(stored.message) }
