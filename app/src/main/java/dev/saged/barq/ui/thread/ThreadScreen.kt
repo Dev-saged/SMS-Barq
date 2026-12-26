@@ -169,7 +169,7 @@ fun ThreadScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         ActiveThread.set(vm.threadId)
         vm.refreshSims()
-        vm.markRead()
+        vm.onShown()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { ActiveThread.clear(vm.threadId) }
     DisposableEffect(Unit) { onDispose { ActiveThread.clear(vm.threadId) } }
@@ -456,8 +456,8 @@ fun ThreadScreen(
                             onLongPress = { messageMenu = m },
                             onResend = { vm.resend(m.id) },
                             onCancelScheduled = { vm.cancelScheduled(m.id) },
-                            joinsOlder = m.joins(older),
-                            joinsNewer = m.joins(newer),
+                            joinsOlder = m.id != newFrom?.first && m.joins(older),
+                            joinsNewer = (newer == null || newer.id != newFrom?.first) && m.joins(newer),
                         )
                         MessageMenu(
                             message = messageMenu?.takeIf { it.id == m.id },

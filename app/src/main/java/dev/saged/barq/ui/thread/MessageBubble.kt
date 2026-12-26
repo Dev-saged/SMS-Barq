@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.thread
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.HorizontalDivider
 import dev.saged.barq.ui.components.localDigits
 import dev.saged.barq.ui.theme.BarqShape
@@ -81,14 +82,14 @@ import dev.saged.barq.ui.icons.BIcons
 private val urlRegex = Regex("(?i)\\b((https?://|www\\.)[^\\s]+)")
 
 @Composable
-private fun linkify(text: String, terms: List<String>, onPhone: (PhoneSpan) -> Unit, onLink: (String) -> Unit): AnnotatedString {
-    val linkColor = MaterialTheme.colorScheme.primary
+private fun linkify(text: String, terms: List<String>, linkColor: Color, onPhone: (PhoneSpan) -> Unit, onLink: (String) -> Unit): AnnotatedString {
     val context = LocalContext.current
     val haptic = rememberHaptics()
     val contacts = LocalContacts.current
     val version = contactsVersion()
-    val markColor = MaterialTheme.colorScheme.tertiaryContainer
-    return remember(text, linkColor, version, terms) {
+    val scheme = MaterialTheme.colorScheme
+    val markStyle = SpanStyle(color = scheme.onTertiaryContainer, background = scheme.tertiaryContainer, fontWeight = FontWeight.Bold)
+    return remember(text, linkColor, version, terms, markStyle) {
         val urls = urlRegex.findAll(text).map { m ->
             val raw = m.value.trimEnd('.', ',', ')', '،')
             m.range.first until m.range.first + raw.length
@@ -148,15 +149,14 @@ private fun linkify(text: String, terms: List<String>, onPhone: (PhoneSpan) -> U
                 last = range.last + 1
             }
             if (last < text.length) append(text.substring(last))
-        }.let { built -> if (terms.isEmpty()) built else markTerms(built, terms, markColor) }
+        }.let { built -> if (terms.isEmpty()) built else markTerms(built, terms, markStyle) }
     }
 }
 
 /** Lights the searched words inside the message itself (same folding as the search, so «أ» finds «ا»). */
-private fun markTerms(text: AnnotatedString, terms: List<String>, color: androidx.compose.ui.graphics.Color): AnnotatedString {
+private fun markTerms(text: AnnotatedString, terms: List<String>, style: SpanStyle): AnnotatedString {
     val folded = TextNorm.fold1to1(text.text)
     if (folded.length != text.length) return text
-    val style = SpanStyle(background = color, fontWeight = FontWeight.Bold)
     return buildAnnotatedString {
         append(text)
         terms.filter { it.isNotBlank() }.forEach { t ->
@@ -249,7 +249,7 @@ fun MessageBubble(
                 var phone by remember { mutableStateOf<PhoneSpan?>(null) }
                 var link by remember { mutableStateOf<String?>(null) }
                 Text(
-                    text = linkify(message.body, marks, onPhone = { phone = it }, onLink = { link = it }),
+                    text = linkify(message.body, marks, if (incoming) scheme.primary else content, onPhone = { phone = it }, onLink = { link = it }),
                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                     color = content,
                 )
@@ -266,7 +266,8 @@ fun MessageBubble(
       }
         Reactions(message, incoming)
         // Messages sent together share one time, under the last of them.
-        val quiet = joinsNewer && (incoming || message.box == MsgBox.SENT)
+        val plainSent = message.box == MsgBox.SENT && message.deliveryStatus != DeliveryStatus.FAILED && !message.fromOtherApp
+        val quiet = joinsNewer && (incoming || plainSent)
         if (!quiet || message.starred || message.autoReply) Row(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,

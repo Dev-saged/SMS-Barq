@@ -1,6 +1,6 @@
 package dev.saged.barq.ui.inbox
 
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.components.localDigits
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
@@ -364,6 +364,8 @@ fun InboxScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(bottom = 96.dp + LocalBottomBarInset.current),
         ) {
+            // عنصر ثابت أول القائمة: بدونه تُدرَج الشرائح فوق الظاهر فلا تُرى
+            item(key = "top", contentType = "top") { Spacer(Modifier.height(1.dp)) }
             // المدة والشخص يخصّان الرسائل، فتختفي المحادثات المطابقة بالاسم عند اختيار أحدهما
             val narrowed = searchFilters.period != SearchPeriod.ANY || allHits.any { it.threadId == hitThread }
             val convCount = if (searching && (!textSearch || narrowed)) 0 else pagingItems.itemCount
@@ -768,7 +770,7 @@ internal fun SearchField(
     Row(
         modifier = Modifier
             .background(scheme.background)
-            .statusBarsPadding()
+            .windowInsetsPadding(TopAppBarDefaults.windowInsets)
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .heightIn(min = 56.dp)

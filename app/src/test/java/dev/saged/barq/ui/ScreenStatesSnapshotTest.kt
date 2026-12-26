@@ -143,12 +143,13 @@ class ScreenStatesSnapshotTest {
         val all = listOf(
             m(1, "بدي طلبية الطحين، قديش الشوال؟", true, t, true), m(2, "الشوال بـ95، بوصلك بكرة إذا فتح الطريق", false, t + 400_000),
             m(3, "تمام، احجزلي اثنين", true, t + 900_000, box = MsgBox.FAILED),
+            m(7, "رقمي الجديد 0599555780 احفظه", true, t + 1_000_000).copy(deliveryStatus = dev.saged.barq.data.db.DeliveryStatus.FAILED),
             m(4, "وصلت الطلبية", false, t + 5_000_000), m(5, "إذا ما لقيتني احكي مع أخوي 0599555780", false, t + 5_010_000), m(6, "رمزك 482913", false, t + 5_020_000).copy(otp = "482913"),
         )
         dev.saged.barq.ui.thread.DayHeader("الجمعة")
         all.forEachIndexed { i, x ->
             if (x.id == 4L) dev.saged.barq.ui.thread.NewMessagesDivider(3)
-            MessageBubble(x, AppSettings(), false, {}, {}, {}, joinsOlder = i > 3, joinsNewer = i in 3..4)
+            MessageBubble(x, AppSettings(), false, {}, {}, {}, joinsOlder = i > 4, joinsNewer = i in 3..5, marks = listOf("الجديد"))
         }
         dev.saged.barq.ui.thread.Composer("", dev.saged.barq.ui.thread.SmsCount(0, 0), true, listOf("السلام عليكم", "بحكي معك بعدين"), emptyList(), -1, {}, {}, listOf("جاي الآن", "بعد ساعة"), onPickSim = {}, onSchedule = {}, onSend = {})
     }

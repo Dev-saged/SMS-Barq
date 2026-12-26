@@ -77,6 +77,8 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - الأرقام الفلسطينية ← 05x (PhoneUtils.localPs)؛ matchKey آخر 9 خانات.
 
 ## Solved bugs (never reintroduce)
+- 2.9.0 أول عنصر في قائمة الوارد (key = "top"، ارتفاع 1dp) مرساة: بدونه تُدرَج الشرائح وشريط البحث فوق الظاهر فلا تُرى. لا تحذفه ولا تجعله 0dp.
+- 2.9.0 روابط الأرقام داخل الفقاعة المرسلة بلون المحتوى لا primary (الفقاعة نفسها primary). quiet لا يشمل رسالة فشل تسليمها أو أرسلها تطبيق آخر.
 - Solved bug (2.2.1) InboxScreen انهيار IndexOutOfBounds "index N in ItemSnapshotList of size N": السبب convCount خارج LazyColumn (قيمة قديمة)؛ الإصلاح: اقرأ pagingItems.itemCount داخل محتوى LazyColumn دائماً، ولا تمرّره كمتغير من التركيب.
 - بناء 1.7.0: serialization 1.13/coroutines 1.11 تتطلبان Kotlin 2.4؛ حُلّت في 2.3.0 بالانتقال إلى Kotlin 2.4.21. لا تُرجِع Kotlin دون إرجاعهما.
 - «لا يظهر تحديث»: المستودع private فيرجع 404 لأي طلب بلا دخول (api وgithub.com)؛ يلزم مستودع عام. الفحص الآن 3 طبقات (version.json ← تحويل /releases/latest ← API) ويعرض السبب؛ المقارنة versionName ثم versionCode.

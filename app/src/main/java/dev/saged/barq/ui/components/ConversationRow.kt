@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.runtime.remember
 import dev.saged.barq.domain.OtpDetector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.clickable
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.pressScale
@@ -203,7 +202,7 @@ fun ConversationRow(
                     val code = if (onCopyCode != null && unread && !conversation.lastFromMe && conversation.category == Category.OTP) {
                         remember(conversation.snippet) { OtpDetector.detect(conversation.snippet) }
                     } else null
-                    if (code != null) CopyCodeButton { onCopyCode?.invoke(code) } else Box(
+                    if (code != null) CopyCodeButton(onLongClick) { onCopyCode?.invoke(code) } else Box(
                         modifier = Modifier.widthIn(min = TrailingWidth).padding(start = 8.dp),
                         contentAlignment = Alignment.CenterEnd,
                     ) {
@@ -228,12 +227,12 @@ fun ConversationRow(
 }
 
 @Composable
-private fun CopyCodeButton(onClick: () -> Unit) {
+private fun CopyCodeButton(onLongClick: () -> Unit, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    // مساحة اللمس 48dp دون أن يطول الصف
+    // مساحة اللمس 44dp دون أن يطول الصف
     Box(
-        Modifier.padding(start = 8.dp).height(24.dp).requiredHeight(48.dp) // ui-audit-ok: مساحة لمس تفيض عن الصف
-            .clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
+        Modifier.padding(start = 8.dp).height(24.dp).requiredHeight(44.dp) // ui-audit-ok: مساحة لمس تفيض عن الصف
+            .clip(CircleShape).combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(

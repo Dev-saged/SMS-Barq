@@ -151,7 +151,7 @@ fun ContactRow(entry: ContactEntry, selected: Boolean?, onClick: (ContactEntry) 
                     Text(
                         it,
                         style = MaterialTheme.typography.labelSmall,
-                        color = scheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        color = scheme.onSurfaceVariant,
                         maxLines = 1,
                     )
                 }

@@ -477,6 +477,12 @@ fun SettingsScreen(
                 }
             }
         }
+        // اسم القسم نفسه نتيجة بحث أيضاً
+        if (section == null && query.isNotBlank()) item(key = "section_hits") {
+            SettingsGroup("") {
+                SettingsSection.entries.forEach { ClickRow(it.icon(), stringResource(it.title)) { open(Routes.settings(it)) } }
+            }
+        }
         if (query.isNotBlank()) item(key = "no_match") { SettingsNoMatch(query, matches.intValue) }
         // The very last thing in Settings, with nothing under it.
         if (query.isBlank() && (section == null || section == SettingsSection.ABOUT)) item { AboutCard() }

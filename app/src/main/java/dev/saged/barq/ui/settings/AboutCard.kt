@@ -114,7 +114,7 @@ fun AboutCard(modifier: Modifier = Modifier) {
         }
         Text(
             stringResource(R.string.about_rights) + "  ·  v" + BuildConfig.VERSION_NAME,
-            color = scheme.onSurfaceVariant.copy(alpha = 0.75f),
+            color = scheme.onSurfaceVariant,
             fontSize = 10.sp,
             textAlign = TextAlign.Center,
         )
