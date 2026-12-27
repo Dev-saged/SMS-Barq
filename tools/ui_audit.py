@@ -199,9 +199,22 @@ def audit(root):
     radii = [int(a or b) for t in texts.values() for a, b in RADIUS.findall(t)]
     common = max(set(radii), key=radii.count) if radii else 0
     rep["same_radius"] = {"value": common, "share": round(radii.count(common) / len(radii), 2) if radii else 0, "count": len(radii)}
+    # حدود النظام (sajed-brain/features/system-bars.md): لا محتوى تحت شريط الحالة وأزرار التنقل.
+    dart = {r: t for r, t in texts.items() if r.endswith(".dart")}
+    kt = {r: t for r, t in texts.items() if r.endswith(".kt")}
+    bars = []
+    if any("MaterialApp(" in t for t in dart.values()) and not any("SystemBarsFrame" in t for t in dart.values()):
+        bars.append("Flutter: لا SystemBarsFrame في MaterialApp.builder")
+    if kt and any("setContent" in t for t in kt.values()) and not any(KT_INSETS.search(t) for t in kt.values()):
+        bars.append("Compose: لا معالجة لـWindowInsets (أحزمة statusBars/navigationBars)")
+    rep["system_bars"] = bars
     rep["motion_anywhere"] = any_motion
     rep["moving_components"] = len(moving)
     return rep
+
+
+KT_INSETS = re.compile(r"WindowInsets\.(?:statusBars|navigationBars|systemBars|safeDrawing)|systemBarsPadding|safeDrawingPadding|"
+                       r"statusBarsPadding|navigationBarsPadding|windowInsetsPadding|innerPadding|contentWindowInsets")
 
 
 def top(d, n=6):
@@ -220,6 +233,8 @@ def render(rep):
                        ("emoji", "إيموجي في الكود")):
         d = rep[key]
         out.append(f"{title}: {sum(d.values())}" + ("" if not d else " -> " + ", ".join(f"{k}({v})" for k, v in top(d))))
+    out.append("حدود النظام: " + ("سليمة" if not rep.get("system_bars") else "مخالفة -> " + "؛ ".join(rep["system_bars"])
+               + " (features/system-bars.md)"))
     out.append(f"حلقات يدوية أو اهتزاز لا يفحص إزالة الحركات: {len(rep['ignores_reduced'])}" +
                ("" if not rep["ignores_reduced"] else " -> " + ", ".join(rep["ignores_reduced"][:6])))
     out.append("علامات القالب الجاهز (تُراجع بالعين حسب signature-ui):")

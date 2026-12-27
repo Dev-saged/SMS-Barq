@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.whatsnew
 
+import dev.saged.barq.ui.theme.LockStatusBand
+import dev.saged.barq.ui.components.SystemBarsFrame
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.theme.BarqBrand
 import androidx.compose.foundation.layout.heightIn
@@ -91,55 +93,57 @@ private fun featureVersion(version: String): String = version.split('.').take(2)
 fun WhatsNewSheet(onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val scheme = MaterialTheme.colorScheme
-        Column(Modifier.fillMaxSize().background(scheme.background)) {
-            // Hero: brand gradient, the logo and the version.
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
-                    .background(Brush.linearGradient(BarqBrand.Night, Offset.Zero, Offset.Infinite))
-                    .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 26.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    val logo = remember { Animatable(0.4f) }
-                    LaunchedEffect(Unit) { logo.animateTo(1f, tween(650)) }
-                    Image(
-                        painterResource(R.drawable.logo_mark), null,
-                        modifier = Modifier
-                            .size(72.dp)
-                            .graphicsLayer { scaleX = logo.value; scaleY = logo.value; rotationZ = (1 - logo.value) * -40f }
-                            .clip(RoundedCornerShape(BarqShape.L)),
-                    )
-                    Column {
-                        Text(stringResource(R.string.wn_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            stringResource(R.string.version_value, BuildConfig.VERSION_NAME),
-                            color = BarqBrand.Ink,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
+        SystemBarsFrame(LockStatusBand, scheme.background) {
+            Column(Modifier.fillMaxSize().background(scheme.background)) {
+                // Hero: brand gradient, the logo and the version.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
+                        .background(Brush.linearGradient(BarqBrand.Night, Offset.Zero, Offset.Infinite))
+                        .statusBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 26.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        val logo = remember { Animatable(0.4f) }
+                        LaunchedEffect(Unit) { logo.animateTo(1f, tween(650)) }
+                        Image(
+                            painterResource(R.drawable.logo_mark), null,
                             modifier = Modifier
-                                .padding(top = 6.dp)
-                                .clip(RoundedCornerShape(BarqShape.S))
-                                .background(Color.White)
-                                .padding(horizontal = 10.dp, vertical = 3.dp),
+                                .size(72.dp)
+                                .graphicsLayer { scaleX = logo.value; scaleY = logo.value; rotationZ = (1 - logo.value) * -40f }
+                                .clip(RoundedCornerShape(BarqShape.L)),
                         )
+                        Column {
+                            Text(stringResource(R.string.wn_title), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                stringResource(R.string.version_value, BuildConfig.VERSION_NAME),
+                                color = BarqBrand.Ink,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier
+                                    .padding(top = 6.dp)
+                                    .clip(RoundedCornerShape(BarqShape.S))
+                                    .background(Color.White)
+                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                            )
+                        }
                     }
                 }
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    itemsIndexed(ITEMS) { i, item -> Card(item, delayMs = 120 + i * 70) }
+                }
+                Button(
+                    onClick = onClose,
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(BarqShape.M),
+                    colors = ButtonDefaults.buttonColors(containerColor = scheme.primary),
+                ) { Text(stringResource(R.string.wn_go), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
             }
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                itemsIndexed(ITEMS) { i, item -> Card(item, delayMs = 120 + i * 70) }
-            }
-            Button(
-                onClick = onClose,
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).heightIn(min = 56.dp),
-                shape = RoundedCornerShape(BarqShape.M),
-                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary),
-            ) { Text(stringResource(R.string.wn_go), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
         }
     }
 }

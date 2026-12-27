@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.thread
 
+import dev.saged.barq.ui.components.sheetInsets
 import dev.saged.barq.ui.theme.BarqShape
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -55,6 +56,7 @@ fun PhoneSheet(number: String, contact: ContactInfo?, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        contentWindowInsets = { sheetInsets() },
     ) { PhoneSheetContent(number, contact, onDismiss) }
 }
 
@@ -177,6 +179,7 @@ fun LinkSheet(url: String, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        contentWindowInsets = { sheetInsets() },
     ) { LinkSheetContent(url, onDismiss) }
 }
 
