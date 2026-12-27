@@ -106,11 +106,14 @@ class BarqApp : Application(), Configuration.Provider {
     }.onFailure { CrashLog.warn("shortcuts", it) }
 
     private suspend fun seedDefaults() {
-        if (templates.count() == 0) {
-            resources.getStringArray(R.array.default_templates).toList()
-                .forEachIndexed { i, t -> templates.upsert(TemplateEntity(text = t, position = i)) }
+        if (!settings.current().templatesSeeded) {
+            if (templates.count() == 0) {
+                resources.getStringArray(R.array.default_templates).toList()
+                    .forEachIndexed { i, t -> templates.upsert(TemplateEntity(text = t, position = i)) }
+            }
+            settings.setTemplatesSeeded(true)
         }
-        replyEngine.rebuildIfEmpty()
+        replyEngine.catchUp()
     }
 
     private companion object {

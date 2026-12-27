@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.compose
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberMotionEnabled
 import dev.saged.barq.ui.motion.rememberHaptics
@@ -360,14 +362,14 @@ fun ComposeScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = barColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(stringResource(R.string.new_message)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
             )
         },
         bottomBar = {
@@ -386,7 +388,7 @@ fun ComposeScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.contentSheet(padding)) {
             val scheme = MaterialTheme.colorScheme
             Column(
                 modifier = Modifier

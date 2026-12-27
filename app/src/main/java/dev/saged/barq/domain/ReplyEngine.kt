@@ -1,5 +1,10 @@
 package dev.saged.barq.domain
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import dev.saged.barq.data.db.LearnedReply
 import androidx.room.withTransaction
 import dev.saged.barq.data.db.BarqDatabase
 import dev.saged.barq.data.db.Box
@@ -43,7 +48,16 @@ class ReplyEngine @Inject constructor(
     val count: Flow<Int> = replies.observeCount()
     val busy = MutableStateFlow(false)
 
+    /** The most used learned replies, for the user to look through. */
+    val learned: Flow<List<LearnedReply>> = replies.observeLearned(LEARNED_SHOWN)
+
+    /** How many of the user's own messages the suggestions are built on. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val analysed: Flow<Int> = settings.settings.map { it.replyClearedAt }.distinctUntilChanged()
+        .flatMapLatest { messages.observeWrittenByMe(it) }
+
     @Volatile private var cached: ReplyIndex? = null
+    @Volatile private var phrases: PhraseModel? = null
     private val lock = Mutex()
 
     private suspend fun index(): ReplyIndex = cached ?: lock.withLock {
@@ -61,13 +75,48 @@ class ReplyEngine @Inject constructor(
         val s = settings.current()
         if (!s.learnReplies) return emptyList()
         val index = index()
-        val own = index.suggest(incoming, limit, System.currentTimeMillis(), threadId = threadId)
-        val composed = ReplyIntents.reply(incoming, index.addressTerm(threadId), withBusy = false, tone = s.replyTone, seed = seed())
+        val now = System.currentTimeMillis()
+        val burst = burst(threadId, incoming)
+        val own = if (burst == incoming) index.suggest(incoming, limit, now, threadId = threadId)
+        else (index.suggest(burst, limit, now, threadId = threadId) + index.suggest(incoming, limit, now, threadId = threadId))
+            .sortedByDescending { it.score }.distinctBy { ReplyText.replyKey(it.reply) }.take(limit)
+        val composed = ReplyIntents.reply(burst, index.addressTerm(threadId), withBusy = false, tone = s.replyTone, seed = seed())
             ?.takeUnless { index.isBlocked(incoming, it) }
             ?.let { Suggestion(it, 0.0, builtin = true) } ?: return own
-        val sure = own.any { it.score >= ReplyIndex.AUTO_MIN }
-        val merged = if (sure) own + composed else listOf(composed) + own
+        // كلام المستخدم نفسه أولاً متى ناسب، والرد المصوغ بعده
+        val fits = own.any { it.score >= OWN_FIRST }
+        val merged = if (fits) own + composed else listOf(composed) + own
         return merged.distinctBy { ReplyText.replyKey(it.reply) }.take(limit)
+    }
+
+    /** [last] together with what the same person wrote just before it, as one text. */
+    private suspend fun burst(threadId: Long, last: String): String {
+        if (threadId <= 0L) return last
+        val rows = messages.recentInThread(threadId, CONTEXT_DEPTH)
+        if (rows.firstOrNull()?.let { it.box == Box.INBOX && it.body == last } != true) return last
+        var text = last
+        for (i in 1 until rows.size) {
+            val older = rows[i]
+            if (older.box != Box.INBOX || !ReplyPairing.continues(older.date, rows[i - 1].date, older.body, text)) break
+            text = older.body + "\n" + text
+        }
+        return text
+    }
+
+    /** Ways to go on with [draft] in the user's own wording; empty when learning is switched off. */
+    suspend fun complete(draft: String, limit: Int = 3): List<Completion> {
+        val s = settings.current()
+        if (!s.learnReplies) return emptyList()
+        return withContext(Dispatchers.Default) {
+            val model = phrases ?: lock.withLock {
+                phrases ?: PhraseModel().also { m ->
+                    val broadcast = messages.broadcastBodies().toHashSet()
+                    messages.writtenByMe(s.replyClearedAt, PHRASE_ROWS).asReversed().forEach { if (it !in broadcast) m.learn(it) }
+                    phrases = m
+                }
+            }
+            model.complete(draft, limit)
+        }
     }
 
     /** The reply sent automatically, only when confident enough. */
@@ -129,18 +178,22 @@ class ReplyEngine @Inject constructor(
     /** Called after the user sent [body] in [threadId]: learns it when it answers an incoming text. */
     suspend fun onUserSent(threadId: Long, body: String) {
         if (!settings.current().learnReplies) return
+        phrases?.learn(body)
         val conversation = conversations.get(threadId) ?: return
         if (PhoneUtils.splitAddresses(conversation.addresses).size != 1) return
-        val (mine, previous) = messages.lastTurns(threadId).let { it.getOrNull(0) to it.getOrNull(1) }
-        if (mine == null || previous == null || previous.box != Box.INBOX || mine.box == Box.INBOX) return
-        if (mine.body.trim() != body.trim()) return
+        val rows = messages.recentInThread(threadId, CONTEXT_DEPTH).filterNot { it.box == Box.QUEUED && it.scheduledAt > 0 }
+        val mine = rows.firstOrNull() ?: return
+        if (mine.box == Box.INBOX || mine.batchId > 0 || mine.body.trim() != body.trim()) return
+        val said = rows.drop(1).takeWhile { it.box == Box.INBOX }.asReversed()
         val walker = ReplyPairing.Walker(ReplyText.nameWords(conversation.displayName))
-        walker.feed(
-            Turn(
-                incoming = true, body = previous.body, date = previous.date,
-                eligible = previous.category == Category.PERSONAL && PhoneUtils.isReplyable(previous.address),
-            ),
-        )
+        said.forEach {
+            walker.feed(
+                Turn(
+                    incoming = true, body = it.body, date = it.date,
+                    eligible = it.category == Category.PERSONAL && PhoneUtils.isReplyable(it.address),
+                ),
+            )
+        }
         val pair = walker.feed(Turn(incoming = false, body = mine.body, date = mine.date)) ?: return
         val key = ReplyText.key(pair.incoming)
         if (replies.bump(key, pair.reply, threadId, pair.at) == 0) {
@@ -184,28 +237,40 @@ class ReplyEngine @Inject constructor(
 
     /** Re-reads the whole history in the background (the memory is rebuilt from scratch). */
     fun rebuild() {
-        scope.launch { runCatching { rebuildNow() }.onFailure { CrashLog.warn("reply-learn", it) } }
-    }
-
-    /** Empty memory, or one learned before replies knew their person (2.4.0): read the history again. */
-    fun rebuildIfEmpty() {
         scope.launch {
-            if (settings.current().learnReplies && (replies.count() == 0 || replies.countLegacy() > 0)) {
-                runCatching { rebuildNow() }.onFailure { CrashLog.warn("reply-learn", it) }
-            }
+            settings.setReplyClearedAt(0)
+            phrases = null
+            runCatching { rebuildNow() }.onFailure { CrashLog.warn("reply-learn", it) }
         }
     }
 
-    /** The weekly pass: adds what the user wrote since the last one, keeping every correction made meanwhile. */
+    /** The history was never read, or was read by older rules: read it all. Otherwise add what is new, once a day. */
+    fun catchUp() {
+        scope.launch {
+            val s = settings.current()
+            if (!s.learnReplies) return@launch
+            val stale = s.replyLearnVersion < LEARN_VERSION || replies.countLegacy() > 0
+            if (!stale && System.currentTimeMillis() - s.replyLearnedAt < DAY_MS) return@launch
+            runCatching { rebuildNow(since = if (stale) null else s.replyLearnedAt) }.onFailure { CrashLog.warn("reply-learn", it) }
+        }
+    }
+
+    /** The daily pass: adds what the user wrote since the last one, keeping every correction made meanwhile. */
     suspend fun refresh() {
         if (!settings.current().learnReplies) return
-        rebuildNow(since = settings.current().replyLearnedAt)
+        val s = settings.current()
+        rebuildNow(since = if (s.replyLearnVersion < LEARN_VERSION) null else s.replyLearnedAt)
     }
 
     suspend fun clear() {
         replies.clear()
         replies.clearBlocked()
+        val now = System.currentTimeMillis()
+        settings.setReplyClearedAt(now)
+        settings.setReplyLearnedAt(now)
+        settings.setReplyLearnVersion(LEARN_VERSION)
         cached = null
+        phrases = null
     }
 
     private suspend fun rebuildNow(since: Long? = null) {
@@ -215,7 +280,10 @@ class ReplyEngine @Inject constructor(
                 .filter { PhoneUtils.splitAddresses(it.addresses).size == 1 }
                 .associate { it.threadId to ReplyText.nameWords(it.displayName) }
             val blocked = ReplyBlocklist(replies.blocked().map { it.incoming to it.reply })
+            val broadcast = messages.broadcastBodies().toHashSet()
+            val from = maxOf(since ?: 0L, settings.current().replyClearedAt)
             val started = System.currentTimeMillis()
+            var read = 0
             val found = HashMap<Triple<String, String, Long>, Memory>()
             var thread = -1L
             var walker: ReplyPairing.Walker? = null
@@ -225,6 +293,7 @@ class ReplyEngine @Inject constructor(
             while (true) {
                 val page = messages.learnRows(t, d, i, PAGE)
                 if (page.isEmpty()) break
+                read += page.size
                 for (row in page) {
                     if (row.threadId != thread) {
                         thread = row.threadId
@@ -234,11 +303,12 @@ class ReplyEngine @Inject constructor(
                     val incoming = row.box == Box.INBOX
                     val pair = w.feed(
                         Turn(
-                            incoming = incoming, body = row.body, date = row.date, auto = row.autoReply,
+                            incoming = incoming, body = row.body, date = row.date,
+                            auto = row.autoReply || row.bulk || (!incoming && row.body in broadcast),
                             eligible = row.category == Category.PERSONAL && PhoneUtils.isReplyable(row.address),
                         ),
                     ) ?: continue
-                    if (since != null && pair.at <= since) continue
+                    if (pair.at <= from) continue
                     val key = ReplyText.key(pair.incoming)
                     if (blocked.blocks(key, pair.reply)) continue
                     val k = Triple(key, pair.reply, thread)
@@ -263,7 +333,11 @@ class ReplyEngine @Inject constructor(
                     if (over > 0) replies.prune(over)
                 }
             }
-            settings.setReplyLearnedAt(started)
+            // قاعدة فارغة (قبل أول استيراد): ليست قراءة، تُعاد بعد وصول الرسائل
+            if (read > 0) {
+                settings.setReplyLearnedAt(started)
+                settings.setReplyLearnVersion(LEARN_VERSION)
+            }
             cached = null
         } finally {
             busy.value = false
@@ -276,5 +350,12 @@ class ReplyEngine @Inject constructor(
         const val CONTEXT_DEPTH = 8
         const val CONTEXT_MS = 12 * 60 * 60_000L
         const val GREETED_MS = 6 * 60 * 60_000L
+        const val DAY_MS = 24 * 60 * 60_000L
+        /** The user's own reply goes before the ready-made one at or above this score. */
+        const val OWN_FIRST = 0.40
+        const val PHRASE_ROWS = 10_000
+        const val LEARNED_SHOWN = 300
+        /** Bump when pairing changes, so the history is read again once. 2: bursts joined, bulk sends skipped. */
+        const val LEARN_VERSION = 2
     }
 }

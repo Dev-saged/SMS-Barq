@@ -33,6 +33,7 @@ import dev.saged.barq.data.db.SearchHit
 import dev.saged.barq.data.db.ConversationEntity
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.ui.components.ConversationRow
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.components.EmptyScene
 import dev.saged.barq.ui.components.ListSkeleton
 import dev.saged.barq.ui.components.PillNav
@@ -114,8 +115,8 @@ class ScreenStatesSnapshotTest {
     }
 
     @Composable
-    private fun FullInbox() {
-        dev.saged.barq.ui.inbox.SearchField("", false, {}, {}) {
+    private fun FullInbox(search: Boolean = true) {
+        if (search) dev.saged.barq.ui.inbox.SearchField("", false, {}, {}) {
             androidx.compose.material3.IconButton({}) { androidx.compose.material3.Icon(BIcons.More, null) }
         }
         dev.saged.barq.ui.inbox.FilterChips(null, {}, false, 4, {}, 2, {})
@@ -134,7 +135,7 @@ class ScreenStatesSnapshotTest {
     }
 
     @Composable
-    private fun Chat() {
+    private fun Chat(composer: Boolean = true) {
         val t = 1_766_000_000_000
         fun m(id: Long, body: String, mine: Boolean, at: Long, delivered: Boolean = false, box: Int = if (mine) MsgBox.SENT else MsgBox.INBOX) = MessageEntity(
             id = id, threadId = 1, address = "0599555214", body = body, date = at, box = box,
@@ -151,7 +152,7 @@ class ScreenStatesSnapshotTest {
             if (x.id == 4L) dev.saged.barq.ui.thread.NewMessagesDivider(3)
             MessageBubble(x, AppSettings(), false, {}, {}, {}, joinsOlder = i > 4, joinsNewer = i in 3..5, marks = listOf("الجديد"))
         }
-        dev.saged.barq.ui.thread.Composer("", dev.saged.barq.ui.thread.SmsCount(0, 0), true, listOf("السلام عليكم", "بحكي معك بعدين"), emptyList(), -1, {}, {}, listOf("جاي الآن", "بعد ساعة"), onPickSim = {}, onSchedule = {}, onSend = {})
+        if (composer) dev.saged.barq.ui.thread.Composer("", dev.saged.barq.ui.thread.SmsCount(0, 0), true, listOf("السلام عليكم", "بحكي معك بعدين"), emptyList(), -1, {}, {}, listOf("جاي الآن", "بعد ساعة"), onPickSim = {}, onSchedule = {}, onSend = {})
     }
 
     @Composable
@@ -165,6 +166,44 @@ class ScreenStatesSnapshotTest {
         }
     }
 
+    /** The frame every screen has: bars in one tone, the content on its own sheet between them. */
+    @Composable
+    private fun Framed(top: @Composable () -> Unit, bottom: @Composable () -> Unit, body: @Composable () -> Unit) =
+        androidx.compose.material3.Scaffold(containerColor = dev.saged.barq.ui.theme.barColor(), topBar = top, bottomBar = bottom) { p ->
+            Column(with(Modifier) { contentSheet(p) }) { body() }
+        }
+
+    @Composable
+    private fun InboxFrame(nav: Boolean) = Framed(
+        { dev.saged.barq.ui.inbox.SearchField("", false, {}, {}) { androidx.compose.material3.IconButton({}) { androidx.compose.material3.Icon(BIcons.More, null) } } },
+        { if (nav) Nav() },
+    ) { FullInbox(search = false) }
+
+    @Composable
+    private fun ChatFrame() = Framed({
+        @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+        androidx.compose.material3.TopAppBar(
+            title = { androidx.compose.material3.Text("محمود أبو شمالة") },
+            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = dev.saged.barq.ui.theme.barColor()),
+        )
+    }, {
+        dev.saged.barq.ui.thread.Composer(
+            "إن شاء", dev.saged.barq.ui.thread.SmsCount(1, 64), true, listOf("السلام عليكم"), emptyList(), -1, {}, {},
+            completions = listOf("الله بكرة بكون عندك", "الله خير").map { dev.saged.barq.domain.Completion("إن شاء $it", it) },
+            onPickSim = {}, onSchedule = {}, onSend = {},
+        )
+    }) { Chat(composer = false) }
+
+    @Test fun frameInbox() = shoot("f-inbox") { InboxFrame(false) }
+    @Test fun frameInboxNav() = shoot("f-inbox-nav") { InboxFrame(true) }
+    @Test fun frameInboxNavDark() = shoot("f-inbox-nav-dark", dark = true) { InboxFrame(true) }
+    @Test fun frameSuggest() = shoot("f-suggest") {
+        Framed({ Column(Modifier.padding(24.dp)) {} }, {
+            dev.saged.barq.ui.thread.Composer("", dev.saged.barq.ui.thread.SmsCount(0, 0), true, listOf("السلام عليكم", "بحكي معك بعدين"), emptyList(), -1, {}, {}, listOf("بالشغل بخلص وبحكي معك", "جاي الآن"), onPickSim = {}, onSchedule = {}, onSend = {})
+        }) { SettingsPart() }
+    }
+    @Test fun frameChat() = shoot("f-chat") { ChatFrame() }
+    @Test fun frameChatDark() = shoot("f-chat-dark", dark = true) { ChatFrame() }
     @Test fun fullInbox() = shoot("n-inbox") { FullInbox() }
     @Test fun fullInboxDark() = shoot("n-inbox-dark", dark = true) { FullInbox() }
     @Test fun chat() = shoot("n-chat") { Chat() }

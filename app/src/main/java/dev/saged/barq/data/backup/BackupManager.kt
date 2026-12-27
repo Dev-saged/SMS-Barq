@@ -101,6 +101,10 @@ data class BackupSettings(
     val pillNav: Boolean = false,
     val learnReplies: Boolean = true,
     val replyTone: String = "FORMAL",
+    // غائبة في النسخ الأقدم من 2.10: يبقى اختيار الهاتف
+    val autoRetry: Boolean? = null,
+    val respectLimit: Boolean? = null,
+    val reactionsAsSms: Boolean? = null,
 )
 
 @Serializable
@@ -135,6 +139,7 @@ fun AppSettings.toBackup() = BackupSettings(
     spamFilter, recycleBin, swipeStart.name, swipeEnd.name, defaultSubId, sendDelayMs, autoReplyEnabled,
     autoReplyMode.name, autoReplyText, autoReplyContactsOnly, autoReplyCooldownMin, autoReplyWindow,
     autoReplyFromMin, autoReplyToMin, backupFrequency.name, pillNav, learnReplies, replyTone.name,
+    autoRetry, respectLimit, reactionsAsSms,
 )
 
 fun BackupSettings.toSettings(base: AppSettings) = base.copy(
@@ -164,6 +169,9 @@ fun BackupSettings.toSettings(base: AppSettings) = base.copy(
     autoReplyFromMin = autoReplyFromMin,
     autoReplyToMin = autoReplyToMin,
     backupFrequency = enumOr(backupFrequency, base.backupFrequency),
+    autoRetry = autoRetry ?: base.autoRetry,
+    respectLimit = respectLimit ?: base.respectLimit,
+    reactionsAsSms = reactionsAsSms ?: base.reactionsAsSms,
 )
 
 /** JSON export/import of messages + Barq settings lists, and automatic scheduled backups. */
@@ -387,26 +395,28 @@ class BackupManager @Inject constructor(
     fun backupFileName(): String =
         "barq-backup-" + SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date()) + ".json.gz"
 
-    /** Writes a backup into the user's chosen folder, or the app's own folder as a fallback. */
+    /**
+     * Writes a backup into the user's chosen folder. When that folder is gone or no longer allowed,
+     * a copy still goes into the app's own folder; false tells the user the chosen one failed.
+     */
     suspend fun runAutomaticBackup(): Boolean = withContext(Dispatchers.IO) {
         val s = settings.current()
         val name = backupFileName()
-        val ok = runCatching {
-            val tree = s.backupTreeUri?.let(Uri::parse)
-            if (tree != null) {
+        val tree = s.backupTreeUri?.let(Uri::parse)
+        val chosen = tree == null || runCatching {
                 val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
                 val doc = DocumentsContract.createDocument(context.contentResolver, parent, MIME, name)
                     ?: error("cannot create file")
                 context.contentResolver.openOutputStream(doc)?.use { export(it) } ?: error("cannot open file")
-            } else {
+        }.onFailure { dev.saged.barq.util.CrashLog.warn("backup-folder", it) }.isSuccess
+        val own = if (tree != null && chosen) true else runCatching {
                 val dir = File(context.getExternalFilesDir(null), "backups").apply { mkdirs() }
                 File(dir, name).outputStream().use { export(it) }
                 // Keep the 3 most recent automatic backups (they live inside Barq's own storage).
                 dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(KEEP_BACKUPS)?.forEach { it.delete() }
-            }
         }.isSuccess
-        if (ok) settings.setLastBackupAt(System.currentTimeMillis())
-        ok
+        if (own) settings.setLastBackupAt(System.currentTimeMillis())
+        chosen && own
     }
 
     companion object {

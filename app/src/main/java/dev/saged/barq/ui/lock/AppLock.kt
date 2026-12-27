@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.lock
 
+import android.app.KeyguardManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.biometric.BiometricManager
@@ -72,8 +73,15 @@ object AppLock {
     /** Shows the system prompt. [onDone] gets true when the owner proved it is them. */
     fun prompt(activity: FragmentActivity, method: LockMethod, onDone: (Boolean) -> Unit) {
         if (prompting) return
+        // بصمة حُذفت من الهاتف بعد تفعيل القفل: قفل الشاشة يفتح بدلها، ولا يبقى صاحبه خارج التطبيق
+        val usable = when {
+            available(activity, method) -> method
+            available(activity, LockMethod.ANY) -> LockMethod.ANY
+            activity.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == false -> return onDone(true)
+            else -> method
+        }
         prompting = true
-        val auth = authenticators(method)
+        val auth = authenticators(usable)
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(activity.getString(R.string.lock_prompt_title))
             .setSubtitle(activity.getString(R.string.lock_prompt_sub))

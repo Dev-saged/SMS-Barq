@@ -40,6 +40,8 @@ class AutoReplyEngine @Inject constructor(
     suspend fun maybeReply(message: MessageEntity) {
         val s = settings.current()
         if (!s.autoReplyEnabled || !message.isIncoming || message.autoReply) return
+        // الأكواد والبنوك والعروض لا يُرد عليها، حتى من رقم جوال وفي وضع الرد الثابت
+        if (message.category != Category.PERSONAL) return
         val address = message.address
         if (!PhoneUtils.isReplyable(address)) return
         if (blockList.isBlockedNumber(address)) return
@@ -59,7 +61,6 @@ class AutoReplyEngine @Inject constructor(
 
     private suspend fun pickReply(message: MessageEntity, s: AppSettings): String? {
         if (s.autoReplyMode == AutoReplyMode.LEARNED) {
-            if (message.category != Category.PERSONAL) return null
             when (val answer = replies.answer(message.body, message.threadId)) {
                 is ReplyEngine.Answer.Send -> return answer.text
                 ReplyEngine.Answer.Silent -> return null
@@ -80,13 +81,17 @@ class AutoReplyEngine @Inject constructor(
 
     private fun inWindow(s: AppSettings): Boolean {
         val c = Calendar.getInstance()
-        val minute = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
-        val from = s.autoReplyFromMin
-        val to = s.autoReplyToMin
-        return if (from <= to) minute in from until to else minute >= from || minute < to
+        return inWindow(c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE), s.autoReplyFromMin, s.autoReplyToMin)
     }
 
-    private companion object {
+    internal companion object {
+        /** Minutes of the day; a window may pass midnight, and equal ends mean the whole day. */
+        fun inWindow(minute: Int, from: Int, to: Int): Boolean = when {
+            from == to -> true
+            from < to -> minute in from until to
+            else -> minute >= from || minute < to
+        }
+
         const val BURST_MAX = 4
         const val BURST_WINDOW_MS = 10 * 60_000L
     }

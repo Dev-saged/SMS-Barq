@@ -225,7 +225,12 @@ data class LearnRow(
     val autoReply: Boolean,
     val category: Category,
     val address: String,
+    /** Part of a bulk send or written by another app: not the user answering someone. */
+    val bulk: Boolean,
 )
+
+/** One learned reply as the user sees it: what it answers, the reply and how often it was used. */
+data class LearnedReply(val incoming: String, val reply: String, val uses: Int)
 
 data class ThreadNames(val threadId: Long, val displayName: String, val addresses: String)
 

@@ -672,4 +672,10 @@
     <string name="new_messages">Mensajes nuevos</string>
     <string name="wn_look_t">Un aspecto nuevo y más tranquilo</string>
     <string name="wn_look_d">La búsqueda está siempre arriba; destacados, archivo, papelera y ajustes están en el menú de tres puntos. ¿Prefieres la barra inferior? Actívala en Ajustes → Apariencia.</string>
+    <string name="reply_learned_title">Lo que aprendió de mí</string>
+    <string name="reply_learned_sub">Leyó %1$s mensajes tuyos y aprendió %2$s respuestas</string>
+    <string name="reply_learned_for">En respuesta a: %1$s</string>
+    <string name="backup_working">Trabajando… quédate en esta página</string>
+    <string name="wn_learn_t">Aprende de tus palabras</string>
+    <string name="wn_learn_d">Completa tu frase a tu manera mientras escribes y sugiere primero tus propias respuestas. Revisa lo aprendido en Ajustes → Herramientas → Respuesta automática.</string>
 </resources>

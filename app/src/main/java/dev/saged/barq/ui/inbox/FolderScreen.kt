@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.inbox
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberEntrance
 import dev.saged.barq.ui.motion.entrance
@@ -62,7 +64,6 @@ import dev.saged.barq.data.db.TrashedMessage
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.data.settings.SettingsRepository
 import dev.saged.barq.ui.components.ConversationRow
-import dev.saged.barq.ui.components.LocalBottomBarInset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -150,7 +151,7 @@ fun FolderScreen(
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = barColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -183,21 +184,21 @@ fun FolderScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.background,
+                    containerColor = barColor(),
+                    scrolledContainerColor = barColor(),
                 ),
                 scrollBehavior = scroll,
             )
         },
     ) { padding ->
         if (skeleton) {
-            ListSkeleton(rows = 6, modifier = Modifier.padding(padding))
+            ListSkeleton(rows = 6, modifier = Modifier.contentSheet(padding))
             return@Scaffold
         }
         CompositionLocalProvider(LocalEntrance provides entrance) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = 24.dp + LocalBottomBarInset.current),
+            modifier = Modifier.contentSheet(padding),
+            contentPadding = PaddingValues(bottom = 24.dp),
         ) {
             if (bin) {
                 item(key = "hint") {

@@ -181,22 +181,30 @@ interface MessageDao {
     )
     fun observeLatestVisible(threadId: Long): Flow<MessageEntity?>
 
-    /** The two newest messages (newest first): the one just sent and what it answers. */
-    @Query(
-        """SELECT * FROM messages WHERE threadId = :threadId AND NOT (box = 6 AND scheduledAt > 0)
-           AND reactionTo = 0
-           ORDER BY date DESC, id DESC LIMIT 2"""
-    )
-    suspend fun lastTurns(threadId: Long): List<MessageEntity>
-
     /** Plain texts of every conversation in time order, one page after the given position. */
     @Query(
-        """SELECT id, threadId, box, body, date, autoReply, category, address FROM messages
+        """SELECT id, threadId, box, body, date, autoReply, category, address,
+           (batchId > 0 OR fromOtherApp = 1) AS bulk FROM messages
            WHERE box IN (1, 2) AND isMms = 0 AND reactionTo = 0
            AND (threadId > :t OR (threadId = :t AND (date > :d OR (date = :d AND id > :i))))
            ORDER BY threadId ASC, date ASC, id ASC LIMIT :limit"""
     )
     suspend fun learnRows(t: Long, d: Long, i: Long, limit: Int): List<LearnRow>
+
+    /** Long texts sent to many people (announcements, invitations): nobody's personal answer. */
+    @Query("SELECT body FROM messages WHERE box = 2 AND length(body) > 25 GROUP BY body HAVING COUNT(DISTINCT threadId) >= 5")
+    suspend fun broadcastBodies(): List<String>
+
+    /** What the user wrote by hand, newest first (how they put words together). */
+    @Query(
+        """SELECT body FROM messages WHERE box = 2 AND autoReply = 0 AND isMms = 0 AND reactionTo = 0
+           AND batchId = 0 AND fromOtherApp = 0 AND length(body) <= 400 AND date > :since
+           ORDER BY date DESC LIMIT :limit"""
+    )
+    suspend fun writtenByMe(since: Long, limit: Int): List<String>
+
+    @Query("SELECT COUNT(*) FROM messages WHERE box = 2 AND autoReply = 0 AND batchId = 0 AND fromOtherApp = 0 AND date > :since")
+    fun observeWrittenByMe(since: Long): Flow<Int>
 
     /** Position of a message in [thread] (newest first) — used to jump to a search result. */
     @Query(
@@ -617,6 +625,12 @@ interface ReplyDao {
 
     @Query("SELECT COUNT(*) FROM reply_memory")
     suspend fun count(): Int
+
+    @Query(
+        """SELECT incoming, reply, SUM(uses) AS uses FROM reply_memory GROUP BY incoming, reply
+           ORDER BY SUM(uses) DESC, MAX(lastUsed) DESC LIMIT :limit"""
+    )
+    fun observeLearned(limit: Int): Flow<List<LearnedReply>>
 
     @Query("SELECT COUNT(*) FROM reply_memory WHERE threadId = 0")
     suspend fun countLegacy(): Int

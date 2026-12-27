@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.contact
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberEntrance
@@ -113,14 +115,14 @@ fun ContactScreen(
     val copiedMsg = stringResource(R.string.number_copied)
 
     Scaffold(
-        containerColor = scheme.background,
+        containerColor = barColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = {},
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
             )
         },
     ) { padding ->
@@ -129,8 +131,7 @@ fun ContactScreen(
         CompositionLocalProvider(LocalEntrance provides rememberEntrance()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+                .contentSheet(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

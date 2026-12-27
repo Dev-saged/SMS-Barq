@@ -44,12 +44,12 @@ class MaintenanceScheduler @Inject constructor(@ApplicationContext private val c
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork("barq-db-compact", ExistingPeriodicWorkPolicy.KEEP, compact)
 
-        // Once a week, charging and idle: the reply memory reads what the user wrote since the last pass.
-        val learn = PeriodicWorkRequestBuilder<ReplyLearnWorker>(7, TimeUnit.DAYS)
-            .setConstraints(Constraints.Builder().setRequiresCharging(true).setRequiresDeviceIdle(true).build())
+        // Once a day, unless the battery is low: the reply memory reads what the user wrote since the last pass.
+        val learn = PeriodicWorkRequestBuilder<ReplyLearnWorker>(1, TimeUnit.DAYS)
+            .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
             .build()
         WorkManager.getInstance(context)
-            .enqueueUniquePeriodicWork("barq-reply-learn", ExistingPeriodicWorkPolicy.KEEP, learn)
+            .enqueueUniquePeriodicWork("barq-reply-learn", ExistingPeriodicWorkPolicy.UPDATE, learn)
     }
 }
 

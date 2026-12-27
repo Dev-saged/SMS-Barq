@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.batch
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberHaptics
@@ -126,14 +128,14 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
     val entrance = rememberEntrance()
 
     Scaffold(
-        containerColor = scheme.background,
+        containerColor = barColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(stringResource(if (vm.external) R.string.external_title else R.string.batch_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
             )
         },
         bottomBar = {
@@ -152,7 +154,7 @@ fun BatchScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: BatchViewMod
             }
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.contentSheet(padding)) {
             val counts = remember(rows) { BatchFilter.entries.associateWith { f -> rows.count { it.matches(f) } } }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),

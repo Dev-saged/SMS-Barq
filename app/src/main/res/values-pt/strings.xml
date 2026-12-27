@@ -672,4 +672,10 @@
     <string name="new_messages">Mensagens novas</string>
     <string name="wn_look_t">Um visual novo e mais calmo</string>
     <string name="wn_look_d">A busca fica sempre no topo; favoritos, arquivo, lixeira e configurações estão no menu de três pontos. Prefere a barra inferior? Ative em Configurações → Aparência.</string>
+    <string name="reply_learned_title">O que aprendeu comigo</string>
+    <string name="reply_learned_sub">Leu %1$s mensagens suas e aprendeu %2$s respostas</string>
+    <string name="reply_learned_for">Em resposta a: %1$s</string>
+    <string name="backup_working">Trabalhando… fique nesta página</string>
+    <string name="wn_learn_t">Aprende com as suas palavras</string>
+    <string name="wn_learn_d">Completa a sua frase do seu jeito e sugere primeiro as suas respostas. Veja o que aprendeu em Configurações → Ferramentas → Resposta automática.</string>
 </resources>

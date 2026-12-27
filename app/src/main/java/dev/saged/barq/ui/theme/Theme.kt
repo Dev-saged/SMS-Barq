@@ -55,7 +55,7 @@ private val LightColors = lightColorScheme(
     outline = Color(0xFF767A83), outlineVariant = Color(0xFFD3D7DE),
     surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF6F8FB),
     surfaceContainer = Color(0xFFEDF1F7), surfaceContainerHigh = Color(0xFFECEFF4),
-    surfaceContainerHighest = Color(0xFFE3E7ED), inverseSurface = Color(0xFF2F3136),
+    surfaceContainerHighest = Color(0xFFE0E7F1), inverseSurface = Color(0xFF2F3136),
     inverseOnSurface = Color(0xFFF1F2F5), inversePrimary = Color(0xFFA6C8FF),
 )
 
@@ -74,7 +74,7 @@ private val DarkColors = darkColorScheme(
     outline = Color(0xFF8D919A), outlineVariant = Color(0xFF3A3E45),
     surfaceContainerLowest = Color(0xFF0C0E10), surfaceContainerLow = Color(0xFF191C20),
     surfaceContainer = Color(0xFF1E2126), surfaceContainerHigh = Color(0xFF24282D),
-    surfaceContainerHighest = Color(0xFF2F3339), inverseSurface = Color(0xFFE6E8EC),
+    surfaceContainerHighest = Color(0xFF2A2F36), inverseSurface = Color(0xFFE6E8EC),
     inverseOnSurface = Color(0xFF2F3136), inversePrimary = Color(0xFF0F5FCB),
 )
 
@@ -159,6 +159,17 @@ object BarqShape {
 @Composable
 fun islandColor(): Color = MaterialTheme.colorScheme.surfaceContainer
 
+/** Fill of every bar (status, top, bottom, navigation), so the content sheet stands apart from them. */
+@Composable
+fun barColor(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
+
+@Composable
+fun isBarqDark(mode: ThemeMode): Boolean = when (mode) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
+
 /** Only the first and last item of a group get the large corners; the rest stay square. */
 fun islandShape(index: Int, count: Int): Shape {
     val top = if (index == 0) BarqShape.Island else 0.dp
@@ -176,11 +187,7 @@ private val BarqShapes = Shapes(
 
 @Composable
 fun BarqTheme(settings: AppSettings, content: @Composable () -> Unit) {
-    val dark = when (settings.themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+    val dark = isBarqDark(settings.themeMode)
     val context = LocalContext.current
     val scheme = when {
         settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->

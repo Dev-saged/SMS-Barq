@@ -1,5 +1,6 @@
 package dev.saged.barq.data
 
+import dev.saged.barq.domain.TextNorm
 import android.content.Context
 import android.provider.BlockedNumberContract
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,8 +26,12 @@ class BlockList @Inject constructor(
     }
 
     suspend fun hasBlockedKeyword(body: String): Boolean {
-        val text = PhoneUtils.normalizeDigits(body)
-        return dao.keywordsOnce().any { it.keyword.isNotBlank() && text.contains(it.keyword, ignoreCase = true) }
+        val text = TextNorm.forIndex(body)
+        return dao.keywordsOnce().any { k ->
+            // «إعلان» تطابق «اعلان» و«٥٠» تطابق «50»؛ كلمة من رموز فقط تُقارَن كما هي
+            val word = TextNorm.forName(k.keyword)
+            if (word.isNotEmpty()) word in text else k.keyword.isNotBlank() && k.keyword in body
+        }
     }
 
     suspend fun blockNumber(number: String) {

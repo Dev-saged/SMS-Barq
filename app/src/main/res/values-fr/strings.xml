@@ -672,4 +672,10 @@
     <string name="new_messages">Nouveaux messages</string>
     <string name="wn_look_t">Un nouveau style plus calme</string>
     <string name="wn_look_d">La recherche est toujours en haut ; favoris, archives, corbeille et réglages sont dans le menu à trois points. Vous préférez la barre du bas ? Activez-la dans Réglages → Apparence.</string>
+    <string name="reply_learned_title">Ce qu’il a appris de moi</string>
+    <string name="reply_learned_sub">%1$s de vos messages lus, %2$s réponses apprises</string>
+    <string name="reply_learned_for">En réponse à : %1$s</string>
+    <string name="backup_working">En cours… restez sur cette page</string>
+    <string name="wn_learn_t">Il apprend de vos mots</string>
+    <string name="wn_learn_d">Il termine vos phrases à votre façon et propose d’abord vos propres réponses. Voyez ce qu’il a appris dans Réglages → Outils → Réponse automatique.</string>
 </resources>

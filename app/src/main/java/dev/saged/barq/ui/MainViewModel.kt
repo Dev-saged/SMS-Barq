@@ -32,6 +32,7 @@ class MainViewModel @Inject constructor(
     private val engine: SendEngine,
     private val contactsWatcher: ContactsWatcher,
     private val providerWatcher: ProviderWatcher,
+    private val replyEngine: dev.saged.barq.domain.ReplyEngine,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings?> =
@@ -71,6 +72,8 @@ class MainViewModel @Inject constructor(
         _isDefault.value = isDefaultSmsApp()
         viewModelScope.launch {
             sync.sync()
+            // بعد أول استيراد للرسائل: التعلّم منها فوراً لا عند التشغيل التالي
+            replyEngine.catchUp()
             // Once per launch, every failed message is checked again against the system store:
             // one that went out after all (sent by another app) is shown as sent.
             sync.reconcile(repairFailed = !repairedThisLaunch)
@@ -89,6 +92,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             conversations.refreshNames(rebuildIndex = true)
             sync.sync()
+            replyEngine.catchUp()
         }
     }
 
