@@ -229,6 +229,9 @@ data class LearnRow(
     val bulk: Boolean,
 )
 
+/** A text the user wrote and the conversation it went to. */
+data class WrittenRow(val threadId: Long, val body: String)
+
 /** One learned reply as the user sees it: what it answers, the reply and how often it was used. */
 data class LearnedReply(val incoming: String, val reply: String, val uses: Int)
 

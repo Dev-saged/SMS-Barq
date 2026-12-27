@@ -69,6 +69,7 @@ class SettingsViewModel @Inject constructor(
     private val updates: UpdateManager,
     private val conversations: dev.saged.barq.data.ConversationRepository,
     private val replies: dev.saged.barq.domain.ReplyEngine,
+    @dev.saged.barq.di.AppScope private val appScope: kotlinx.coroutines.CoroutineScope,
     simRepository: SimRepository,
 ) : ViewModel() {
     val settings = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
@@ -104,7 +105,7 @@ class SettingsViewModel @Inject constructor(
     fun update(block: suspend SettingsRepository.() -> Unit) = viewModelScope.launch { repo.block() }
 
     /** Conversations already here are sorted again, not only the next messages. */
-    fun setSpamFilter(on: Boolean) = viewModelScope.launch {
+    fun setSpamFilter(on: Boolean) = appScope.launch {
         repo.setSpamFilter(on)
         conversations.reclassify(personalToo = true)
     }
@@ -134,7 +135,7 @@ class SettingsViewModel @Inject constructor(
     fun import(uri: Uri, done: (Int?) -> Unit) = work {
         val result = runCatching { backup.import(uri) }.getOrNull()
         done(result?.imported)
-        if ((result?.imported ?: 0) > 0 && repo.current().learnReplies) replies.rebuild()
+        if ((result?.imported ?: 0) > 0) replies.learnImported()
         // The backup carries settings too: ask before replacing the current ones.
         if (result?.settings != null) pendingSettings.value = result.settings
     }

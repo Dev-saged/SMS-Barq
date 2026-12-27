@@ -1,5 +1,7 @@
 package dev.saged.barq.domain
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -57,7 +59,10 @@ class ReplyEngine @Inject constructor(
         .flatMapLatest { messages.observeWrittenByMe(it) }
 
     @Volatile private var cached: ReplyIndex? = null
-    @Volatile private var phrases: PhraseModel? = null
+    private var phrases: Deferred<PhraseModel>? = null
+    private val phraseGate = Any()
+    /** The memory is replaced or cleared by one at a time, so a running rebuild never undoes a clear. */
+    private val memoryLock = Mutex()
     private val lock = Mutex()
 
     private suspend fun index(): ReplyIndex = cached ?: lock.withLock {
@@ -90,7 +95,7 @@ class ReplyEngine @Inject constructor(
     }
 
     /** [last] together with what the same person wrote just before it, as one text. */
-    private suspend fun burst(threadId: Long, last: String): String {
+    suspend fun burst(threadId: Long, last: String): String {
         if (threadId <= 0L) return last
         val rows = messages.recentInThread(threadId, CONTEXT_DEPTH)
         if (rows.firstOrNull()?.let { it.box == Box.INBOX && it.body == last } != true) return last
@@ -104,20 +109,29 @@ class ReplyEngine @Inject constructor(
     }
 
     /** Ways to go on with [draft] in the user's own wording; empty when learning is switched off. */
-    suspend fun complete(draft: String, limit: Int = 3): List<Completion> {
-        val s = settings.current()
-        if (!s.learnReplies) return emptyList()
-        return withContext(Dispatchers.Default) {
-            val model = phrases ?: lock.withLock {
-                phrases ?: PhraseModel().also { m ->
-                    val broadcast = messages.broadcastBodies().toHashSet()
-                    messages.writtenByMe(s.replyClearedAt, PHRASE_ROWS).asReversed().forEach { if (it !in broadcast) m.learn(it) }
-                    phrases = m
-                }
-            }
-            model.complete(draft, limit)
-        }
+    suspend fun complete(draft: String, threadId: Long = 0, limit: Int = 3): List<Completion> {
+        if (!settings.current().learnReplies) return emptyList()
+        val model = phraseModel().await()
+        return withContext(Dispatchers.Default) { model.complete(draft, limit, threadId) }
     }
+
+    /** Reads the user's wording ahead of the first word typed. */
+    fun warmPhrases() {
+        scope.launch { if (settings.current().learnReplies) phraseModel() }
+    }
+
+    /** Built once outside any screen, so typing on never cancels it. */
+    private fun phraseModel(): Deferred<PhraseModel> = synchronized(phraseGate) {
+        phrases?.takeUnless { it.isCancelled } ?: scope.async(Dispatchers.Default) {
+            PhraseModel().also { m ->
+                val broadcast = messages.broadcastBodies().toHashSet()
+                messages.writtenByMe(settings.current().replyClearedAt, PHRASE_ROWS).asReversed()
+                    .forEach { if (it.body !in broadcast) m.learn(it.body, it.threadId) }
+            }
+        }.also { phrases = it }
+    }
+
+    private fun dropPhrases() = synchronized(phraseGate) { phrases = null }
 
     /** The reply sent automatically, only when confident enough. */
     suspend fun best(incoming: String, threadId: Long = 0): String? {
@@ -178,7 +192,7 @@ class ReplyEngine @Inject constructor(
     /** Called after the user sent [body] in [threadId]: learns it when it answers an incoming text. */
     suspend fun onUserSent(threadId: Long, body: String) {
         if (!settings.current().learnReplies) return
-        phrases?.learn(body)
+        synchronized(phraseGate) { phrases }?.takeIf { it.isCompleted && !it.isCancelled }?.await()?.learn(body, threadId)
         val conversation = conversations.get(threadId) ?: return
         if (PhoneUtils.splitAddresses(conversation.addresses).size != 1) return
         val rows = messages.recentInThread(threadId, CONTEXT_DEPTH).filterNot { it.box == Box.QUEUED && it.scheduledAt > 0 }
@@ -205,16 +219,17 @@ class ReplyEngine @Inject constructor(
     }
 
     /**
-     * The user took the chip [suggested] for [incoming] but sent [sent] instead: the chip loses a use
-     * (and goes away when spent) and the corrected text gains one, so the next suggestion is closer.
+     * The user took the chip [suggested] but sent [sent] instead: the chip loses a use (and goes away
+     * when spent) and the corrected text gains one, so the next suggestion is closer. [incoming]: the
+     * texts the chip answered (the last message, and it joined with the ones just before it).
      */
-    suspend fun onSuggestionEdited(incoming: String, suggested: String, sent: String, threadId: Long = 0) {
+    suspend fun onSuggestionEdited(incoming: List<String>, suggested: String, sent: String, threadId: Long = 0) {
         if (!settings.current().learnReplies) return
         if (ReplyText.replyKey(suggested) == ReplyText.replyKey(sent)) return
-        val key = ReplyText.key(incoming)
-        if (key.isBlank()) return
+        val keys = keysOf(incoming)
+        val key = keys.lastOrNull() ?: return
         db.withTransaction {
-            replies.demote(key, suggested)
+            keys.forEach { replies.demote(it, suggested) }
             replies.deleteSpent()
             val at = System.currentTimeMillis()
             if (ReplyText.isSafeReply(sent) && replies.bump(key, sent.trim(), threadId, at) == 0) {
@@ -225,12 +240,20 @@ class ReplyEngine @Inject constructor(
     }
 
     /** "Don't suggest this again": [reply] is forgotten for texts like [incoming] and never learned back. */
-    suspend fun block(incoming: String, reply: String) {
-        val key = ReplyText.key(incoming)
-        if (key.isBlank()) return
+    suspend fun block(incoming: List<String>, reply: String) = blockKeys(keysOf(incoming), reply)
+
+    /** The same for a reply picked from the list of learned ones, by the key it is stored under. */
+    suspend fun forget(learned: LearnedReply) = blockKeys(listOf(learned.incoming), learned.reply)
+
+    private fun keysOf(texts: List<String>) = texts.map(ReplyText::key).filter { it.isNotBlank() }.distinct()
+
+    private suspend fun blockKeys(keys: List<String>, reply: String) {
+        if (keys.isEmpty()) return
         db.withTransaction {
-            replies.block(ReplyBlockEntity(incoming = key, reply = reply, blockedAt = System.currentTimeMillis()))
-            replies.forget(key, reply)
+            keys.forEach { key ->
+                replies.block(ReplyBlockEntity(incoming = key, reply = reply, blockedAt = System.currentTimeMillis()))
+                replies.forget(key, reply)
+            }
         }
         cached = null
     }
@@ -239,8 +262,16 @@ class ReplyEngine @Inject constructor(
     fun rebuild() {
         scope.launch {
             settings.setReplyClearedAt(0)
-            phrases = null
+            dropPhrases()
             runCatching { rebuildNow() }.onFailure { CrashLog.warn("reply-learn", it) }
+        }
+    }
+
+    /** Messages were brought in from a backup: adds what they teach, keeps corrections and an earlier "clear". */
+    fun learnImported() {
+        scope.launch {
+            dropPhrases()
+            if (settings.current().learnReplies) runCatching { rebuildNow(since = 0) }.onFailure { CrashLog.warn("reply-learn", it) }
         }
     }
 
@@ -262,15 +293,15 @@ class ReplyEngine @Inject constructor(
         rebuildNow(since = if (s.replyLearnVersion < LEARN_VERSION) null else s.replyLearnedAt)
     }
 
-    suspend fun clear() {
+    suspend fun clear() = memoryLock.withLock {
         replies.clear()
         replies.clearBlocked()
         val now = System.currentTimeMillis()
         settings.setReplyClearedAt(now)
         settings.setReplyLearnedAt(now)
         settings.setReplyLearnVersion(LEARN_VERSION)
-        cached = null
-        phrases = null
+        lock.withLock { cached = null }
+        dropPhrases()
     }
 
     private suspend fun rebuildNow(since: Long? = null) {
@@ -291,7 +322,7 @@ class ReplyEngine @Inject constructor(
             var d = Long.MIN_VALUE
             var i = Long.MIN_VALUE
             while (true) {
-                val page = messages.learnRows(t, d, i, PAGE)
+                val page = messages.learnRows(t, d, i, (from - ReplyPairing.WINDOW_MS).coerceAtLeast(0), PAGE)
                 if (page.isEmpty()) break
                 read += page.size
                 for (row in page) {
@@ -322,6 +353,9 @@ class ReplyEngine @Inject constructor(
                 .sortedWith(compareByDescending<Memory> { it.uses }.thenByDescending { it.lastUsed })
                 .take(MAX_ROWS)
                 .map { ReplyMemoryEntity(incoming = it.incoming, reply = it.reply, uses = it.uses, lastUsed = it.lastUsed, threadId = it.threadId) }
+            memoryLock.withLock {
+            // مُسحت الذاكرة أثناء القراءة: ما قُرئ قديم كله
+            if (settings.current().replyClearedAt > from) return
             db.withTransaction {
                 if (since == null) {
                     replies.clear()
@@ -339,6 +373,7 @@ class ReplyEngine @Inject constructor(
                 settings.setReplyLearnVersion(LEARN_VERSION)
             }
             cached = null
+            }
         } finally {
             busy.value = false
         }

@@ -127,7 +127,7 @@ class SettingsWorkTest {
     private fun groupsVm(id: Long = -1) =
         GroupsViewModel(context, SavedStateHandle(mapOf("groupId" to id)), db.groups(), contacts, PhoneGroups(context, contacts), db)
 
-    private fun tools() = ToolsViewModel(blocks, db.rules(), db.templates(), replies, conversations, settings)
+    private fun tools() = ToolsViewModel(blocks, db.rules(), db.templates(), replies, conversations, settings, scope)
 
     private fun history() = runBlocking {
         person(1, "محمود"); person(2, "سامي"); person(3, "ليلى")
@@ -181,7 +181,7 @@ class SettingsWorkTest {
         runBlocking { replies.refresh() }
         val chips = runBlocking { replies.suggest("وينك اليوم", 3, 2) }
         assertEquals("بالشغل بخلص وبحكي معك", chips.first().reply)
-        assertEquals("بخلص وبحكي معك", runBlocking { replies.complete("بالشغل ") }.first().label)
+        assertEquals("بخلص وبحكي معك", runBlocking { replies.complete("بالشغل ", 2) }.first().label)
         assertTrue(runBlocking { replies.analysed.first() } == 6)
     }
 
@@ -212,7 +212,7 @@ class SettingsWorkTest {
         Thread.sleep(300)
         runBlocking { replies.refresh() }
         assertEquals(0, runBlocking { db.replies().count() })
-        assertTrue(runBlocking { replies.complete("بالشغل ") }.isEmpty())
+        assertTrue(runBlocking { replies.complete("بالشغل ", 2) }.isEmpty())
     }
 
     @Test fun aRemovedReplyIsNotLearnedBack() {
@@ -225,6 +225,44 @@ class SettingsWorkTest {
         replies.rebuild()
         Thread.sleep(500)
         assertTrue(runBlocking { replies.learned.first().none { it.reply == r.reply && it.incoming == r.incoming } })
+    }
+
+    @Test fun removingWorksForWordsTheStemmerWouldCutTwice() {
+        runBlocking {
+            person(1, "محمود"); repeat(2) { says(1, "كيف الوالدين"); iSay(1, "بخير الحمد لله") }
+            replies.refresh()
+            val r = replies.learned.first().single()
+            replies.forget(r)
+            assertTrue(replies.learned.first().isEmpty())
+            replies.refresh()
+            assertTrue(replies.suggest("كيف الوالدين", 3, 1).none { it.reply == "بخير الحمد لله" })
+        }
+    }
+
+    @Test fun aChipBlockedAfterTwoMessagesInARowStaysAway() = runBlocking {
+        person(1, "محمود")
+        repeat(3) { says(1, "السلام عليكم"); says(1, "وينك اليوم", gap = 20_000); iSay(1, "بالشغل حبيبي بخلص وبحكي معك") }
+        says(1, "السلام عليكم"); says(1, "وينك اليوم", gap = 20_000)
+        replies.refresh()
+        val chip = replies.suggest("وينك اليوم", 3, 1).first().reply
+        assertEquals("بالشغل حبيبي بخلص وبحكي معك", chip)
+        replies.block(listOf("وينك اليوم", replies.burst(1, "وينك اليوم")), chip)
+        assertTrue(replies.suggest("وينك اليوم", 3, 1).none { it.reply == chip })
+    }
+
+    @Test fun importingABackupKeepsAnEarlierClear() {
+        history()
+        runBlocking { replies.refresh(); replies.clear() }
+        replies.learnImported()
+        Thread.sleep(500)
+        assertEquals(0, runBlocking { db.replies().count() })
+    }
+
+    @Test fun oneLinkDoesNotMarkAFriendsWholeHistoryAsSpam() = runBlocking {
+        person(1, "0599000001"); says(1, "كيفك"); says(1, "هي الموقع https://maps.app.goo.gl/x اضغط على الرابط")
+        conversations.reclassify(personalToo = true)
+        assertEquals(Category.SPAM, db.conversations().get(1)?.category)
+        assertEquals(1, db.messages().recentInThread(1, 9).count { it.category == Category.SPAM })
     }
 
     @Test fun theReplyWindowPassesMidnightAndEqualEndsMeanAllDay() {

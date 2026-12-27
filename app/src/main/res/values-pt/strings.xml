@@ -564,7 +564,7 @@
     <string name="language">Idioma</string>
     <string name="language_system">Idioma do sistema</string>
     <string name="pill_nav">Barra de navegação inferior</string>
-    <string name="pill_nav_sub">Uma barra flutuante para alternar entre Mensagens, Favoritas, Arquivo e Configurações</string>
+    <string name="pill_nav_sub">Uma barra inferior para alternar entre Mensagens, Favoritas, Arquivo e Configurações</string>
     <string-array name="default_templates">
         <item>Ok</item>
         <item>Estou a caminho</item>

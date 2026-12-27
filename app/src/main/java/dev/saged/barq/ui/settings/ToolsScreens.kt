@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.settings
 
+import kotlinx.coroutines.CoroutineScope
+import dev.saged.barq.di.AppScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -95,6 +97,7 @@ class ToolsViewModel @Inject constructor(
     private val replyEngine: ReplyEngine,
     private val conversations: ConversationRepository,
     val settingsRepo: SettingsRepository,
+    @AppScope private val appScope: CoroutineScope,
 ) : ViewModel() {
     private fun <T> kotlinx.coroutines.flow.Flow<List<T>>.state() = stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -104,8 +107,8 @@ class ToolsViewModel @Inject constructor(
     val templateList = templates.observe().state()
     val replyCount = replyEngine.count.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
     val replyBusy = replyEngine.busy
-    val analysed = replyEngine.analysed.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
-    val learned = replyEngine.learned.state()
+    val analysed = replyEngine.analysed.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    val learned = replyEngine.learned.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val settings = settingsRepo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
     private fun io(block: suspend () -> Unit) = viewModelScope.launch { block() }
@@ -115,15 +118,16 @@ class ToolsViewModel @Inject constructor(
     fun blockKeyword(k: String) = io { blockList.blockKeyword(k) }
     fun unblockKeyword(e: dev.saged.barq.data.db.BlockedKeywordEntity) = io { blockList.unblockKeyword(e) }
 
-    fun saveRule(sender: String, category: Category) = io {
+    /** Outlives the screen: leaving at once must not sort only half the conversations. */
+    fun saveRule(sender: String, category: Category) = appScope.launch {
         val name = sender.trim()
-        if (name.isEmpty()) return@io
+        if (name.isEmpty()) return@launch
         // قاعدة واحدة لكل مرسل: الجديدة تحل محل القديمة
         val old = rules.all().firstOrNull { PhoneUtils.same(it.sender, name) || it.sender.equals(name, ignoreCase = true) }
         rules.upsert(CategoryRuleEntity(id = old?.id ?: 0, sender = name, category = category))
         conversations.reclassify(personalToo = true)
     }
-    fun deleteRule(id: Long) = io {
+    fun deleteRule(id: Long) = appScope.launch {
         rules.delete(id)
         conversations.reclassify(personalToo = true)
     }
@@ -146,7 +150,7 @@ class ToolsViewModel @Inject constructor(
 
     fun rebuildReplies() = replyEngine.rebuild()
     fun clearReplies() = io { replyEngine.clear() }
-    fun forgetReply(r: LearnedReply) = io { replyEngine.block(r.incoming, r.reply) }
+    fun forgetReply(r: LearnedReply) = io { replyEngine.forget(r) }
 
     /** What the engine would answer to [incoming]: the reply and whether it would be sent by itself. */
     fun tryReply(incoming: String, onResult: (List<Pair<String, Boolean>>) -> Unit) = io {

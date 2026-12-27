@@ -832,8 +832,8 @@
     <string name="wn_look_t">شكل جديد أهدى</string>
     <string name="wn_look_d">البحث صار فوق دايماً، والمفضلة والأرشيف والسلة والإعدادات في قائمة النقاط الثلاث. بدك الشريط السفلي؟ رجّعه من الإعدادات ← المظهر.</string>
     <string name="reply_learned_title">ما تعلّمه من كلامي</string>
-    <string name="reply_learned_sub">حلّل %1$s رسالة كتبتها، وتعلّم منها %2$s رداً</string>
-    <string name="reply_learned_for">رداً على: %1$s</string>
+    <string name="reply_learned_sub">رسائلك التي حلّلها: %1$s · الردود التي تعلّمها: %2$s</string>
+    <string name="reply_learned_for">لرسالة كلماتها: %1$s</string>
     <string name="backup_working">جارٍ العمل… ابقَ في هذه الصفحة</string>
     <string name="wn_learn_t">يتعلّم من كلامك</string>
     <string name="wn_learn_d">يكمل جملتك وأنت تكتب بأسلوبك، ويقترح ردودك أنت أولاً. شوف ما تعلّمه واحذف ما لا يعجبك من الإعدادات ← الأدوات ← الرد التلقائي.</string>

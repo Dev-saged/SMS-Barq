@@ -697,8 +697,8 @@
     <string name="wn_look_t">A calmer new look</string>
     <string name="wn_look_d">Search is always at the top; starred, archive, bin and settings are in the three-dot menu. Prefer the bottom bar? Turn it on in Settings → Appearance.</string>
     <string name="reply_learned_title">What it learned from me</string>
-    <string name="reply_learned_sub">Read %1$s messages you wrote and learned %2$s replies</string>
-    <string name="reply_learned_for">In reply to: %1$s</string>
+    <string name="reply_learned_sub">Your messages read: %1$s · replies learned: %2$s</string>
+    <string name="reply_learned_for">For a message with: %1$s</string>
     <string name="backup_working">Working… stay on this page</string>
     <string name="wn_learn_t">It learns from your words</string>
     <string name="wn_learn_d">It finishes your sentence your way as you type, and suggests your own replies first. See and remove what it learned in Settings → Tools → Auto reply.</string>

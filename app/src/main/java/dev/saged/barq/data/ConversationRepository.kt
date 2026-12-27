@@ -1,5 +1,6 @@
 package dev.saged.barq.data
 
+import kotlinx.coroutines.sync.withLock
 import dev.saged.barq.domain.Classifier
 import android.content.Context
 import androidx.room.withTransaction
@@ -320,7 +321,7 @@ class ConversationRepository @Inject constructor(
      * chose by hand are never touched. Runs after contacts change and once after updating;
      * [personalToo] when a rule or the spam filter changed, which can also move a personal one.
      */
-    suspend fun reclassify(personalToo: Boolean = false) = withContext(Dispatchers.IO) {
+    suspend fun reclassify(personalToo: Boolean = false) = withContext(Dispatchers.IO) { sortLock.withLock {
         val s = settings.current()
         val ruleList = rules.all()
         conversations.all().forEach { conv ->
@@ -330,10 +331,15 @@ class ConversationRepository @Inject constructor(
             val category = Classifier.classify(address, latest.body, latest.otp, contacts.isContact(address), s.spamFilter, ruleList)
             if (category != conv.category) {
                 conversations.setCategory(conv.threadId, category, locked = false)
-                messages.setIncomingCategory(conv.threadId, category)
+                // رابط واحد من صديق لا يجعل رسائله القديمة كلها مزعجة: القاعدة وحدها تشمل المحادثة كاملة
+                if (category == Category.PERSONAL || Classifier.matchRule(address, ruleList) != null) {
+                    messages.setIncomingCategory(conv.threadId, category)
+                } else messages.setMessageCategory(latest.id, category)
             }
         }
-    }
+    } }
+
+    private val sortLock = kotlinx.coroutines.sync.Mutex()
 
     // ---------------------------------------------------------------- one conversation per number
 

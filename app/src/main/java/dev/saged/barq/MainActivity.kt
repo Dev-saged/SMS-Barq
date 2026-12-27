@@ -1,5 +1,6 @@
 package dev.saged.barq
 
+import dev.saged.barq.ui.theme.barColor
 import dev.saged.barq.ui.theme.isBarqDark
 import android.graphics.Color
 import androidx.activity.SystemBarStyle
@@ -82,7 +83,7 @@ class MainActivity : FragmentActivity() {
                 }
                 BarqTheme(s) {
                     CompositionLocalProvider(LocalContacts provides contacts) {
-                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                        Box(Modifier.fillMaxSize().background(barColor())) {
                             SharedTransitionLayout(Modifier.fillMaxSize()) {
                                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                                     BarqNavHost(

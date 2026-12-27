@@ -80,6 +80,10 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - الأرقام الفلسطينية ← 05x (PhoneUtils.localPs)؛ matchKey آخر 9 خانات.
 
 ## Solved bugs (never reintroduce)
+- 2.10.0 reply_memory.incoming مفتاح جاهز: لا تمرّره على ReplyText.key ثانية (الجذر يتغير: «والدين» ← «دين»)؛ الحذف من القائمة عبر ReplyEngine.forget.
+- 2.10.0 الاقتراح قد يكون لرسالتين مدموجتين (ReplyEngine.burst): الحظر والتصحيح يأخذان النصّين معاً.
+- 2.10.0 تكملة الجملة: عبارة كُتبت لشخص واحد لا تظهر إلا في محادثته (PhraseModel.SHARED). بناء النموذج في AppScope لا في الشاشة.
+- 2.10.0 reclassify بلا قاعدة مطابقة يغيّر أحدث رسالة فقط لا التاريخ كله، ويعمل في AppScope.
 - 2.9.0 أول عنصر في قائمة الوارد (key = "top"، ارتفاع 1dp) مرساة: بدونه تُدرَج الشرائح وشريط البحث فوق الظاهر فلا تُرى. لا تحذفه ولا تجعله 0dp.
 - 2.9.0 روابط الأرقام داخل الفقاعة المرسلة بلون المحتوى لا primary (الفقاعة نفسها primary). quiet لا يشمل رسالة فشل تسليمها أو أرسلها تطبيق آخر.
 - Solved bug (2.2.1) InboxScreen انهيار IndexOutOfBounds "index N in ItemSnapshotList of size N": السبب convCount خارج LazyColumn (قيمة قديمة)؛ الإصلاح: اقرأ pagingItems.itemCount داخل محتوى LazyColumn دائماً، ولا تمرّره كمتغير من التركيب.

@@ -181,15 +181,15 @@ interface MessageDao {
     )
     fun observeLatestVisible(threadId: Long): Flow<MessageEntity?>
 
-    /** Plain texts of every conversation in time order, one page after the given position. */
+    /** Plain texts of every conversation after [since] in time order, one page after the given position. */
     @Query(
         """SELECT id, threadId, box, body, date, autoReply, category, address,
            (batchId > 0 OR fromOtherApp = 1) AS bulk FROM messages
-           WHERE box IN (1, 2) AND isMms = 0 AND reactionTo = 0
+           WHERE box IN (1, 2) AND isMms = 0 AND reactionTo = 0 AND date > :since
            AND (threadId > :t OR (threadId = :t AND (date > :d OR (date = :d AND id > :i))))
            ORDER BY threadId ASC, date ASC, id ASC LIMIT :limit"""
     )
-    suspend fun learnRows(t: Long, d: Long, i: Long, limit: Int): List<LearnRow>
+    suspend fun learnRows(t: Long, d: Long, i: Long, since: Long, limit: Int): List<LearnRow>
 
     /** Long texts sent to many people (announcements, invitations): nobody's personal answer. */
     @Query("SELECT body FROM messages WHERE box = 2 AND length(body) > 25 GROUP BY body HAVING COUNT(DISTINCT threadId) >= 5")
@@ -197,11 +197,11 @@ interface MessageDao {
 
     /** What the user wrote by hand, newest first (how they put words together). */
     @Query(
-        """SELECT body FROM messages WHERE box = 2 AND autoReply = 0 AND isMms = 0 AND reactionTo = 0
+        """SELECT threadId, body FROM messages WHERE box = 2 AND autoReply = 0 AND isMms = 0 AND reactionTo = 0
            AND batchId = 0 AND fromOtherApp = 0 AND length(body) <= 400 AND date > :since
            ORDER BY date DESC LIMIT :limit"""
     )
-    suspend fun writtenByMe(since: Long, limit: Int): List<String>
+    suspend fun writtenByMe(since: Long, limit: Int): List<WrittenRow>
 
     @Query("SELECT COUNT(*) FROM messages WHERE box = 2 AND autoReply = 0 AND batchId = 0 AND fromOtherApp = 0 AND date > :since")
     fun observeWrittenByMe(since: Long): Flow<Int>
@@ -263,6 +263,9 @@ interface MessageDao {
 
     @Query("UPDATE messages SET category = :category WHERE threadId = :threadId AND box = 1")
     suspend fun setIncomingCategory(threadId: Long, category: Category)
+
+    @Query("UPDATE messages SET category = :category WHERE id = :id")
+    suspend fun setMessageCategory(id: Long, category: Category)
 
     @Query("UPDATE messages SET starred = :starred WHERE id = :id")
     suspend fun setStarred(id: Long, starred: Boolean)

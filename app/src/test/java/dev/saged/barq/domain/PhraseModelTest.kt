@@ -29,6 +29,18 @@ class PhraseModelTest {
         assertTrue(m.complete("شوف ", 3).isEmpty())
     }
 
+    @Test fun whatWasWrittenToOnePersonStaysInTheirConversation() {
+        val m = PhraseModel()
+        repeat(3) { m.learn("سلم على خالتي هدى", thread = 1) }
+        assertTrue(m.complete("سلم على ", 3, thread = 2).isEmpty())
+        assertEquals("سلم على خالتي هدى", m.complete("سلم على ", 3, thread = 1).first().text)
+        m.learn("سلم على خالتي هدى", thread = 2)
+        assertEquals("سلم على خالتي هدى", m.complete("سلم على ", 3, thread = 3).first().text)
+    }
+
+    @Test fun aNewLineIsKept() =
+        assertEquals("أهلا\nمشغول شوي", model("مشغول شوي", "مشغول شوي").complete("أهلا\nمشغول", 3).first().text)
+
     @Test fun aNewSentenceIsNotAContinuation() =
         assertTrue(model("تمام. وينك هلق", "تمام. وينك هلق").complete("تمام ", 3).isEmpty())
 
