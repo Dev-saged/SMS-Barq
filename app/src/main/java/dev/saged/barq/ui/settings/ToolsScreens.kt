@@ -1,5 +1,17 @@
 package dev.saged.barq.ui.settings
 
+import kotlinx.coroutines.CoroutineScope
+import dev.saged.barq.di.AppScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
+import dev.saged.barq.ui.components.localDigits
+import dev.saged.barq.ui.components.TimeFormat
+import dev.saged.barq.domain.PhoneUtils
+import dev.saged.barq.data.db.LearnedReply
+import dev.saged.barq.data.ConversationRepository
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.pressScale
@@ -83,7 +95,9 @@ class ToolsViewModel @Inject constructor(
     private val rules: RuleDao,
     private val templates: TemplateDao,
     private val replyEngine: ReplyEngine,
+    private val conversations: ConversationRepository,
     val settingsRepo: SettingsRepository,
+    @AppScope private val appScope: CoroutineScope,
 ) : ViewModel() {
     private fun <T> kotlinx.coroutines.flow.Flow<List<T>>.state() = stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -93,6 +107,8 @@ class ToolsViewModel @Inject constructor(
     val templateList = templates.observe().state()
     val replyCount = replyEngine.count.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
     val replyBusy = replyEngine.busy
+    val analysed = replyEngine.analysed.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    val learned = replyEngine.learned.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val settings = settingsRepo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
     private fun io(block: suspend () -> Unit) = viewModelScope.launch { block() }
@@ -102,29 +118,39 @@ class ToolsViewModel @Inject constructor(
     fun blockKeyword(k: String) = io { blockList.blockKeyword(k) }
     fun unblockKeyword(e: dev.saged.barq.data.db.BlockedKeywordEntity) = io { blockList.unblockKeyword(e) }
 
-    fun saveRule(sender: String, category: Category) = io {
-        if (sender.isNotBlank()) rules.upsert(CategoryRuleEntity(sender = sender.trim(), category = category))
+    /** Outlives the screen: leaving at once must not sort only half the conversations. */
+    fun saveRule(sender: String, category: Category) = appScope.launch {
+        val name = sender.trim()
+        if (name.isEmpty()) return@launch
+        // قاعدة واحدة لكل مرسل: الجديدة تحل محل القديمة
+        val old = rules.all().firstOrNull { PhoneUtils.same(it.sender, name) || it.sender.equals(name, ignoreCase = true) }
+        rules.upsert(CategoryRuleEntity(id = old?.id ?: 0, sender = name, category = category))
+        conversations.reclassify(personalToo = true)
     }
-    fun deleteRule(id: Long) = io { rules.delete(id) }
+    fun deleteRule(id: Long) = appScope.launch {
+        rules.delete(id)
+        conversations.reclassify(personalToo = true)
+    }
 
     fun saveTemplate(t: TemplateEntity?, text: String) = io {
         if (text.isBlank()) return@io
-        templates.upsert(t?.copy(text = text.trim()) ?: TemplateEntity(text = text.trim(), position = templateList.value.size))
+        templates.upsert(t?.copy(text = text.trim()) ?: TemplateEntity(text = text.trim(), position = (templateList.value.maxOfOrNull { it.position } ?: -1) + 1))
     }
     fun deleteTemplate(id: Long) = io { templates.delete(id) }
 
     fun setAutoReplyMode(mode: AutoReplyMode) = io {
         settingsRepo.setAutoReplyMode(mode)
-        if (mode == AutoReplyMode.LEARNED) replyEngine.rebuildIfEmpty()
+        if (mode == AutoReplyMode.LEARNED) replyEngine.catchUp()
     }
 
     fun setLearning(on: Boolean) = io {
         settingsRepo.setLearnReplies(on)
-        if (on) replyEngine.rebuildIfEmpty()
+        if (on) replyEngine.catchUp()
     }
 
     fun rebuildReplies() = replyEngine.rebuild()
     fun clearReplies() = io { replyEngine.clear() }
+    fun forgetReply(r: LearnedReply) = io { replyEngine.forget(r) }
 
     /** What the engine would answer to [incoming]: the reply and whether it would be sent by itself. */
     fun tryReply(incoming: String, onResult: (List<Pair<String, Boolean>>) -> Unit) = io {
@@ -212,7 +238,9 @@ internal fun TextInputDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(first, second) }) { Text(stringResource(R.string.save)) } },
+        confirmButton = {
+            TextButton(onClick = { onSave(first, second) }, enabled = first.isNotBlank()) { Text(stringResource(R.string.save)) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
@@ -318,7 +346,7 @@ fun RulesScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { adding = false; vm.saveRule(sender, category) }) { Text(stringResource(R.string.save)) }
+                TextButton(onClick = { adding = false; vm.saveRule(sender, category) }, enabled = sender.isNotBlank()) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton(onClick = { adding = false }) { Text(stringResource(R.string.cancel)) } },
         )
@@ -371,10 +399,11 @@ fun TemplatesScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
 // ---------------------------------------------------------------------------------- auto reply
 
 @Composable
-fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
+fun AutoReplyScreen(onBack: () -> Unit, openMemory: () -> Unit = {}, vm: ToolsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val learned by vm.replyCount.collectAsStateWithLifecycle()
     val busy by vm.replyBusy.collectAsStateWithLifecycle()
+    val analysed by vm.analysed.collectAsStateWithLifecycle()
     var trying by remember { mutableStateOf(false) }
     var tryResult by remember { mutableStateOf<List<Pair<String, Boolean>>?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -414,17 +443,21 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
         }
         item {
             SettingsGroup(stringResource(R.string.auto_reply_mode)) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp).height(IntrinsicSize.Min)) {
                     SegmentedButton(
                         selected = s.autoReplyMode == AutoReplyMode.FIXED,
                         onClick = { vm.setAutoReplyMode(AutoReplyMode.FIXED) },
                         shape = SegmentedButtonDefaults.itemShape(0, 2),
-                    ) { Text(stringResource(R.string.mode_fixed)) }
+                        icon = { SegmentCheck(s.autoReplyMode == AutoReplyMode.FIXED) },
+                        modifier = Modifier.fillMaxHeight(),
+                    ) { Text(stringResource(R.string.mode_fixed), textAlign = TextAlign.Center) }
                     SegmentedButton(
                         selected = s.autoReplyMode == AutoReplyMode.LEARNED,
                         onClick = { vm.setAutoReplyMode(AutoReplyMode.LEARNED) },
                         shape = SegmentedButtonDefaults.itemShape(1, 2),
-                    ) { Text(stringResource(R.string.mode_learned)) }
+                        icon = { SegmentCheck(s.autoReplyMode == AutoReplyMode.LEARNED) },
+                        modifier = Modifier.fillMaxHeight(),
+                    ) { Text(stringResource(R.string.mode_learned), textAlign = TextAlign.Center) }
                 }
                 Text(
                     stringResource(if (s.autoReplyMode == AutoReplyMode.FIXED) R.string.mode_fixed_sub else R.string.mode_learned_sub),
@@ -439,12 +472,14 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
                     )
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp)) {
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp).height(IntrinsicSize.Min)) {
                         ReplyTone.entries.forEachIndexed { i, tone ->
                             SegmentedButton(
                                 selected = s.replyTone == tone,
                                 onClick = { vm.update { setReplyTone(tone) } },
                                 shape = SegmentedButtonDefaults.itemShape(i, ReplyTone.entries.size),
+                                icon = { SegmentCheck(s.replyTone == tone) },
+                                modifier = Modifier.fillMaxHeight(),
                             ) {
                                 Text(
                                     stringResource(
@@ -470,11 +505,18 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                     s.learnReplies,
                 ) { v -> vm.setLearning(v) }
                 RowDivider()
+                ClickRow(
+                    BIcons.Chats, stringResource(R.string.reply_learned_title),
+                    if (busy) stringResource(R.string.reply_rebuilding)
+                    else stringResource(R.string.reply_learned_sub, localDigits(analysed), localDigits(learned)),
+                    onClick = openMemory,
+                )
+                RowDivider()
                 ClickRow(BIcons.Flask, stringResource(R.string.reply_try)) { trying = true }
                 RowDivider()
                 ClickRow(
                     BIcons.Rewind, stringResource(R.string.reply_rebuild),
-                    if (busy) stringResource(R.string.reply_rebuilding) else pluralText(R.plurals.reply_memory_count, learned, learned),
+                    if (busy) stringResource(R.string.reply_rebuilding) else null,
                 ) { if (!busy) vm.rebuildReplies() }
                 RowDivider()
                 ClickRow(BIcons.Trash, stringResource(R.string.reply_clear)) { confirmClear = true }
@@ -499,7 +541,7 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                 RowDivider()
                 SwitchRow(
                     BIcons.MoonSleep, stringResource(R.string.time_window),
-                    stringResource(R.string.time_window_value, hm(s.autoReplyFromMin), hm(s.autoReplyToMin)),
+                    stringResource(R.string.time_window_value, hm(s.autoReplyFromMin, s), hm(s.autoReplyToMin, s)),
                     s.autoReplyWindow,
                 ) { v -> vm.update { setAutoReplyWindow(v) } }
                 if (s.autoReplyWindow) {
@@ -507,8 +549,8 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        TextButton(onClick = { pickTime = true }) { Text(stringResource(R.string.from_time, hm(s.autoReplyFromMin))) }
-                        TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.to_time, hm(s.autoReplyToMin))) }
+                        TextButton(onClick = { pickTime = true }) { Text(stringResource(R.string.from_time, hm(s.autoReplyFromMin, s))) }
+                        TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.to_time, hm(s.autoReplyToMin, s))) }
                     }
                 }
             }
@@ -579,7 +621,7 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
     }
     pickTime?.let { isFrom -> key(isFrom) {
         val minutes = if (isFrom) s.autoReplyFromMin else s.autoReplyToMin
-        val state = rememberTimePickerState(initialHour = minutes / 60, initialMinute = minutes % 60, is24Hour = true)
+        val state = rememberTimePickerState(initialHour = minutes / 60, initialMinute = minutes % 60, is24Hour = s.use24h)
         AlertDialog(
             onDismissRequest = { pickTime = null },
             text = { TimePicker(state) },
@@ -595,8 +637,44 @@ fun AutoReplyScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
     } }
 }
 
+/** The tick of the chosen segment; with very large text the words need its room. */
+@Composable
+private fun SegmentCheck(active: Boolean) {
+    if (LocalDensity.current.fontScale < 1.5f) SegmentedButtonDefaults.Icon(active)
+}
+
 @Composable
 private fun cooldownLabel(minutes: Int): String =
     if (minutes == 0) stringResource(R.string.cooldown_instant) else pluralText(R.plurals.cooldown_value, minutes, minutes)
 
-private fun hm(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
+private fun hm(minutes: Int, s: AppSettings): String = TimeFormat.clock(
+    java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, minutes / 60)
+        set(java.util.Calendar.MINUTE, minutes % 60)
+    }.timeInMillis,
+    s,
+)
+
+// ---------------------------------------------------------------------------------- learned replies
+
+/** What Barq learned, most used first; removing one also keeps it from being learned back. */
+@Composable
+fun LearnedRepliesScreen(onBack: () -> Unit, vm: ToolsViewModel = hiltViewModel()) {
+    val list by vm.learned.collectAsStateWithLifecycle()
+    val analysed by vm.analysed.collectAsStateWithLifecycle()
+    val total by vm.replyCount.collectAsStateWithLifecycle()
+    SettingsScaffold(title = stringResource(R.string.reply_learned_title), onBack = onBack, bottomPadding = 24.dp) {
+        item {
+            Text(
+                stringResource(R.string.reply_learned_sub, localDigits(analysed), localDigits(total)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+            )
+        }
+        if (list.isEmpty()) item { EmptyHint(stringResource(R.string.nothing_here), BIcons.Sparkle, stringResource(R.string.learn_replies_sub)) }
+        items(list, key = { it.incoming + "\n" + it.reply }) { r ->
+            ListCard(r.reply, stringResource(R.string.reply_learned_for, r.incoming)) { RemoveButton { vm.forgetReply(r) } }
+        }
+    }
+}

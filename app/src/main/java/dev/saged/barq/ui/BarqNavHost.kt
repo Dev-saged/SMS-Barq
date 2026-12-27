@@ -1,5 +1,6 @@
 package dev.saged.barq.ui
 
+import dev.saged.barq.ui.settings.LearnedRepliesScreen
 import dev.saged.barq.ui.settings.SettingsSection
 import dev.saged.barq.ui.motion.rememberMotionEnabled
 import androidx.compose.animation.ExitTransition
@@ -84,6 +85,7 @@ object Routes {
     const val RULES = "rules"
     const val TEMPLATES = "templates"
     const val AUTO_REPLY = "autoreply"
+    const val LEARNED_REPLIES = "autoreply/learned"
     const val CONTACT = "contact/{threadId}"
     const val CRASHES = "crashes"
     const val STATS = "stats"
@@ -265,7 +267,8 @@ fun BarqNavHost(
         composable(Routes.BLOCKED) { BlockedScreen(onBack = back) }
         composable(Routes.RULES) { RulesScreen(onBack = back) }
         composable(Routes.TEMPLATES) { TemplatesScreen(onBack = back) }
-        composable(Routes.AUTO_REPLY) { AutoReplyScreen(onBack = back) }
+        composable(Routes.AUTO_REPLY) { AutoReplyScreen(onBack = back, openMemory = { nav.navigate(Routes.LEARNED_REPLIES) }) }
+        composable(Routes.LEARNED_REPLIES) { LearnedRepliesScreen(onBack = back) }
         composable(Routes.CRASHES) { CrashLogScreen(onBack = back) }
         composable(Routes.STATS) { StatsScreen(onBack = back, openThread = { nav.navigate(Routes.thread(it)) }) }
         composable(Routes.GROUPS) { GroupsScreen(onBack = back, openGroup = { nav.navigate(Routes.group(it)) }) }

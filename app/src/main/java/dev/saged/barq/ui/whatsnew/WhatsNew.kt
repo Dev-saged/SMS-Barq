@@ -56,6 +56,7 @@ private data class Item(val icon: ImageVector, @StringRes val title: Int, @Strin
 
 /** What this version brings (shown once after updating, and from Settings → What's new). */
 private val ITEMS = listOf(
+    Item(BIcons.Sparkle, R.string.wn_learn_t, R.string.wn_learn_d),
     Item(BIcons.Palette, R.string.wn_look_t, R.string.wn_look_d),
     Item(BIcons.ChatUnread, R.string.wn_unread_t, R.string.wn_unread_d),
     Item(BIcons.PhoneApp, R.string.wn_shortcut_t, R.string.wn_shortcut_d),

@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.failed
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberHaptics
@@ -169,7 +171,7 @@ fun FailedScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: FailedViewM
     androidx.activity.compose.BackHandler(enabled = selecting) { vm.clearSelection() }
 
     Scaffold(
-        containerColor = scheme.background,
+        containerColor = barColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = {
@@ -192,7 +194,7 @@ fun FailedScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: FailedViewM
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
             )
         },
         bottomBar = {
@@ -229,13 +231,13 @@ fun FailedScreen(onBack: () -> Unit, openThread: (Long) -> Unit, vm: FailedViewM
         },
     ) { padding ->
         if (skeleton) {
-            ListSkeleton(rows = 5, modifier = Modifier.padding(padding))
+            ListSkeleton(rows = 5, modifier = Modifier.contentSheet(padding))
         } else if (loaded != null && rows.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+            Box(Modifier.contentSheet(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
                 EmptyScene(BIcons.CheckCircle, stringResource(R.string.failed_empty), stringResource(R.string.failed_empty_text))
             }
         } else CompositionLocalProvider(LocalEntrance provides entrance) {
-            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(Modifier.contentSheet(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
                 itemsIndexed(rows, key = { _, it -> it.id }, contentType = { _, _ -> "row" }) { i, row ->
                   Column(Modifier.animateItem().entrance().padding(horizontal = 12.dp).clip(islandShape(i, rows.size)).background(islandColor())) {
                     FailedRowItem(

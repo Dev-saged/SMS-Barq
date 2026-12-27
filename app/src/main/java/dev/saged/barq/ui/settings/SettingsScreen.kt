@@ -67,6 +67,9 @@ class SettingsViewModel @Inject constructor(
     private val backup: BackupManager,
     private val scheduler: ScheduleManager,
     private val updates: UpdateManager,
+    private val conversations: dev.saged.barq.data.ConversationRepository,
+    private val replies: dev.saged.barq.domain.ReplyEngine,
+    @dev.saged.barq.di.AppScope private val appScope: kotlinx.coroutines.CoroutineScope,
     simRepository: SimRepository,
 ) : ViewModel() {
     val settings = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
@@ -101,23 +104,38 @@ class SettingsViewModel @Inject constructor(
 
     fun update(block: suspend SettingsRepository.() -> Unit) = viewModelScope.launch { repo.block() }
 
+    /** Conversations already here are sorted again, not only the next messages. */
+    fun setSpamFilter(on: Boolean) = appScope.launch {
+        repo.setSpamFilter(on)
+        conversations.reclassify(personalToo = true)
+    }
+
+    /** A backup is being written or read: the rows wait, so it never runs twice. */
+    val working = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    private fun work(block: suspend () -> Unit) {
+        if (!working.compareAndSet(false, true)) return
+        viewModelScope.launch { try { block() } finally { working.value = false } }
+    }
+
     fun canScheduleExact() = scheduler.canScheduleExact()
 
-    fun export(uri: Uri, done: (Int?) -> Unit) = viewModelScope.launch {
+    fun export(uri: Uri, done: (Int?) -> Unit) = work {
         val n = runCatching { context.contentResolver.openOutputStream(uri)?.use { backup.export(it) } }.getOrNull()
         done(n)
     }
 
-    fun exportXml(uri: Uri, done: (Int?) -> Unit) = viewModelScope.launch {
+    fun exportXml(uri: Uri, done: (Int?) -> Unit) = work {
         val n = runCatching { context.contentResolver.openOutputStream(uri)?.use { backup.exportXml(it) } }.getOrNull()
         done(n)
     }
 
     fun xmlFileName() = backup.xmlFileName()
 
-    fun import(uri: Uri, done: (Int?) -> Unit) = viewModelScope.launch {
+    fun import(uri: Uri, done: (Int?) -> Unit) = work {
         val result = runCatching { backup.import(uri) }.getOrNull()
         done(result?.imported)
+        if ((result?.imported ?: 0) > 0) replies.learnImported()
         // The backup carries settings too: ask before replacing the current ones.
         if (result?.settings != null) pendingSettings.value = result.settings
     }
@@ -131,7 +149,7 @@ class SettingsViewModel @Inject constructor(
         update { setBackupTreeUri(uri.toString()) }
     }
 
-    fun backupNow(done: (Boolean) -> Unit) = viewModelScope.launch { done(backup.runAutomaticBackup()) }
+    fun backupNow(done: (Boolean) -> Unit) = work { done(backup.runAutomaticBackup()) }
 
     fun backupFileName() = backup.backupFileName()
 }
@@ -178,6 +196,10 @@ fun SettingsScreen(
     val pendingSettings by vm.pendingSettings.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
     val checking by vm.checking.collectAsStateWithLifecycle()
+    val working by vm.working.collectAsStateWithLifecycle()
+    // يُقرأ من جديد عند الرجوع من إعدادات النظام
+    var exactAlarms by remember { mutableStateOf(vm.canScheduleExact()) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { exactAlarms = vm.canScheduleExact() }
     var dialog by remember { mutableStateOf<Dialog?>(null) }
 
     val exportedMsg = stringResource(R.string.export_done)
@@ -334,7 +356,7 @@ fun SettingsScreen(
                     BIcons.Picture, stringResource(R.string.mms_receive), stringResource(R.string.mms_receive_sub),
                     s.mmsEnabled,
                 ) { v -> vm.update { setMmsEnabled(v) } }
-                if (!vm.canScheduleExact() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (!exactAlarms && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     RowDivider()
                     ClickRow(BIcons.Alarm, stringResource(R.string.exact_alarms), stringResource(R.string.exact_alarms_sub)) {
                         runCatching {
@@ -375,7 +397,7 @@ fun SettingsScreen(
                 SwitchRow(
                     BIcons.Shield, stringResource(R.string.spam_filter), stringResource(R.string.spam_filter_sub),
                     s.spamFilter,
-                ) { v -> vm.update { setSpamFilter(v) } }
+                ) { v -> vm.setSpamFilter(v) }
                 RowDivider()
                 ClickRow(BIcons.Block, stringResource(R.string.blocked_title), stringResource(R.string.blocked_sub)) { open(Routes.BLOCKED) }
                 RowDivider()
@@ -414,16 +436,16 @@ fun SettingsScreen(
         }
         if (shows(SettingsSection.BACKUP)) item(key = "group_backup") {
             SettingsGroup(groupTitle(R.string.group_backup)) {
-                ClickRow(BIcons.Upload, stringResource(R.string.export_messages), stringResource(R.string.export_sub)) {
-                    exportLauncher.launch(vm.backupFileName())
+                ClickRow(BIcons.Upload, stringResource(R.string.export_messages), stringResource(if (working) R.string.backup_working else R.string.export_sub)) {
+                    if (!working) exportLauncher.launch(vm.backupFileName())
                 }
                 RowDivider()
-                ClickRow(BIcons.Upload, stringResource(R.string.export_xml), stringResource(R.string.export_xml_sub)) {
-                    xmlExportLauncher.launch(vm.xmlFileName())
+                ClickRow(BIcons.Upload, stringResource(R.string.export_xml), stringResource(if (working) R.string.backup_working else R.string.export_xml_sub)) {
+                    if (!working) xmlExportLauncher.launch(vm.xmlFileName())
                 }
                 RowDivider()
-                ClickRow(BIcons.Download, stringResource(R.string.import_messages), stringResource(R.string.import_sub)) {
-                    importLauncher.launch(arrayOf("application/gzip", "application/x-gzip", "application/json", "text/plain", "*/*"))
+                ClickRow(BIcons.Download, stringResource(R.string.import_messages), stringResource(if (working) R.string.backup_working else R.string.import_sub)) {
+                    if (!working) importLauncher.launch(arrayOf("application/gzip", "application/x-gzip", "application/json", "text/plain", "*/*"))
                 }
                 RowDivider()
                 ClickRow(BIcons.CloudUp, stringResource(R.string.auto_backup), label(backupLabels, s.backupFrequency)) {
@@ -435,7 +457,7 @@ fun SettingsScreen(
                 ClickRow(BIcons.Folder, stringResource(R.string.backup_folder), folder) { folderLauncher.launch(null) }
                 RowDivider()
                 val last = if (s.lastBackupAt > 0) TimeFormat.full(s.lastBackupAt, s) else stringResource(R.string.never)
-                ClickRow(BIcons.Sparkle, stringResource(R.string.backup_now), stringResource(R.string.last_backup, last)) {
+                ClickRow(BIcons.Sparkle, stringResource(R.string.backup_now), if (working) stringResource(R.string.backup_working) else stringResource(R.string.last_backup, last)) {
                     vm.backupNow { ok -> if (ok) haptics.confirm(); toast(if (ok) backupDoneMsg else failedMsg) }
                 }
             }

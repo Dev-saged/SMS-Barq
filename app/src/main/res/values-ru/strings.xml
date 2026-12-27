@@ -564,7 +564,7 @@
     <string name="language">Язык</string>
     <string name="language_system">Язык системы</string>
     <string name="pill_nav">Нижняя панель навигации</string>
-    <string name="pill_nav_sub">Плавающая панель для перехода между сообщениями, избранным, архивом и настройками</string>
+    <string name="pill_nav_sub">Нижняя панель для перехода между сообщениями, избранным, архивом и настройками</string>
     <string-array name="default_templates">
         <item>Хорошо</item>
         <item>Уже в пути</item>
@@ -672,4 +672,10 @@
     <string name="new_messages">Новые сообщения</string>
     <string name="wn_look_t">Новый спокойный вид</string>
     <string name="wn_look_d">Поиск всегда сверху; избранное, архив, корзина и настройки — в меню с тремя точками. Нужна нижняя панель? Включите её в Настройки → Оформление.</string>
+    <string name="reply_learned_title">Чему он научился у меня</string>
+    <string name="reply_learned_sub">Прочитано ваших сообщений: %1$s, выучено ответов: %2$s</string>
+    <string name="reply_learned_for">В ответ на: %1$s</string>
+    <string name="backup_working">Выполняется… не закрывайте страницу</string>
+    <string name="wn_learn_t">Учится на ваших словах</string>
+    <string name="wn_learn_d">Дописывает фразу в вашем стиле и сначала предлагает ваши ответы. Посмотреть выученное: Настройки → Инструменты → Автоответ.</string>
 </resources>

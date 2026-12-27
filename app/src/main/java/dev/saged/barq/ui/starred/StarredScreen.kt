@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.starred
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberEntrance
@@ -53,7 +55,6 @@ import dev.saged.barq.data.db.MessageDao
 import dev.saged.barq.data.db.StarredMessage
 import dev.saged.barq.data.settings.AppSettings
 import dev.saged.barq.data.settings.SettingsRepository
-import dev.saged.barq.ui.components.LocalBottomBarInset
 import dev.saged.barq.ui.components.TimeFormat
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -81,31 +82,31 @@ fun StarredScreen(onBack: () -> Unit, openAt: (Long, Long) -> Unit, vm: StarredV
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        containerColor = scheme.background,
+        containerColor = barColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) } },
                 title = { Text(stringResource(R.string.starred_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background, scrolledContainerColor = scheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor(), scrolledContainerColor = barColor()),
                 scrollBehavior = scroll,
             )
         },
     ) { padding ->
         val items = list
         if (rememberSkeletonVisible(items == null)) {
-            ListSkeleton(rows = 5, modifier = Modifier.padding(padding).padding(top = 8.dp))
+            ListSkeleton(rows = 5, modifier = Modifier.contentSheet(padding).padding(top = 8.dp))
             return@Scaffold
         }
         if (items != null && items.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+            Box(Modifier.contentSheet(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
                 EmptyScene(BIcons.Star, stringResource(R.string.starred_empty_title), stringResource(R.string.starred_empty))
             }
             return@Scaffold
         }
         CompositionLocalProvider(LocalEntrance provides rememberEntrance()) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalBottomBarInset.current),
+            modifier = Modifier.contentSheet(padding),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(items.orEmpty(), key = { it.message.id }) { s ->

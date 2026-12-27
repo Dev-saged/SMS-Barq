@@ -49,6 +49,9 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - 1.0 أساس · 1.1 جهات · 1.2 بحث وقوائم · 1.3 محرك إرسال · 1.4 بوابة ومجموعات · 1.5.0 قفل وExcel ومفضلة (DB 4) · 1.5.1 Noto · 1.5.2 حد 6 ساعات · 1.6.0 غير المقروءة (أخضر) · 1.6.1 فاشلة/سحب/اتصال · 1.7.0 تحديث داخلي (أخضر) · 1.8.0 One UI + شعار + 10 لغات (أخضر، لم يُجرَّب على الجوال)
 
 ## Decisions
+- 2.10.0 الإطار: ui/components/ContentSheet.kt (`Modifier.contentSheet(padding)`) + `barColor()` = surfaceContainerHighest: كل Scaffold لونه barColor والمحتوى لوح background بزوايا Island. PillNav راسٍ (72dp) لا عائم. MainActivity يضبط SystemBarStyle حسب وضع برق (isBarqDark) والقفل.
+- 2.10.0 التعلّم: domain/PhraseModel.kt (تكملة الجملة، في الذاكرة، من MessageDao.writtenByMe) ← ReplyEngine.complete ← ThreadViewModel.completions ← Composer.completions. ReplyEngine.catchUp (بدل rebuildIfEmpty): replyLearnVersion < LEARN_VERSION يعيد القراءة كاملة، وإلا الجديد كل يوم؛ replyClearedAt حدّ المسح. الرسائل المتتابعة ReplyPairing.continues. لا تعلّم من batchId/fromOtherApp/broadcastBodies. LearnedRepliesScreen (Routes.LEARNED_REPLIES).
+- 2.10.0 الإعدادات: reclassify(personalToo) بعد تغيير قاعدة أو فلتر المزعج؛ templatesSeeded؛ SettingsViewModel.working للنسخ؛ AppLock.prompt يهبط إلى ANY. اختبار SettingsWorkTest يبني الشاشات والـViewModels الحقيقية بقاعدة بيانات (لقطات s-*).
 - 2.9.0 الواجهة «نقي»: DESIGN.md هو المرجع. Theme.kt (ألوان، Plex، BarqShape الزوايا الوحيدة، islandColor = surfaceContainer). InboxScreen: SearchField في topBar مع InboxMenu، FilterChips/CategoryChip؛ صفوف مسطحة. pillNav افتراضه false.
 - 2.9.0 الإعدادات: SettingsSection (LOOK, MESSAGES, TOOLS, SECURITY, BACKUP, ABOUT) + Routes.settings(section)؛ SettingsScreen(section=null) يعرض الأقسام، ومع البحث كل الصفوف. RowDivider يرسم الفراغ وزوايا البلوكات. الرد التلقائي انتقل من DeveloperScreen إلى TOOLS.
 - 2.9.0 المحادثة: ThreadViewModel.newFrom (يُقرأ قبل markRead عبر newFromReady) ← NewMessagesDivider؛ الوقت خارج الفقاعة، quiet = joinsNewer. ConversationRow.onCopyCode ← OtpDetector على المقتطف. لقطات n-* في ScreenStatesSnapshotTest.
@@ -77,6 +80,10 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - الأرقام الفلسطينية ← 05x (PhoneUtils.localPs)؛ matchKey آخر 9 خانات.
 
 ## Solved bugs (never reintroduce)
+- 2.10.0 reply_memory.incoming مفتاح جاهز: لا تمرّره على ReplyText.key ثانية (الجذر يتغير: «والدين» ← «دين»)؛ الحذف من القائمة عبر ReplyEngine.forget.
+- 2.10.0 الاقتراح قد يكون لرسالتين مدموجتين (ReplyEngine.burst): الحظر والتصحيح يأخذان النصّين معاً.
+- 2.10.0 تكملة الجملة: عبارة كُتبت لشخص واحد لا تظهر إلا في محادثته (PhraseModel.SHARED). بناء النموذج في AppScope لا في الشاشة.
+- 2.10.0 reclassify بلا قاعدة مطابقة يغيّر أحدث رسالة فقط لا التاريخ كله، ويعمل في AppScope.
 - 2.9.0 أول عنصر في قائمة الوارد (key = "top"، ارتفاع 1dp) مرساة: بدونه تُدرَج الشرائح وشريط البحث فوق الظاهر فلا تُرى. لا تحذفه ولا تجعله 0dp.
 - 2.9.0 روابط الأرقام داخل الفقاعة المرسلة بلون المحتوى لا primary (الفقاعة نفسها primary). quiet لا يشمل رسالة فشل تسليمها أو أرسلها تطبيق آخر.
 - Solved bug (2.2.1) InboxScreen انهيار IndexOutOfBounds "index N in ItemSnapshotList of size N": السبب convCount خارج LazyColumn (قيمة قديمة)؛ الإصلاح: اقرأ pagingItems.itemCount داخل محتوى LazyColumn دائماً، ولا تمرّره كمتغير من التركيب.

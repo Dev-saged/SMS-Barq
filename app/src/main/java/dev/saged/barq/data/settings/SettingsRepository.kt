@@ -107,6 +107,12 @@ data class AppSettings(
      * Never backed up itself, so a new phone or a reinstall starts with false.
      */
     val snapshotChecked: Boolean = false,
+    /** The ready-made templates were added once; deleting them all is the user's choice. */
+    val templatesSeeded: Boolean = false,
+    /** Version of the learning rules the reply memory was built with (0 = never read the history). */
+    val replyLearnVersion: Int = 0,
+    /** Nothing written before this time is used for suggestions ("clear what it learned"). */
+    val replyClearedAt: Long = 0,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -163,6 +169,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val seenVersion = stringPreferencesKey("seen_version")
         val classVersion = intPreferencesKey("class_version")
         val snapshotChecked = booleanPreferencesKey("snapshot_checked")
+        val templatesSeeded = booleanPreferencesKey("templates_seeded")
+        val replyLearnVersion = intPreferencesKey("reply_learn_version")
+        val replyClearedAt = longPreferencesKey("reply_cleared_at")
     }
 
     private inline fun <reified T : Enum<T>> Preferences.enumOf(key: Preferences.Key<String>, default: T): T =
@@ -219,6 +228,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             seenVersion = p[K.seenVersion] ?: d.seenVersion,
             classVersion = p[K.classVersion] ?: d.classVersion,
             snapshotChecked = p[K.snapshotChecked] ?: d.snapshotChecked,
+            templatesSeeded = p[K.templatesSeeded] ?: d.templatesSeeded,
+            replyLearnVersion = p[K.replyLearnVersion] ?: d.replyLearnVersion,
+            replyClearedAt = p[K.replyClearedAt] ?: d.replyClearedAt,
         )
     }
 
@@ -278,6 +290,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setSeenVersion(v: String) = set(K.seenVersion, v)
     suspend fun setClassVersion(v: Int) = set(K.classVersion, v)
     suspend fun setSnapshotChecked(v: Boolean) = set(K.snapshotChecked, v)
+    suspend fun setTemplatesSeeded(v: Boolean) = set(K.templatesSeeded, v)
+    suspend fun setReplyLearnVersion(v: Int) = set(K.replyLearnVersion, v)
+    suspend fun setReplyClearedAt(v: Long) = set(K.replyClearedAt, v)
 
     /** Applies settings restored from a backup (everything the user chose, nothing technical). */
     suspend fun restore(s: AppSettings) {

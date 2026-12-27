@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.thread
 
+import dev.saged.barq.domain.Completion
 import android.telephony.SmsMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -155,7 +156,7 @@ class ThreadViewModel @Inject constructor(
             if (last == null || last.box != Box.INBOX || last.category != Category.PERSONAL || !PhoneUtils.isReplyable(last.address)) {
                 emptyList()
             } else {
-                suggestedFor = last.body
+                suggestedFor = listOf(last.body, replyEngine.burst(threadId, last.body)).distinct()
                 replyEngine.suggest(last.body, 3, threadId).map { it.reply }
             }
         }
@@ -165,6 +166,19 @@ class ThreadViewModel @Inject constructor(
     val subId = MutableStateFlow(-1)
     val text = MutableStateFlow("")
     val count = MutableStateFlow(SmsCount(0, 0))
+
+    @Volatile private var completedFor = ""
+
+    /** While typing: the rest of the sentence the way the user usually writes it. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    val completions: StateFlow<List<Completion>> = text.debounce(120)
+        .mapLatest { draft -> completedFor = draft; if (draft.isBlank()) emptyList() else runCatching { replyEngine.complete(draft, threadId) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else emptyList() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Takes a completion only if the text is still the one it was made for. */
+    fun takeCompletion(c: Completion) {
+        if (text.value == completedFor && c in completions.value) onTextChange(c.text + " ")
+    }
 
     /** The first message not read when the conversation was opened, and how many there were. */
     val newFrom = MutableStateFlow<Pair<Long, Int>?>(null)
@@ -176,6 +190,7 @@ class ThreadViewModel @Inject constructor(
     }
 
     init {
+        replyEngine.warmPhrases()
         viewModelScope.launch {
             val conv = conversationDao.get(threadId)
             text.value = conv?.draft.orEmpty()
@@ -258,8 +273,8 @@ class ThreadViewModel @Inject constructor(
     }
 
     /** The text a chip answered, kept with the chip taken until the message is sent. */
-    @Volatile private var suggestedFor = ""
-    @Volatile private var pickedChip: Pair<String, String>? = null
+    @Volatile private var suggestedFor = emptyList<String>()
+    @Volatile private var pickedChip: Pair<List<String>, String>? = null
 
     /** "Don't suggest this again": the chip is forgotten for texts like the one it answered. */
     fun blockSuggestion(reply: String) {

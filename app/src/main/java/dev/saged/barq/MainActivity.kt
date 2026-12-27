@@ -1,5 +1,9 @@
 package dev.saged.barq
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.theme.isBarqDark
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -71,9 +75,15 @@ class MainActivity : FragmentActivity() {
                     // The recent-apps preview hides Barq's messages while the lock is on (Android 13+).
                     if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!s.lockEnabled)
                 }
+                // الأيقونات تتبع وضع برق لا وضع الهاتف، وشاشة القفل داكنة دائماً
+                val darkBars = isBarqDark(s.themeMode) || (s.lockEnabled && locked && s.onboardingDone)
+                LaunchedEffect(darkBars) {
+                    val style = if (darkBars) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    enableEdgeToEdge(style, style)
+                }
                 BarqTheme(s) {
                     CompositionLocalProvider(LocalContacts provides contacts) {
-                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                        Box(Modifier.fillMaxSize().background(barColor())) {
                             SharedTransitionLayout(Modifier.fillMaxSize()) {
                                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                                     BarqNavHost(

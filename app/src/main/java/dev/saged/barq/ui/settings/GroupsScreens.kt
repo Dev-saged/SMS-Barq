@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.settings
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.pressScale
@@ -253,10 +255,13 @@ class GroupsViewModel @Inject constructor(
         viewModelScope.launch { dao.rename(groupId, name.trim()) }
     }
 
-    fun delete(done: () -> Unit) {
+    /** Deletes a group and its member list (messages stay). */
+    fun delete(id: Long = groupId, done: () -> Unit = {}) {
         viewModelScope.launch {
-            dao.clearMembers(groupId)
-            dao.deleteGroup(groupId)
+            db.withTransaction {
+                dao.clearMembers(id)
+                dao.deleteGroup(id)
+            }
             done()
         }
     }
@@ -324,6 +329,7 @@ fun GroupsScreen(onBack: () -> Unit, openGroup: (Long) -> Unit, vm: GroupsViewMo
     val working by vm.working.collectAsStateWithLifecycle()
     var adding by remember { mutableStateOf(false) }
     var merging by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<SendGroupWithCount?>(null) }
     val context = LocalContext.current
     val mergedMsg = stringResource(R.string.group_merged)
     val imported by vm.imported.collectAsStateWithLifecycle()
@@ -380,9 +386,15 @@ fun GroupsScreen(onBack: () -> Unit, openGroup: (Long) -> Unit, vm: GroupsViewMo
         if (groups.isEmpty()) item { EmptyHint(stringResource(R.string.nothing_here), BIcons.People) }
         items(groups, key = { it.id }) { g ->
             ListCard(g.name, pluralText(R.plurals.group_members_count, g.members, g.members), onClick = { openGroup(g.id) }) {
-                Icon(BIcons.Edit, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                IconButton(onClick = { deleting = g }) {
+                    Icon(BIcons.Trash, stringResource(R.string.group_delete), tint = MaterialTheme.colorScheme.error)
+                }
             }
         }
+    }
+
+    deleting?.let { g ->
+        DeleteGroupDialog(g.name, onDismiss = { deleting = null }) { deleting = null; vm.delete(g.id) }
     }
 
     imported?.let { (fileName, result) ->
@@ -438,6 +450,11 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
         title = group?.name.orEmpty(),
         onBack = onBack,
         floating = { AddFab(stringResource(R.string.group_from_contacts)) { pickContacts(vm.groupId) } },
+        actions = {
+            IconButton(onClick = { confirmDelete = true }) {
+                Icon(BIcons.Trash, stringResource(R.string.group_delete), tint = MaterialTheme.colorScheme.error)
+            }
+        },
     ) {
         item {
             FlowRow(
@@ -523,17 +540,24 @@ fun GroupScreen(onBack: () -> Unit, pickContacts: (Long) -> Unit, vm: GroupsView
         )
     }
     if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            text = { Text(stringResource(R.string.group_delete_confirm)) },
-            confirmButton = {
-                TextButton(onClick = { confirmDelete = false; vm.delete(onBack) }) {
-                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
-        )
+        DeleteGroupDialog(group?.name.orEmpty(), onDismiss = { confirmDelete = false }) {
+            confirmDelete = false
+            vm.delete(done = onBack)
+        }
     }
+}
+
+@Composable
+private fun DeleteGroupDialog(name: String, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(name) },
+        text = { Text(stringResource(R.string.group_delete_confirm)) },
+        confirmButton = {
+            TextButton(onClick = onDelete) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 // ---------------------------------------------------------------------------------- picker
@@ -548,14 +572,14 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
     LaunchedEffect(entries) { if (query.isBlank()) vm.preparePicker(entries) }
 
     Scaffold(
-        containerColor = scheme.background,
+        containerColor = barColor(),
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
                 title = { Text(stringResource(R.string.group_picked, picked.size)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
             )
         },
         floatingActionButton = {
@@ -569,7 +593,7 @@ fun GroupPickerScreen(onBack: () -> Unit, vm: GroupsViewModel = hiltViewModel())
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.contentSheet(padding)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -131,7 +131,7 @@
     <string name="language">Language</string>
     <string name="language_system">System language</string>
     <string name="pill_nav">Bottom navigation bar</string>
-    <string name="pill_nav_sub">A floating bar to move between Messages, Starred, Archive and Settings</string>
+    <string name="pill_nav_sub">A bar at the bottom to move between Messages, Starred, Archive and Settings</string>
     <string name="material_you">Material You colors</string>
     <string name="material_you_sub">App colors from your wallpaper</string>
     <string name="font_size">Font size</string>
@@ -696,4 +696,10 @@
     <string name="new_messages">New messages</string>
     <string name="wn_look_t">A calmer new look</string>
     <string name="wn_look_d">Search is always at the top; starred, archive, bin and settings are in the three-dot menu. Prefer the bottom bar? Turn it on in Settings → Appearance.</string>
+    <string name="reply_learned_title">What it learned from me</string>
+    <string name="reply_learned_sub">Your messages read: %1$s · replies learned: %2$s</string>
+    <string name="reply_learned_for">For a message with: %1$s</string>
+    <string name="backup_working">Working… stay on this page</string>
+    <string name="wn_learn_t">It learns from your words</string>
+    <string name="wn_learn_d">It finishes your sentence your way as you type, and suggests your own replies first. See and remove what it learned in Settings → Tools → Auto reply.</string>
 </resources>

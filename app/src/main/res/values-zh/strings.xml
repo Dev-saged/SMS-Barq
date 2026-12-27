@@ -564,7 +564,7 @@
     <string name="language">语言</string>
     <string name="language_system">跟随系统语言</string>
     <string name="pill_nav">底部导航栏</string>
-    <string name="pill_nav_sub">悬浮栏，可在短信、星标、归档和设置之间快速切换</string>
+    <string name="pill_nav_sub">底部栏，可在短信、星标、归档和设置之间快速切换</string>
     <string-array name="default_templates">
         <item>好的</item>
         <item>我在路上</item>
@@ -672,4 +672,10 @@
     <string name="new_messages">新短信</string>
     <string name="wn_look_t">全新简洁外观</string>
     <string name="wn_look_d">搜索始终在顶部；收藏、归档、回收站和设置在三点菜单中。想要底部栏？可在“设置 → 外观”中开启。</string>
+    <string name="reply_learned_title">从我这里学到的</string>
+    <string name="reply_learned_sub">已阅读你写的 %1$s 条短信，学会 %2$s 条回复</string>
+    <string name="reply_learned_for">回复：%1$s</string>
+    <string name="backup_working">处理中…请留在此页</string>
+    <string name="wn_learn_t">从你的话中学习</string>
+    <string name="wn_learn_d">输入时按你的习惯补全句子，并优先推荐你自己的回复。可在“设置 → 工具 → 自动回复”中查看和删除。</string>
 </resources>

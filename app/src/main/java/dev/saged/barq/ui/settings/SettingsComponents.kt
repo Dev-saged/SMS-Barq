@@ -1,5 +1,9 @@
 package dev.saged.barq.ui.settings
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.RowScope
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.height
@@ -63,7 +67,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.saged.barq.R
-import dev.saged.barq.ui.components.LocalBottomBarInset
 import dev.saged.barq.ui.icons.BIcons
 
 @Composable
@@ -71,6 +74,7 @@ fun SettingsScaffold(
     title: String,
     onBack: () -> Unit,
     floating: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
     /** Room left under the list (for a floating button); Settings ends on its about card instead. */
     bottomPadding: Dp = 96.dp,
     content: LazyListScope.() -> Unit,
@@ -78,17 +82,18 @@ fun SettingsScaffold(
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = barColor(),
         floatingActionButton = floating,
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(BIcons.Back, stringResource(R.string.back)) }
                 },
-                title = { Text(title) },
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.background,
+                    containerColor = barColor(),
+                    scrolledContainerColor = barColor(),
                 ),
                 scrollBehavior = scroll,
             )
@@ -96,8 +101,8 @@ fun SettingsScaffold(
     ) { padding ->
         CompositionLocalProvider(LocalEntrance provides rememberEntrance()) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + LocalBottomBarInset.current),
+                modifier = Modifier.contentSheet(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottomPadding),
                 content = content,
             )
         }

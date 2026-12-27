@@ -1,5 +1,9 @@
 package dev.saged.barq.ui.thread
 
+import androidx.compose.foundation.border
+import dev.saged.barq.domain.Completion
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import dev.saged.barq.ui.theme.BarqShape
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -129,6 +133,7 @@ fun ThreadScreen(
     val settings by vm.settings.collectAsStateWithLifecycle()
     val templates by vm.templates.collectAsStateWithLifecycle()
     val suggestions by vm.suggestions.collectAsStateWithLifecycle()
+    val completions by vm.completions.collectAsStateWithLifecycle()
     val text by vm.text.collectAsStateWithLifecycle()
     val count by vm.count.collectAsStateWithLifecycle()
     val subId by vm.subId.collectAsStateWithLifecycle()
@@ -229,7 +234,7 @@ fun ThreadScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = barColor(),
         topBar = {
             Column {
             if (searchQuery != null) {
@@ -356,9 +361,8 @@ fun ThreadScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
             }
         },
         bottomBar = {
@@ -369,6 +373,8 @@ fun ThreadScreen(
                     showCounter = settings.showCounter,
                     templates = templates.map { it.text },
                     suggestions = suggestions,
+                    completions = completions,
+                    onCompletion = { haptic.tick(); vm.takeCompletion(it) },
                     onSuggestion = vm::insertSuggestion,
                     onBlockSuggestion = vm::blockSuggestion,
                     sims = sims,
@@ -386,7 +392,7 @@ fun ThreadScreen(
                         .navigationBarsPadding()
                         .padding(16.dp)
                         .clip(RoundedCornerShape(BarqShape.XL))
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .background(MaterialTheme.colorScheme.background)
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
@@ -410,9 +416,9 @@ fun ThreadScreen(
         val reading = pagingItems.itemCount == 0 && !pagingItems.loadState.append.endOfPaginationReached
         val skeleton = rememberSkeletonVisible(reading)
         if (skeleton) {
-            ThreadSkeleton(Modifier.padding(padding))
+            ThreadSkeleton(Modifier.contentSheet(padding))
         } else if (pagingItems.itemCount == 0 && !reading) {
-            Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+            Box(Modifier.contentSheet(padding).verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
                 EmptyScene(
                     BIcons.Messages, stringResource(R.string.thread_empty),
                     if (canReply) stringResource(R.string.thread_empty_text) else stringResource(R.string.empty_inbox_text),
@@ -424,7 +430,7 @@ fun ThreadScreen(
             state = listState,
             reverseLayout = true,
             contentPadding = PaddingValues(vertical = 8.dp),
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.contentSheet(padding),
         ) {
             items(
                 count = if (skeleton) 0 else pagingItems.itemCount,
@@ -659,7 +665,7 @@ private fun ThreadSearchBar(
             IconButton(onClick = onOlder, enabled = total > 0) { Icon(BIcons.ChevronUp, stringResource(R.string.search_older)) }
             IconButton(onClick = onNewer, enabled = total > 0) { Icon(BIcons.ChevronDown, stringResource(R.string.search_newer)) }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = scheme.surfaceContainer),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
     )
 }
 
@@ -674,6 +680,8 @@ fun Composer(
     onText: (String) -> Unit,
     onTemplate: (String) -> Unit,
     suggestions: List<String> = emptyList(),
+    completions: List<Completion> = emptyList(),
+    onCompletion: (Completion) -> Unit = {},
     onSuggestion: (String) -> Unit = {},
     onBlockSuggestion: (String) -> Unit = {},
     onPickSim: (Int) -> Unit,
@@ -684,7 +692,7 @@ fun Composer(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(scheme.background)
+            .background(barColor())
             .navigationBarsPadding()
             .imePadding()
             .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
@@ -710,7 +718,27 @@ fun Composer(
                 }
             }
         }
-        if (templates.isNotEmpty()) {
+        // أثناء الكتابة تكملة الجملة مكان القوالب، فلا يعلو الشريط ولا يقفز
+        val completing = text.isNotBlank() && completions.isNotEmpty()
+        if (completing) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                completions.forEachIndexed { i, c ->
+                    AssistChip(
+                        onClick = { onCompletion(c) },
+                        label = { Text(c.label, maxLines = 1) },
+                        leadingIcon = if (i == 0) {
+                            { Icon(BIcons.Sparkle, null, Modifier.size(16.dp), tint = scheme.primary) }
+                        } else null,
+                        shape = RoundedCornerShape(BarqShape.S),
+                        colors = AssistChipDefaults.assistChipColors(containerColor = scheme.background),
+                    )
+                }
+            }
+        }
+        if (templates.isNotEmpty() && !completing) {
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -723,7 +751,7 @@ fun Composer(
                             { Icon(BIcons.Bolt, null, Modifier.size(16.dp), tint = scheme.primary) }
                         } else null,
                         shape = RoundedCornerShape(BarqShape.S),
-                        colors = AssistChipDefaults.assistChipColors(containerColor = islandColor()),
+                        colors = AssistChipDefaults.assistChipColors(containerColor = scheme.background),
                     )
                 }
             }
@@ -734,7 +762,7 @@ fun Composer(
                     .weight(1f)
                     .heightIn(min = 52.dp)
                     .clip(RoundedCornerShape(BarqShape.XL))
-                    .background(islandColor())
+                    .background(scheme.background)
                     .padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -803,13 +831,14 @@ private fun SuggestionChip(text: String, first: Boolean, onClick: () -> Unit, on
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(BarqShape.M))
-                .background(scheme.primaryContainer)
+                .background(scheme.background)
+                .border(1.dp, scheme.primary.copy(alpha = 0.45f), RoundedCornerShape(BarqShape.M))
                 .padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (first) Icon(BIcons.Sparkle, null, Modifier.size(16.dp), tint = scheme.primary)
-            Text(text, maxLines = 1, style = MaterialTheme.typography.labelLarge, color = scheme.onPrimaryContainer)
+            Text(text, maxLines = 1, style = MaterialTheme.typography.labelLarge, color = scheme.primary)
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(text = { Text(blockLabel) }, onClick = { menu = false; onBlock() })

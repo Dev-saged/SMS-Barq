@@ -84,6 +84,12 @@ data class Turn(
 /** Pairs each incoming text with the first reply the user wrote to it. */
 object ReplyPairing {
     const val WINDOW_MS = 12 * 60 * 60 * 1000L
+    private const val BURST_MS = 3 * 60 * 1000L
+    private const val BURST_CHARS = 300
+
+    /** Two texts in a row said as one: close in time and short together. */
+    fun continues(firstAt: Long, secondAt: Long, first: String, second: String): Boolean =
+        secondAt - firstAt in 0..BURST_MS && first.length + second.length <= BURST_CHARS
 
     data class Pair(val incoming: String, val reply: String, val at: Long)
 
@@ -94,7 +100,14 @@ object ReplyPairing {
         fun feed(t: Turn): Pair? {
             if (t.auto) return null
             if (t.incoming) {
-                pending = t.takeIf { it.eligible && ReplyText.isLearnableIncoming(it.body) }
+                val p = pending
+                pending = when {
+                    !t.eligible -> null
+                    // «السلام عليكم» ثم «كيفك» رسالتان، والرد عليهما واحد
+                    p != null && continues(p.date, t.date, p.body, t.body) -> t.copy(body = p.body + "\n" + t.body)
+                    ReplyText.isLearnableIncoming(t.body) -> t
+                    else -> null
+                }
                 return null
             }
             val p = pending ?: return null

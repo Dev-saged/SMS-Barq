@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.inbox
 
+import dev.saged.barq.ui.theme.barColor
+import dev.saged.barq.ui.components.contentSheet
 import androidx.compose.foundation.layout.windowInsetsPadding
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.components.localDigits
@@ -300,7 +302,7 @@ fun InboxScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = barColor(),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             if (selection.isEmpty()) {
@@ -361,8 +363,8 @@ fun InboxScreen(
         CompositionLocalProvider(LocalEntrance provides entrance) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = 96.dp + LocalBottomBarInset.current),
+            modifier = Modifier.contentSheet(padding),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 96.dp),
         ) {
             // عنصر ثابت أول القائمة: بدونه تُدرَج الشرائح فوق الظاهر فلا تُرى
             item(key = "top", contentType = "top") { Spacer(Modifier.height(1.dp)) }
@@ -754,7 +756,7 @@ private fun SelectionTopBar(
                 }
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor()),
     )
 }
 
@@ -769,13 +771,13 @@ internal fun SearchField(
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
-            .background(scheme.background)
+            .background(barColor())
             .windowInsetsPadding(TopAppBarDefaults.windowInsets)
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .heightIn(min = 56.dp)
             .clip(CircleShape)
-            .background(islandColor())
+            .background(scheme.background)
             .padding(start = 18.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

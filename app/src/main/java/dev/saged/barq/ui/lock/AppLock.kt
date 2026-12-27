@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.lock
 
+import android.app.KeyguardManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.biometric.BiometricManager
@@ -69,11 +70,25 @@ object AppLock {
     fun available(activity: FragmentActivity, method: LockMethod): Boolean =
         BiometricManager.from(activity).canAuthenticate(authenticators(method)) == BiometricManager.BIOMETRIC_SUCCESS
 
+    /** Nothing is saved for this way any more (or the phone has no sensor): it can never succeed. */
+    private fun gone(activity: FragmentActivity, method: LockMethod): Boolean =
+        BiometricManager.from(activity).canAuthenticate(authenticators(method)).let {
+            it == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED || it == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
+        }
+
     /** Shows the system prompt. [onDone] gets true when the owner proved it is them. */
     fun prompt(activity: FragmentActivity, method: LockMethod, onDone: (Boolean) -> Unit) {
         if (prompting) return
+        // بصمة حُذفت من الهاتف بعد تفعيل القفل: قفل الشاشة يفتح بدلها، ولا يبقى صاحبه خارج التطبيق
+        val usable = when {
+            available(activity, method) -> method
+            // عطل مؤقت في الحساس ليس حذفاً: يبقى اختيار صاحب الهاتف
+            gone(activity, method) && available(activity, LockMethod.ANY) -> LockMethod.ANY
+            activity.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == false -> return onDone(true)
+            else -> method
+        }
         prompting = true
-        val auth = authenticators(method)
+        val auth = authenticators(usable)
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(activity.getString(R.string.lock_prompt_title))
             .setSubtitle(activity.getString(R.string.lock_prompt_sub))

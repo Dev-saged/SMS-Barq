@@ -564,7 +564,7 @@
     <string name="language">भाषा</string>
     <string name="language_system">सिस्टम की भाषा</string>
     <string name="pill_nav">निचला नेविगेशन बार</string>
-    <string name="pill_nav_sub">संदेश, स्टार, संग्रह और सेटिंग्स के बीच जाने के लिए तैरता हुआ बार</string>
+    <string name="pill_nav_sub">संदेश, स्टार, संग्रह और सेटिंग्स के बीच जाने के लिए नीचे का बार</string>
     <string-array name="default_templates">
         <item>ठीक है</item>
         <item>मैं रास्ते में हूँ</item>
@@ -672,4 +672,10 @@
     <string name="new_messages">नए संदेश</string>
     <string name="wn_look_t">नया, शांत रूप</string>
     <string name="wn_look_d">खोज हमेशा ऊपर है; तारांकित, संग्रह, बिन और सेटिंग तीन-बिंदु मेनू में हैं। नीचे की पट्टी चाहिए? सेटिंग → दिखावट में चालू करें।</string>
+    <string name="reply_learned_title">मुझसे क्या सीखा</string>
+    <string name="reply_learned_sub">आपके लिखे %1$s संदेश पढ़े और %2$s जवाब सीखे</string>
+    <string name="reply_learned_for">इसके जवाब में: %1$s</string>
+    <string name="backup_working">काम चल रहा है… इसी पेज पर रहें</string>
+    <string name="wn_learn_t">आपके शब्दों से सीखता है</string>
+    <string name="wn_learn_d">लिखते समय आपके अंदाज़ में वाक्य पूरा करता है और पहले आपके अपने जवाब सुझाता है। सीखा हुआ सेटिंग → टूल → ऑटो-रिप्लाई में देखें।</string>
 </resources>

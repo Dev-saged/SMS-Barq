@@ -148,7 +148,7 @@
     <string name="language">اللغة</string>
     <string name="language_system">لغة النظام</string>
     <string name="pill_nav">شريط التنقّل السفلي</string>
-    <string name="pill_nav_sub">شريط عائم للتنقل بين الرسائل والمفضلة والأرشيف والإعدادات</string>
+    <string name="pill_nav_sub">شريط ثابت أسفل الشاشة للتنقل بين الرسائل والمفضلة والأرشيف والإعدادات</string>
     <string name="material_you">ألوان Material You</string>
     <string name="material_you_sub">ألوان التطبيق من خلفية هاتفك</string>
     <string name="font_size">حجم الخط</string>
@@ -831,4 +831,10 @@
     <string name="new_messages">رسائل جديدة</string>
     <string name="wn_look_t">شكل جديد أهدى</string>
     <string name="wn_look_d">البحث صار فوق دايماً، والمفضلة والأرشيف والسلة والإعدادات في قائمة النقاط الثلاث. بدك الشريط السفلي؟ رجّعه من الإعدادات ← المظهر.</string>
+    <string name="reply_learned_title">ما تعلّمه من كلامي</string>
+    <string name="reply_learned_sub">رسائلك التي حلّلها: %1$s · الردود التي تعلّمها: %2$s</string>
+    <string name="reply_learned_for">لرسالة كلماتها: %1$s</string>
+    <string name="backup_working">جارٍ العمل… ابقَ في هذه الصفحة</string>
+    <string name="wn_learn_t">يتعلّم من كلامك</string>
+    <string name="wn_learn_d">يكمل جملتك وأنت تكتب بأسلوبك، ويقترح ردودك أنت أولاً. شوف ما تعلّمه واحذف ما لا يعجبك من الإعدادات ← الأدوات ← الرد التلقائي.</string>
 </resources>
