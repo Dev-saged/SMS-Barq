@@ -4,11 +4,11 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 235 ملفاً · 39745 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> 237 ملفاً · 40149 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
 > الأكبر: InboxScreen.kt 1519 · 7.json 865 · ThreadScreen.kt 850 · strings.xml 841 · 6.json 809 · GroupsScreens.kt 790 · PROJECT_CONTEXT.md 707 · strings.xml 706
 
 ### ./
-- CLAUDE.md (68)
+- CLAUDE.md (83)
 - DESIGN.md (19)
 - NOTICE.md (35)
 - README.md (132)
@@ -30,7 +30,7 @@
 - gateway.html (357)
 ### app/src/main/java/dev/saged/barq/
 - BarqApp.kt (124): BarqApp
-- MainActivity.kt (191): MainActivity
+- MainActivity.kt (201): MainActivity
 ### app/src/main/java/dev/saged/barq/data/
 - BlockList.kt (51): BlockList
 - ConversationRepository.kt (447): ConversationRepository
@@ -133,6 +133,7 @@
 - SharedAvatar.kt (30): Modifier.sharedAvatar, Modifier.sharedName
 - SimSwitch.kt (112): SimSwitch
 - Skeletons.kt (85): ListSkeleton, ThreadSkeleton
+- SystemBarsFrame.kt (73): SystemBarsFrame, sheetInsets
 ### app/src/main/java/dev/saged/barq/ui/compose/
 - ComposeScreen.kt (683): Recipient, ComposeViewModel, ComposeScreen
 ### app/src/main/java/dev/saged/barq/ui/contact/
@@ -174,18 +175,18 @@
 ### app/src/main/java/dev/saged/barq/ui/starred/
 - StarredScreen.kt (152): StarredViewModel, StarredScreen
 ### app/src/main/java/dev/saged/barq/ui/theme/
-- Theme.kt (213): CategoryColors, BarqExtraColors, BarqBrand, BarqShape, islandColor, barColor, isBarqDark +2
+- Theme.kt (233): CategoryColors, BarqExtraColors, BarqBrand, BarqShape, islandColor, barColor, statusBandColor +4
 ### app/src/main/java/dev/saged/barq/ui/thread/
 - Dialogs.kt (165): ScheduleDialog, CategoryDialog
 - MessageBubble.kt (546): MessageBubble, NewMessagesDivider, DayHeader, MessageEntity.joins
-- PhoneSheet.kt (237): PhoneSheet, PhoneSheetContent, LinkSheet, LinkSheetContent
+- PhoneSheet.kt (240): PhoneSheet, PhoneSheetContent, LinkSheet, LinkSheetContent
 - SettleOn.kt (49): LazyListState.settleOn, LazyListState.restoreTo
 - ThreadScreen.kt (850): ThreadScreen, ToNewestButton, Composer
 - ThreadViewModel.kt (408): SmsCount, ThreadViewModel
 ### app/src/main/java/dev/saged/barq/ui/update/
-- UpdateUi.kt (229): UpdateLayer
+- UpdateUi.kt (231): UpdateLayer
 ### app/src/main/java/dev/saged/barq/ui/whatsnew/
-- WhatsNew.kt (173): WhatsNewHost, WhatsNewSheet
+- WhatsNew.kt (177): WhatsNewHost, WhatsNewSheet
 ### app/src/main/java/dev/saged/barq/util/
 - CrashLog.kt (103): CrashLog
 - LocaleHelper.kt (68): LocaleHelper
@@ -296,16 +297,17 @@
 - ScreenStatesSnapshotTest.kt (259): ScreenStatesSnapshotTest
 - SettingsWorkTest.kt (323): SettingsWorkTest
 - SettleOnTest.kt (81): SettleOnTest
+- SystemBarsTest.kt (260): SystemBarsTest
 ### docs/
 - PHASE3_PLAN.md (183)
 - PROJECT_CONTEXT.md (707)
 - PUBLISHING.md (91)
 - phase7-backlog.md (20)
-- repo-map.md (109)
+- repo-map.md (111)
 ### tools/
 - check-updates.py (30): key
 - readme-assets.py (282): font_face, Svg, icon, list_icons, feature, chip, hero +6
 - repomap.py (151): files, symbols, build, main
 - screens.py (208): run, shell, nodes, bounds, tabs, emulator, slug +2
-- ui_audit.py (256): waived, code_files, chunks, call_rx, movers, indeterminate, missing_desc +5
+- ui_audit.py (271): waived, code_files, chunks, call_rx, movers, indeterminate, missing_desc +5
 <!-- repomap:auto:end -->
