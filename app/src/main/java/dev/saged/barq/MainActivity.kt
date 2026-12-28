@@ -1,8 +1,13 @@
 package dev.saged.barq
 
+import dev.saged.barq.ui.theme.statusBandColor
+import dev.saged.barq.ui.theme.navBandColor
+import dev.saged.barq.ui.theme.LockStatusBand
+import dev.saged.barq.ui.theme.LockNavBand
+import dev.saged.barq.ui.components.SystemBarsFrame
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import dev.saged.barq.ui.theme.barColor
-import dev.saged.barq.ui.theme.isBarqDark
-import android.graphics.Color
 import androidx.activity.SystemBarStyle
 import android.content.Intent
 import android.net.Uri
@@ -75,15 +80,20 @@ class MainActivity : FragmentActivity() {
                     // The recent-apps preview hides Barq's messages while the lock is on (Android 13+).
                     if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!s.lockEnabled)
                 }
-                // الأيقونات تتبع وضع برق لا وضع الهاتف، وشاشة القفل داكنة دائماً
-                val darkBars = isBarqDark(s.themeMode) || (s.lockEnabled && locked && s.onboardingDone)
-                LaunchedEffect(darkBars) {
-                    val style = if (darkBars) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                    enableEdgeToEdge(style, style)
-                }
+                val lockShown = s.lockEnabled && locked && s.onboardingDone
                 BarqTheme(s) {
+                    // حزامان صلبان لشريطي النظام؛ شاشة القفل داكنة دائماً
+                    val statusBand = if (lockShown) LockStatusBand else statusBandColor()
+                    val navBand = if (lockShown) LockNavBand else navBandColor()
+                    LaunchedEffect(statusBand, navBand) {
+                        // لون الحزام نفسه خلف الأيقونات: أيقونات فاتحة على الغامق وغامقة على الفاتح
+                        fun style(c: androidx.compose.ui.graphics.Color) = c.toArgb().let {
+                            if (c.luminance() > 0.5f) SystemBarStyle.light(it, it) else SystemBarStyle.dark(it)
+                        }
+                        enableEdgeToEdge(style(statusBand), style(navBand))
+                    }
                     CompositionLocalProvider(LocalContacts provides contacts) {
-                        Box(Modifier.fillMaxSize().background(barColor())) {
+                        SystemBarsFrame(statusBand, navBand, Modifier.background(barColor())) {
                             SharedTransitionLayout(Modifier.fillMaxSize()) {
                                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                                     BarqNavHost(

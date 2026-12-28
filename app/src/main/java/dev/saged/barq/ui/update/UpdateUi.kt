@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.update
 
+import dev.saged.barq.ui.components.sheetInsets
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.motion.rememberPress
 import dev.saged.barq.ui.motion.rememberMotionEnabled
@@ -143,6 +144,7 @@ private fun UpdateSheet(state: State, manager: UpdateManager) {
     ModalBottomSheet(
         onDismissRequest = { manager.showSheet(false) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        contentWindowInsets = { sheetInsets() },
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             Text(stringResource(R.string.update_available_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)

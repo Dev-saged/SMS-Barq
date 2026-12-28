@@ -1,5 +1,7 @@
 package dev.saged.barq.ui.theme
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -162,6 +164,24 @@ fun islandColor(): Color = MaterialTheme.colorScheme.surfaceContainer
 /** Fill of every bar (status, top, bottom, navigation), so the content sheet stands apart from them. */
 @Composable
 fun barColor(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
+
+/** Band behind the clock and battery: one clear step darker than the app's header ([barColor]). */
+@Composable
+fun statusBandColor(dark: Boolean = isSystemDarkScheme()): Color {
+    val bar = barColor()
+    return if (dark) lerp(bar, Color.Black, 0.55f) else lerp(bar, MaterialTheme.colorScheme.onSurface, 0.30f)
+}
+
+/** Band behind the navigation buttons or gesture line: the app's own bottom surface. */
+@Composable
+fun navBandColor(): Color = barColor()
+
+/** The lock screen is always the brand's night: its bands follow it, whatever the theme. */
+val LockStatusBand = lerp(BarqBrand.Night[2], Color.Black, 0.45f)
+val LockNavBand = BarqBrand.Night[2]
+
+@Composable
+private fun isSystemDarkScheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 @Composable
 fun isBarqDark(mode: ThemeMode): Boolean = when (mode) {
