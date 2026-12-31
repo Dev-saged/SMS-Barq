@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import dev.saged.barq.BuildConfig
+import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -41,8 +42,9 @@ object CrashLog {
         }
     }
 
-    /** Records a non-fatal error from background work (never throws). */
+    /** Records a non-fatal error from background work (never throws). A cancelled job is not one. */
     fun warn(tag: String, error: Throwable) {
+        if (error is CancellationException) return
         Log.w(TAG, tag, error)
         runCatching { write(fatal = false, tag = tag, error = error) }
     }

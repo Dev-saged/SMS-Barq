@@ -4,6 +4,8 @@ import androidx.compose.foundation.border
 import dev.saged.barq.domain.Completion
 import dev.saged.barq.ui.theme.barColor
 import dev.saged.barq.ui.components.contentSheet
+import dev.saged.barq.ui.components.itemAt
+import dev.saged.barq.ui.components.keyAt
 import dev.saged.barq.ui.theme.BarqShape
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -109,8 +111,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.saged.barq.notifications.ActiveThread
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import dev.saged.barq.R
 import dev.saged.barq.data.db.Box as MsgBox
 import dev.saged.barq.data.db.MessageEntity
@@ -434,11 +434,11 @@ fun ThreadScreen(
         ) {
             items(
                 count = if (skeleton) 0 else pagingItems.itemCount,
-                key = pagingItems.itemKey { it.id },
-                contentType = pagingItems.itemContentType { "message" },
+                key = { index -> pagingItems.keyAt(index) { it.id } },
+                contentType = { "message" },
             ) { index ->
                 // A message not read yet keeps a bubble-sized place, so a jump far back stays put.
-                val m = pagingItems[index] ?: run {
+                val m = pagingItems.itemAt(index) ?: run {
                     Box(Modifier.fillMaxWidth().height(PLACEHOLDER_HEIGHT))
                     return@items
                 }

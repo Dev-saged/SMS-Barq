@@ -2,6 +2,8 @@ package dev.saged.barq.ui.inbox
 
 import dev.saged.barq.ui.theme.barColor
 import dev.saged.barq.ui.components.contentSheet
+import dev.saged.barq.ui.components.itemAt
+import dev.saged.barq.ui.components.keyAt
 import androidx.compose.foundation.layout.windowInsetsPadding
 import dev.saged.barq.ui.theme.BarqShape
 import dev.saged.barq.ui.components.localDigits
@@ -122,8 +124,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import dev.saged.barq.R
 import dev.saged.barq.ui.components.pluralText
 import dev.saged.barq.data.db.Category
@@ -503,10 +503,10 @@ fun InboxScreen(
             }
             items(
                 count = if (skeleton) 0 else convCount,
-                key = pagingItems.itemKey { it.threadId },
-                contentType = pagingItems.itemContentType { "conversation" },
+                key = { index -> pagingItems.keyAt(index) { it.threadId } },
+                contentType = { "conversation" },
             ) { index ->
-                val c = pagingItems[index] ?: return@items
+                val c = pagingItems.itemAt(index) ?: return@items
                 Box(Modifier.entrance()) {
                     SwipeableRow(
                         conversation = c,
