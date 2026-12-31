@@ -4,6 +4,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.saged.barq.data.settings.SettingsRepository
 import dev.saged.barq.util.CrashLog
+import dev.saged.barq.util.catching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,7 +39,7 @@ class SettingsSnapshot @Inject constructor(
     suspend fun write() = mutex.withLock {
         restoreLocked() // never overwrite a restored file before it was applied
         withContext(Dispatchers.IO) {
-            runCatching {
+            catching {
                 val tmp = File(file.parentFile, "$NAME.tmp")
                 tmp.outputStream().use { backup.export(it, compressed = true, withMessages = false) }
                 if (!tmp.renameTo(file)) {
@@ -53,11 +54,11 @@ class SettingsSnapshot @Inject constructor(
         if (settings.current().snapshotChecked) return false
         // Before 1.5.3 no snapshot was ever written, so a file here came from Android's backup.
         val restored = withContext(Dispatchers.IO) {
-            runCatching {
+            catching {
                 val f = file
-                if (!f.exists() || f.length() == 0L) return@runCatching false
+                if (!f.exists() || f.length() == 0L) return@catching false
                 val snapshot = f.inputStream().use { backup.read(it) }
-                if (snapshot.format != "barq-backup") return@runCatching false
+                if (snapshot.format != "barq-backup") return@catching false
                 backup.restoreSnapshot(snapshot)
                 true
             }.onFailure { CrashLog.warn("snapshot-restore", it) }.getOrDefault(false)

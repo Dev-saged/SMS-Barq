@@ -16,6 +16,7 @@ import dev.saged.barq.data.backup.BackupManager
 import dev.saged.barq.data.settings.BackupFrequency
 import dev.saged.barq.data.settings.SettingsRepository
 import dev.saged.barq.util.CrashLog
+import dev.saged.barq.util.catching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -66,9 +67,9 @@ class MaintenanceWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         // Keeps the small lists-and-settings file fresh for Android's own (encrypted) backup.
-        runCatching { snapshot.write() }
-        runCatching { repository.purgeRecycleBin() }
-        runCatching { repository.purgeEmpty() }
+        catching { snapshot.write() }
+        catching { repository.purgeRecycleBin() }
+        catching { repository.purgeEmpty() }
 
         // Temporary MMS PDUs older than a day.
         val day = 24 * 60 * 60 * 1000L
@@ -82,7 +83,7 @@ class MaintenanceWorker @AssistedInject constructor(
         applicationContext.cacheDir.walkBottomUp()
             .filter { it != applicationContext.cacheDir && System.currentTimeMillis() - it.lastModified() > threeDays }
             .forEach { if (it.isFile || it.list().isNullOrEmpty()) it.delete() }
-        runCatching { db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() } }
+        catching { db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() } }
 
         val s = settings.current()
         val interval = when (s.backupFrequency) {
@@ -114,7 +115,7 @@ class DbCompactWorker @AssistedInject constructor(
         if (applicationContext.filesDir.usableSpace < file.length() * 2 + 50L * 1024 * 1024) {
             return@withContext Result.success()
         }
-        runCatching {
+        catching {
             val sql = db.openHelper.writableDatabase
             sql.execSQL("INSERT INTO messages_fts(messages_fts) VALUES('optimize')")
             sql.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
@@ -131,5 +132,5 @@ class ReplyLearnWorker @AssistedInject constructor(
     private val engine: dev.saged.barq.domain.ReplyEngine,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result =
-        runCatching { engine.refresh() }.fold({ Result.success() }, { CrashLog.warn("reply-learn", it); Result.retry() })
+        catching { engine.refresh() }.fold({ Result.success() }, { CrashLog.warn("reply-learn", it); Result.retry() })
 }

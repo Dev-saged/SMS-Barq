@@ -48,6 +48,8 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 ## Versions
 - 1.0 أساس · 1.1 جهات · 1.2 بحث وقوائم · 1.3 محرك إرسال · 1.4 بوابة ومجموعات · 1.5.0 قفل وExcel ومفضلة (DB 4) · 1.5.1 Noto · 1.5.2 حد 6 ساعات · 1.6.0 غير المقروءة (أخضر) · 1.6.1 فاشلة/سحب/اتصال · 1.7.0 تحديث داخلي (أخضر) · 1.8.0 One UI + شعار + 10 لغات (أخضر، لم يُجرَّب على الجوال)
 
+- 2.10.2 سجل الأعطال: util/Catching.kt (`catching`) يعيد رمي CancellationException بدل ابتلاعها في SettingsSnapshot وBackupManager وMaintenance، وCrashLog.warn يتجاهلها. القوائم: ui/components/PagingList.kt (itemAt/keyAt/valueAt) في الوارد والأرشيف والمحادثة، PagingIndexTest يحرسه.
+
 ## Decisions
 - 2.10.1 حدود النظام: ui/components/SystemBarsFrame.kt (حزام علوي statusBandColor أغمق من الرأس، سفلي navBandColor = barColor، هوامش جانبية آمنة، consumeWindowInsets)، LockStatusBand/LockNavBand لشاشة القفل، sheetInsets() للأوراق. الإثبات SystemBarsTest ولقطات bars-*.png.
 - 2.10.0 الإطار: ui/components/ContentSheet.kt (`Modifier.contentSheet(padding)`) + `barColor()` = surfaceContainerHighest: كل Scaffold لونه barColor والمحتوى لوح background بزوايا Island. PillNav راسٍ (72dp) لا عائم. MainActivity يضبط SystemBarStyle حسب وضع برق (isBarqDark) والقفل.
@@ -81,6 +83,7 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - الأرقام الفلسطينية ← 05x (PhoneUtils.localPs)؛ matchKey آخر 9 خانات.
 
 ## Solved bugs (never reintroduce)
+- Solved bug (2.10.2) قراءة عنصر/مفتاح من LazyPagingItems بفهرس تجاوز نهاية اللائحة ترمي IndexOutOfBoundsException (ItemSnapshotList.get): لا تستعمل pagingItems[i] أو itemKey/peek مباشرة في items()؛ استعمل itemAt/keyAt من ui/components/PagingList.kt.
 - 2.10.1 حدود النظام: المحتوى كان يُرسم تحت الساعة والبطارية وتحت أزرار التنقل. الآن SystemBarsFrame في MainActivity بحزامين صلبين ويستهلك الحدود؛ لا تقرأ WindowInsets.statusBars/navigationBars في شاشة، والأوراق `sheetInsets()`، والحوار الكامل داخل SystemBarsFrame (يحرسه SystemBarsTest).
 - 2.10.0 reply_memory.incoming مفتاح جاهز: لا تمرّره على ReplyText.key ثانية (الجذر يتغير: «والدين» ← «دين»)؛ الحذف من القائمة عبر ReplyEngine.forget.
 - 2.10.0 الاقتراح قد يكون لرسالتين مدموجتين (ReplyEngine.burst): الحظر والتصحيح يأخذان النصّين معاً.

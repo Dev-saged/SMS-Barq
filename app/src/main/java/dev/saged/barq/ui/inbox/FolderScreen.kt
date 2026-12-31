@@ -2,6 +2,8 @@ package dev.saged.barq.ui.inbox
 
 import dev.saged.barq.ui.theme.barColor
 import dev.saged.barq.ui.components.contentSheet
+import dev.saged.barq.ui.components.itemAt
+import dev.saged.barq.ui.components.keyAt
 import dev.saged.barq.ui.motion.rememberSkeletonVisible
 import dev.saged.barq.ui.motion.rememberEntrance
 import dev.saged.barq.ui.motion.entrance
@@ -52,7 +54,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.saged.barq.R
 import dev.saged.barq.data.ConversationRepository
@@ -229,8 +230,11 @@ fun FolderScreen(
                     item(key = "conversations-title") { BinSectionTitle(stringResource(R.string.bin_conversations)) }
                 }
             }
-            items(count = pagingItems.itemCount, key = pagingItems.itemKey { it.threadId }) { i ->
-                val c = pagingItems[i] ?: return@items
+            items(
+                count = pagingItems.itemCount,
+                key = { i -> pagingItems.keyAt(i) { it.threadId } },
+            ) { i ->
+                val c = pagingItems.itemAt(i) ?: return@items
                 Box(Modifier.entrance()) {
                     ConversationRow(
                         conversation = c,

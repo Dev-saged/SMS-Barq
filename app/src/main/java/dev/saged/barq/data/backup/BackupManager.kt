@@ -29,6 +29,7 @@ import dev.saged.barq.data.telephony.TelephonyProvider
 import dev.saged.barq.domain.Classifier
 import dev.saged.barq.domain.OtpDetector
 import dev.saged.barq.domain.PhoneUtils
+import dev.saged.barq.util.catching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -403,13 +404,13 @@ class BackupManager @Inject constructor(
         val s = settings.current()
         val name = backupFileName()
         val tree = s.backupTreeUri?.let(Uri::parse)
-        val chosen = tree == null || runCatching {
+        val chosen = tree == null || catching {
                 val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
                 val doc = DocumentsContract.createDocument(context.contentResolver, parent, MIME, name)
                     ?: error("cannot create file")
                 context.contentResolver.openOutputStream(doc)?.use { export(it) } ?: error("cannot open file")
         }.onFailure { dev.saged.barq.util.CrashLog.warn("backup-folder", it) }.isSuccess
-        val own = if (tree != null && chosen) true else runCatching {
+        val own = if (tree != null && chosen) true else catching {
                 val dir = File(context.getExternalFilesDir(null), "backups").apply { mkdirs() }
                 File(dir, name).outputStream().use { export(it) }
                 // Keep the 3 most recent automatic backups (they live inside Barq's own storage).
