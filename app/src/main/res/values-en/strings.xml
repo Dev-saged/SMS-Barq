@@ -702,4 +702,7 @@
     <string name="backup_working">Working… stay on this page</string>
     <string name="wn_learn_t">It learns from your words</string>
     <string name="wn_learn_d">It finishes your sentence your way as you type, and suggests your own replies first. See and remove what it learned in Settings → Tools → Auto reply.</string>
+    <string name="direct_send">Direct blast</string>
+    <string name="direct_send_sub">Max radio speed, no waiting for each confirmation. For huge bulk sends only; the carrier may block the SIM.</string>
+    <string name="direct_send_needs_raise">Raise the sending limit above first.</string>
 </resources>

@@ -678,4 +678,7 @@
     <string name="backup_working">কাজ চলছে… এই পাতায় থাকুন</string>
     <string name="wn_learn_t">আপনার কথা থেকে শেখে</string>
     <string name="wn_learn_d">লেখার সময় আপনার ভঙ্গিতে বাক্য শেষ করে এবং আগে আপনার নিজের উত্তর দেখায়। যা শিখেছে তা সেটিংস → টুল → স্বয়ংক্রিয় উত্তরে দেখুন।</string>
+    <string name="direct_send">সরাসরি পাঠান</string>
+    <string name="direct_send_sub">রেডিওর সর্বোচ্চ গতি, প্রতিটি নিশ্চিতকরণের অপেক্ষা ছাড়া। শুধু বড় বাল্ক পাঠানোর জন্য; অপারেটর সিম ব্লক করতে পারে।</string>
+    <string name="direct_send_needs_raise">আগে উপরে পাঠানোর সীমা বাড়ান।</string>
 </resources>

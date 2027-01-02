@@ -678,4 +678,7 @@
     <string name="backup_working">处理中…请留在此页</string>
     <string name="wn_learn_t">从你的话中学习</string>
     <string name="wn_learn_d">输入时按你的习惯补全句子，并优先推荐你自己的回复。可在“设置 → 工具 → 自动回复”中查看和删除。</string>
+    <string name="direct_send">直接发送</string>
+    <string name="direct_send_sub">无线电最高速度，不等每条确认。仅用于超大批量发送；运营商可能封停 SIM 卡。</string>
+    <string name="direct_send_needs_raise">请先在上方提高发送上限。</string>
 </resources>

@@ -678,4 +678,7 @@
     <string name="backup_working">کام جاری ہے… اسی صفحے پر رہیں</string>
     <string name="wn_learn_t">آپ کے الفاظ سے سیکھتا ہے</string>
     <string name="wn_learn_d">لکھتے وقت آپ کے انداز میں جملہ مکمل کرتا ہے اور پہلے آپ کے اپنے جوابات دکھاتا ہے۔ سیکھا ہوا ترتیبات ← ٹولز ← خودکار جواب میں دیکھیں۔</string>
+    <string name="direct_send">براہِ راست بھیجیں</string>
+    <string name="direct_send_sub">ریڈیو کی زیادہ سے زیادہ رفتار، ہر تصدیق کا انتظار نہیں۔ صرف بڑے بلک بھیجنے کے لیے؛ آپریٹر سِم بلاک کر سکتا ہے۔</string>
+    <string name="direct_send_needs_raise">پہلے اوپر سے بھیجنے کی حد بڑھائیں۔</string>
 </resources>

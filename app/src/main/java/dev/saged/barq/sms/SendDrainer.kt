@@ -44,16 +44,7 @@ class SendDrainer @Inject constructor(
     private class Flight(val id: Long, val waiter: CompletableDeferred<Boolean>, val at: Long)
 
     /** How many messages wait for the radio at once, and the pause between two messages. */
-    private class Speed(val window: Int, val gapMs: Long) {
-        companion object {
-            fun of(delayMs: Long) = when {
-                delayMs <= 0L -> Speed(6, 0)
-                delayMs <= 100L -> Speed(3, 100)
-                delayMs <= 250L -> Speed(2, 250)
-                else -> Speed(1, delayMs)
-            }
-        }
-    }
+    private class Speed(val window: Int, val gapMs: Long)
 
     private val mutex = Mutex()
     private val auto = AutoSpeed()
@@ -75,8 +66,9 @@ class SendDrainer @Inject constructor(
         try {
             loop@ while (true) {
                 val s = settings.current()
-                val speed = if (s.sendDelayMs < 0) auto.pace().let { Speed(it.window, it.gapMs) } else Speed.of(s.sendDelayMs)
-                val androidLimit = if (s.respectLimit) limit.current() else null
+                val plan = sendPlan(s.directSend, s.sendDelayMs, s.respectLimit, auto.pace())
+                val speed = Speed(plan.window, plan.gapMs)
+                val androidLimit = if (plan.enforceAndroidLimit) limit.current() else null
                 val now = System.currentTimeMillis()
                 val batch = messages.dueQueued(now, BATCH, state.paused.value)
                 if (batch.isEmpty()) break
@@ -184,6 +176,9 @@ class SendDrainer @Inject constructor(
         inFlight += Flight(outbox.id, waiter, at)
     }
 
+    /** How fast to drain and whether to mind Android's per-minute limit. */
+    internal data class Plan(val window: Int, val gapMs: Long, val enforceAndroidLimit: Boolean)
+
     private companion object {
         const val BATCH = 25
         const val CONFIRM_TIMEOUT_MS = 45_000L
@@ -192,4 +187,18 @@ class SendDrainer @Inject constructor(
         /** Stay a little under Android's number, it also counts other sends we cannot see. */
         const val SAFETY_MARGIN = 2
     }
+}
+
+/**
+ * The drain plan for the current settings. «الإطلاق المباشر» saturates the radio (big window, no
+ * gap) and skips Android's limit (it needs the limit already raised); otherwise the manual delay,
+ * or "auto" which adapts to the radio's answers.
+ */
+internal fun sendPlan(directSend: Boolean, sendDelayMs: Long, respectLimit: Boolean, autoPace: AutoSpeed.Pace): SendDrainer.Plan = when {
+    directSend -> SendDrainer.Plan(window = 64, gapMs = 0L, enforceAndroidLimit = false)
+    sendDelayMs < 0 -> SendDrainer.Plan(autoPace.window, autoPace.gapMs, respectLimit)
+    sendDelayMs <= 0L -> SendDrainer.Plan(6, 0L, respectLimit)
+    sendDelayMs <= 100L -> SendDrainer.Plan(3, 100L, respectLimit)
+    sendDelayMs <= 250L -> SendDrainer.Plan(2, 250L, respectLimit)
+    else -> SendDrainer.Plan(1, sendDelayMs, respectLimit)
 }

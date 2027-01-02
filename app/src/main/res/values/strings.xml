@@ -837,4 +837,7 @@
     <string name="backup_working">جارٍ العمل… ابقَ في هذه الصفحة</string>
     <string name="wn_learn_t">يتعلّم من كلامك</string>
     <string name="wn_learn_d">يكمل جملتك وأنت تكتب بأسلوبك، ويقترح ردودك أنت أولاً. شوف ما تعلّمه واحذف ما لا يعجبك من الإعدادات ← الأدوات ← الرد التلقائي.</string>
+    <string name="direct_send">الإطلاق المباشر</string>
+    <string name="direct_send_sub">أقصى سرعة للراديو بلا انتظار تأكيد كل رسالة. للإرسال الجماعي الضخم فقط؛ قد يحظر المشغّل الشريحة.</string>
+    <string name="direct_send_needs_raise">يتطلب رفع حد الإرسال أولاً من الأعلى.</string>
 </resources>

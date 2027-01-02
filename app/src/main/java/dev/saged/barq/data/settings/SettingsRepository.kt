@@ -78,6 +78,8 @@ data class AppSettings(
     val autoRetry: Boolean = true,
     /** Stay under Android's sending limit instead of letting it stop the queue. */
     val respectLimit: Boolean = true,
+    /** «الإطلاق المباشر»: يسلّم للراديو بأقصى سرعته بلا انتظار تأكيد كل رسالة (يتطلب رفع الحد؛ خطر حظر الشريحة). */
+    val directSend: Boolean = false,
     /** Also send my reactions as a short SMS ("❤️ on “…”") so the other person sees them. */
     val reactionsAsSms: Boolean = false,
     /** Messages other apps sent before this time are no longer shown on the inbox card. */
@@ -155,6 +157,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val bulkIntroShown = booleanPreferencesKey("bulk_intro_shown")
         val autoRetry = booleanPreferencesKey("auto_retry")
         val respectLimit = booleanPreferencesKey("respect_limit")
+        val directSend = booleanPreferencesKey("direct_send")
         val reactionsAsSms = booleanPreferencesKey("reactions_as_sms")
         val externalSeenAt = longPreferencesKey("external_seen_at")
         val devMode = booleanPreferencesKey("dev_mode")
@@ -214,6 +217,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             bulkIntroShown = p[K.bulkIntroShown] ?: d.bulkIntroShown,
             autoRetry = p[K.autoRetry] ?: d.autoRetry,
             respectLimit = p[K.respectLimit] ?: d.respectLimit,
+            directSend = p[K.directSend] ?: d.directSend,
             reactionsAsSms = p[K.reactionsAsSms] ?: d.reactionsAsSms,
             externalSeenAt = p[K.externalSeenAt] ?: d.externalSeenAt,
             devMode = p[K.devMode] ?: d.devMode,
@@ -276,6 +280,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setBulkIntroShown(v: Boolean) = set(K.bulkIntroShown, v)
     suspend fun setAutoRetry(v: Boolean) = set(K.autoRetry, v)
     suspend fun setRespectLimit(v: Boolean) = set(K.respectLimit, v)
+    suspend fun setDirectSend(v: Boolean) = set(K.directSend, v)
     suspend fun setReactionsAsSms(v: Boolean) = set(K.reactionsAsSms, v)
     suspend fun setExternalSeenAt(v: Long) = set(K.externalSeenAt, v)
     suspend fun setDevMode(v: Boolean) = set(K.devMode, v)

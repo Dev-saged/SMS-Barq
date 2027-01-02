@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.inbox
 
+import kotlinx.coroutines.withTimeoutOrNull
 import dev.saged.barq.ui.theme.barColor
 import dev.saged.barq.ui.components.contentSheet
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -152,6 +153,8 @@ import dev.saged.barq.ui.components.rememberDefaultSmsRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+private const val SCROLL_RESTORE_MS = 3_000L
+
 @Composable
 fun InboxScreen(
     mainViewModel: MainViewModel,
@@ -196,19 +199,28 @@ fun InboxScreen(
     val crashPending by mainViewModel.crashPending.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
-    LaunchedEffect(listState) {
+    // نرجّع المستخدم لمكانه عند العودة من محادثة، ولا نحفظ الموضع قبل ذلك وإلا يُمحى الهدف
+    // بالموضع المقصوص على أول صفحة لحظة العودة (تصل الصفحات المخزّنة تِباعاً).
+    var restored by rememberSaveable { mutableStateOf(vm.scrollIndex == 0) }
+    LaunchedEffect(Unit) {
+        val target = vm.scrollIndex
+        if (target > 0) {
+            withTimeoutOrNull(SCROLL_RESTORE_MS) {
+                snapshotFlow { pagingItems.loadState.refresh to pagingItems.itemCount }
+                    .first { (state, count) -> state !is LoadState.Loading && count > target }
+            }
+            val count = pagingItems.itemCount
+            if (count > 0) listState.scrollToItem(target.coerceAtMost(count - 1), vm.scrollOffset)
+        }
+        restored = true
+    }
+    LaunchedEffect(restored) {
+        if (!restored) return@LaunchedEffect
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { (i, o) ->
             if (pagingItems.itemCount > 0) {
                 vm.scrollIndex = i
                 vm.scrollOffset = o
             }
-        }
-    }
-    LaunchedEffect(Unit) {
-        if (vm.scrollIndex > 0) {
-            val index = vm.scrollIndex
-            snapshotFlow { pagingItems.itemCount }.first { it > 0 }
-            listState.scrollToItem(index, vm.scrollOffset)
         }
     }
     val reselect = LocalTabReselect.current
@@ -399,7 +411,7 @@ fun InboxScreen(
             val quickOnly = textSearch && !filtersOpen && !searchFilters.copy(period = SearchPeriod.ANY).active
             if (filtersOpen || (searchFilters.active && !quickOnly)) {
                 item(key = "search_filters", contentType = "chips") {
-                    SearchFilterChips(searchFilters) { vm.searchFilters.value = it }
+                    SearchFilterChips(searchFilters) { vm.searchFilters.value = it; scope.launch { listState.scrollToItem(0) } }
                 }
             }
             if (textSearch && (allHits.isNotEmpty() || searchFilters.period != SearchPeriod.ANY)) {
@@ -418,10 +430,10 @@ fun InboxScreen(
                 item(key = "chips", contentType = "chips") {
                     FilterChips(
                         selected = filter,
-                        onSelect = { vm.filter.value = it },
+                        onSelect = { vm.filter.value = it; scope.launch { listState.scrollToItem(0) } },
                         unreadOnly = unreadOnly,
                         unreadCount = unread.conversations,
-                        onUnread = { vm.setUnreadOnly(!unreadOnly) },
+                        onUnread = { vm.setUnreadOnly(!unreadOnly); scope.launch { listState.scrollToItem(0) } },
                         failedCount = failedCount,
                         onFailed = openFailed,
                     )
