@@ -678,4 +678,7 @@
     <string name="backup_working">Trabajando… quédate en esta página</string>
     <string name="wn_learn_t">Aprende de tus palabras</string>
     <string name="wn_learn_d">Completa tu frase a tu manera mientras escribes y sugiere primero tus propias respuestas. Revisa lo aprendido en Ajustes → Herramientas → Respuesta automática.</string>
+    <string name="direct_send">Envío directo</string>
+    <string name="direct_send_sub">Máxima velocidad de radio sin esperar cada confirmación. Solo para envíos masivos; el operador puede bloquear la SIM.</string>
+    <string name="direct_send_needs_raise">Primero sube el límite de envío arriba.</string>
 </resources>

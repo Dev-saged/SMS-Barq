@@ -378,6 +378,13 @@ fun SendLimitScreen(onBack: () -> Unit, vm: HealthViewModel = hiltViewModel()) {
                 ) { v -> vm.update { setRespectLimit(v) } }
                 RowDivider()
                 SwitchRow(
+                    BIcons.Bolt, stringResource(R.string.direct_send),
+                    stringResource(if (limit.raised) R.string.direct_send_sub else R.string.direct_send_needs_raise),
+                    s.directSend && limit.raised,
+                    enabled = limit.raised,
+                ) { v -> vm.update { setDirectSend(v) } }
+                RowDivider()
+                SwitchRow(
                     BIcons.Info, stringResource(R.string.auto_retry), stringResource(R.string.auto_retry_sub),
                     s.autoRetry,
                 ) { v -> vm.update { setAutoRetry(v) } }

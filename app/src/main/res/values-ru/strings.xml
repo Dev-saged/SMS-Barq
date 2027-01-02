@@ -678,4 +678,7 @@
     <string name="backup_working">Выполняется… не закрывайте страницу</string>
     <string name="wn_learn_t">Учится на ваших словах</string>
     <string name="wn_learn_d">Дописывает фразу в вашем стиле и сначала предлагает ваши ответы. Посмотреть выученное: Настройки → Инструменты → Автоответ.</string>
+    <string name="direct_send">Прямая отправка</string>
+    <string name="direct_send_sub">Максимальная скорость радио без ожидания подтверждений. Только для массовых рассылок; оператор может заблокировать SIM.</string>
+    <string name="direct_send_needs_raise">Сначала поднимите лимит отправки выше.</string>
 </resources>

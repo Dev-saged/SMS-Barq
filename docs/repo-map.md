@@ -49,6 +49,8 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - 1.0 أساس · 1.1 جهات · 1.2 بحث وقوائم · 1.3 محرك إرسال · 1.4 بوابة ومجموعات · 1.5.0 قفل وExcel ومفضلة (DB 4) · 1.5.1 Noto · 1.5.2 حد 6 ساعات · 1.6.0 غير المقروءة (أخضر) · 1.6.1 فاشلة/سحب/اتصال · 1.7.0 تحديث داخلي (أخضر) · 1.8.0 One UI + شعار + 10 لغات (أخضر، لم يُجرَّب على الجوال)
 
 ## Decisions
+- 2.11.0 الإرسال: «الإطلاق المباشر» (settings.directSend، مطفأ افتراضياً، يتطلب رفع الحد): sendPlan() في SendDrainer يعطي نافذة 64 وبلا فاصل ويتجاوز حد أندرويد = الراديو مملوء على أقصى طاقته. الخطر: حظر الشريحة (قرار ساجد مقبول). المفتاح في SendLimitScreen (قسم limit_behaviour)، معطّل ما لم يُرفع الحد. اختبار SendPlanTest.
+- 2.11.0 التمرير: InboxScreen يستعيد موضع القائمة بأمان بعد وصول الصفحات المخزّنة؛ تغيير الفئة/غير المقروء/فلاتر البحث يمرّر للأعلى صراحةً.
 - 2.10.1 حدود النظام: ui/components/SystemBarsFrame.kt (حزام علوي statusBandColor أغمق من الرأس، سفلي navBandColor = barColor، هوامش جانبية آمنة، consumeWindowInsets)، LockStatusBand/LockNavBand لشاشة القفل، sheetInsets() للأوراق. الإثبات SystemBarsTest ولقطات bars-*.png.
 - 2.10.0 الإطار: ui/components/ContentSheet.kt (`Modifier.contentSheet(padding)`) + `barColor()` = surfaceContainerHighest: كل Scaffold لونه barColor والمحتوى لوح background بزوايا Island. PillNav راسٍ (72dp) لا عائم. MainActivity يضبط SystemBarStyle حسب وضع برق (isBarqDark) والقفل.
 - 2.10.0 التعلّم: domain/PhraseModel.kt (تكملة الجملة، في الذاكرة، من MessageDao.writtenByMe) ← ReplyEngine.complete ← ThreadViewModel.completions ← Composer.completions. ReplyEngine.catchUp (بدل rebuildIfEmpty): replyLearnVersion < LEARN_VERSION يعيد القراءة كاملة، وإلا الجديد كل يوم؛ replyClearedAt حدّ المسح. الرسائل المتتابعة ReplyPairing.continues. لا تعلّم من batchId/fromOtherApp/broadcastBodies. LearnedRepliesScreen (Routes.LEARNED_REPLIES).
@@ -81,6 +83,7 @@ Keep under 5KB. No code. Update by 2 lines after every change.
 - الأرقام الفلسطينية ← 05x (PhoneUtils.localPs)؛ matchKey آخر 9 خانات.
 
 ## Solved bugs (never reintroduce)
+- 2.11.0 القائمة تقفز للنص عند الرجوع من محادثة: السبب استعادة الموضع بالرقم فتُقصقص على أول صفحة محمّلة. الحل في InboxScreen: لا نحفظ الموضع حتى ننتهي من الاستعادة (restored gate)، والاستعادة تنتظر وصول الصفحات المخزّنة حتى count>target بسقف زمني ثم scrollToItem. لا تُعِد الحفظ قبل الاستعادة.
 - 2.10.1 حدود النظام: المحتوى كان يُرسم تحت الساعة والبطارية وتحت أزرار التنقل. الآن SystemBarsFrame في MainActivity بحزامين صلبين ويستهلك الحدود؛ لا تقرأ WindowInsets.statusBars/navigationBars في شاشة، والأوراق `sheetInsets()`، والحوار الكامل داخل SystemBarsFrame (يحرسه SystemBarsTest).
 - 2.10.0 reply_memory.incoming مفتاح جاهز: لا تمرّره على ReplyText.key ثانية (الجذر يتغير: «والدين» ← «دين»)؛ الحذف من القائمة عبر ReplyEngine.forget.
 - 2.10.0 الاقتراح قد يكون لرسالتين مدموجتين (ReplyEngine.burst): الحظر والتصحيح يأخذان النصّين معاً.

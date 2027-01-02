@@ -1,5 +1,6 @@
 package dev.saged.barq.ui.settings
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.RowScope
 import dev.saged.barq.ui.theme.barColor
@@ -195,16 +196,18 @@ private fun RowIcon(icon: ImageVector) {
 }
 
 @Composable
-fun SwitchRow(icon: ImageVector, title: String, subtitle: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun SwitchRow(icon: ImageVector, title: String, subtitle: String? = null, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     if (!matchesSearch(title, subtitle)) return
     CountMatch()
     val press = rememberPress()
+    val dim = if (enabled) 1f else 0.5f
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(checked, press, LocalIndication.current, role = Role.Switch, onValueChange = onChange)
+            .toggleable(checked, press, LocalIndication.current, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .pressScale(press)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp)
+            .graphicsLayer { alpha = dim },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -215,7 +218,7 @@ fun SwitchRow(icon: ImageVector, title: String, subtitle: String? = null, checke
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

@@ -678,4 +678,7 @@
     <string name="backup_working">काम चल रहा है… इसी पेज पर रहें</string>
     <string name="wn_learn_t">आपके शब्दों से सीखता है</string>
     <string name="wn_learn_d">लिखते समय आपके अंदाज़ में वाक्य पूरा करता है और पहले आपके अपने जवाब सुझाता है। सीखा हुआ सेटिंग → टूल → ऑटो-रिप्लाई में देखें।</string>
+    <string name="direct_send">सीधा भेजें</string>
+    <string name="direct_send_sub">रेडियो की अधिकतम गति, हर पुष्टि का इंतज़ार नहीं। केवल बड़े बल्क भेजने के लिए; कैरियर सिम ब्लॉक कर सकता है।</string>
+    <string name="direct_send_needs_raise">पहले ऊपर से भेजने की सीमा बढ़ाएँ।</string>
 </resources>
