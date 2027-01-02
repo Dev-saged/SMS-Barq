@@ -4,8 +4,8 @@
 
 <!-- repomap:auto:start (tools/repomap.py — لا تعدّل يدوياً) -->
 ## Code index (auto)
-> 237 ملفاً · 40149 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
-> الأكبر: InboxScreen.kt 1519 · 7.json 865 · ThreadScreen.kt 850 · strings.xml 841 · 6.json 809 · GroupsScreens.kt 790 · PROJECT_CONTEXT.md 707 · strings.xml 706
+> 238 ملفاً · 40246 سطراً. للتفاصيل: Grep باسم الرمز ثم Read بنطاق أسطر، لا تقرأ الملفات الكبيرة كاملة.
+> الأكبر: InboxScreen.kt 1531 · 7.json 865 · ThreadScreen.kt 850 · strings.xml 844 · 6.json 809 · GroupsScreens.kt 790 · strings.xml 709 · PROJECT_CONTEXT.md 707
 
 ### ./
 - CLAUDE.md (83)
@@ -55,7 +55,7 @@
 - Daos.kt (675): ConversationDao, MessageDao, ThreadHit, StatRow, TopThread, TrashDao, GroupDao +5
 - Entities.kt (305): Category, Box, DeliveryStatus, SendError, Attachment, ConversationEntity, MessageEntity +22
 ### app/src/main/java/dev/saged/barq/data/settings/
-- SettingsRepository.kt (332): ThemeMode, SwipeAction, AutoReplyMode, autoReplyModeOf, BackupFrequency, LockMethod, AppSettings +1
+- SettingsRepository.kt (337): ThemeMode, SwipeAction, AutoReplyMode, autoReplyModeOf, BackupFrequency, LockMethod, AppSettings +1
 ### app/src/main/java/dev/saged/barq/data/sim/
 - SimRepository.kt (36): SimInfo, SimRepository
 ### app/src/main/java/dev/saged/barq/data/telephony/
@@ -99,7 +99,7 @@
 - IncomingJournal.kt (83): IncomingJournal
 - IncomingProcessor.kt (66): IncomingProcessor
 - ScheduleManager.kt (61): ScheduleManager
-- SendDrainer.kt (196): SendDrainer
+- SendDrainer.kt (205): SendDrainer, sendPlan
 - SendEngine.kt (253): SendEngine
 - SendErrors.kt (28): SendErrors
 - SendLimit.kt (82): SendLimit
@@ -144,7 +144,7 @@
 - BIcons.kt (573): BIcons
 ### app/src/main/java/dev/saged/barq/ui/inbox/
 - FolderScreen.kt (304): FolderViewModel, FolderScreen, ConfirmDialog
-- InboxScreen.kt (1519): InboxScreen, SearchField, SearchQuickBar, FilterChips, InfoCard, SwipeableRow
+- InboxScreen.kt (1531): InboxScreen, SearchField, SearchQuickBar, FilterChips, InfoCard, SwipeableRow
 - InboxViewModel.kt (285): BulkUi, ExternalUi, InboxViewModel
 ### app/src/main/java/dev/saged/barq/ui/lock/
 - AppLock.kt (129): AppLock
@@ -167,9 +167,9 @@
 - CrashAndStatsScreens.kt (402): CrashLogScreen, DayBar, SimParts, Stats, StatsViewModel, StatsScreen
 - DeveloperScreen.kt (315): DeveloperViewModel, DeveloperScreen
 - GroupsScreens.kt (790): GroupsViewModel, GroupsScreen, GroupScreen, GroupPickerScreen
-- HealthScreens.kt (431): HealthViewModel, HealthScreen, SendLimitScreen, CommandBox
+- HealthScreens.kt (438): HealthViewModel, HealthScreen, SendLimitScreen, CommandBox
 - LanguageDialog.kt (87): LanguageDialog
-- SettingsComponents.kt (307): SettingsScaffold, SettingsNoMatch, SettingsSearchField, SettingsGroup, SwitchRow, ClickRow, RowDivider +1
+- SettingsComponents.kt (310): SettingsScaffold, SettingsNoMatch, SettingsSearchField, SettingsGroup, SwitchRow, ClickRow, RowDivider +1
 - SettingsScreen.kt (586): SettingsViewModel, SettingsSection, SettingsScreen
 - ToolsScreens.kt (681): ToolsViewModel, ListCard, RemoveButton, EmptyHint, AddFab, TextInputDialog, BlockedScreen +4
 ### app/src/main/java/dev/saged/barq/ui/starred/
@@ -229,37 +229,37 @@
 ### app/src/main/res/values/
 - bools.xml (7)
 - colors.xml (9)
-- strings.xml (841)
+- strings.xml (844)
 - themes.xml (11)
 ### app/src/main/res/values-bn/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/values-en/
 - bools.xml (6)
-- strings.xml (706)
+- strings.xml (709)
 ### app/src/main/res/values-es/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/values-fr/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/values-hi/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/values-night/
 - themes.xml (11)
 ### app/src/main/res/values-pt/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/values-ru/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/values-ur/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/values-zh/
 - bools.xml (6)
-- strings.xml (682)
+- strings.xml (685)
 ### app/src/main/res/xml/
 - backup_rules.xml (6)
 - data_extraction_rules.xml (15)
@@ -291,6 +291,7 @@
 ### app/src/test/java/dev/saged/barq/sms/
 - AutoSpeedTest.kt (54): AutoSpeedTest
 - IncomingJournalTest.kt (55): IncomingJournalTest
+- SendPlanTest.kt (28): SendPlanTest
 ### app/src/test/java/dev/saged/barq/ui/
 - AnimatorScaleTest.kt (60): AnimatorScaleTest
 - MotionLogicTest.kt (32): MotionLogicTest
@@ -303,7 +304,7 @@
 - PROJECT_CONTEXT.md (707)
 - PUBLISHING.md (91)
 - phase7-backlog.md (20)
-- repo-map.md (111)
+- repo-map.md (114)
 ### tools/
 - check-updates.py (30): key
 - readme-assets.py (282): font_face, Svg, icon, list_icons, feature, chip, hero +6
